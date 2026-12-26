@@ -36,12 +36,13 @@ const Reading = (() => {
   const slip = () => { clean = false; if (run) { run = 0; keep(); } }; // a mistake starts the count over
   // four perfect sets of stars: offer the next level. "Not yet" is fine, and it asks again after four more
   function offer() {
-    timers.forEach(clearTimeout); timers = []; stars = 0; score(); const n = READ.levels[diff + 1], B = $('.read'); B.className = 'board2 read up';
+    View.fresh(root); timers.forEach(clearTimeout); timers = []; stars = 0; score(); const n = READ.levels[diff + 1], B = $('.read'); B.className = 'board2 read up';
     B.innerHTML = `<div class="ups">${PIC('twinkle').repeat(3)}</div><p class="line">You are a great reader!</p><p class="line2">Do you want to try <b>${n}</b> words?</p><div class="opts"><button class="opt yes2" data-up="1">Yes!</button><button class="opt" data-up="0">Not yet</button></div>`;
     Voice.say(`You are a great reader! Do you want to try ${n} words?`);
   }
 
   function next() {
+    View.fresh(root);
     timers.forEach(clearTimeout); timers = []; busy = false; misses = 0; drop(); if (stars >= 5) { stars = 0; score(); }
     root.querySelectorAll('.lv').forEach((b, i) => b.classList.toggle('on', i === level));
     const v = $('#rLev'); v.textContent = READ.levels[diff]; v.className = 'b lev d' + diff; v.setAttribute('aria-label', 'Level: ' + READ.levels[diff]);

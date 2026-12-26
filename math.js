@@ -56,6 +56,7 @@ const Maths = (() => {
   const score = () => root.querySelectorAll('.five span').forEach((x, i) => x.classList.toggle('lit', i < stars));
 
   function next() {
+    View.fresh(root);
     timers.forEach(clearTimeout); timers = []; busy = false; if (stars >= 5) { stars = 0; score(); }
     let k; do { q = make(); k = op + q.a + ',' + q.b; } while (k === prev); prev = k;
     let t; do t = THINGS[rnd(0, THINGS.length - 1)]; while (t === thing); thing = t;

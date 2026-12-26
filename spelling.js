@@ -23,6 +23,7 @@ const Spelling = (() => {
   const hear = () => Voice.say(word, true); // always speaks, since the word is the question
 
   function next() {
+    View.fresh(root);
     timers.forEach(clearTimeout); timers = []; busy = false; misses = 0;
     if (stars >= 5) { stars = 0; score(); }
     if (!bag.length) { bag = mix([...SPELL[level].words]); if (bag[bag.length - 1] === word) bag.reverse(); }

@@ -29,5 +29,7 @@ const View = (() => {
   const again = () => [80, 350, 900].forEach(t => setTimeout(() => dispatchEvent(new Event('resize')), t));
   addEventListener('orientationchange', again); addEventListener('pageshow', again);
   const tall = () => document.body.classList.contains('tall');
-  return { tall, pt, rect, within, fit, tint };
+  // iPhones can leave a sliver of the last answer behind; a change of color too small to see makes them redraw the whole board
+  function fresh(root) { const b = root.querySelector('.board2'); if (b) b.style.backgroundColor = b.dataset.f ? (delete b.dataset.f, '#fffdf6') : (b.dataset.f = 1, '#fffdf5'); }
+  return { fresh, tall, pt, rect, within, fit, tint };
 })();

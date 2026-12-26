@@ -378,3 +378,8 @@ header.bar{padding-top:max(8px,var(--st))}footer.bar{padding-bottom:max(8px,var(
 .ups{display:flex;gap:10px;justify-content:center}.ups svg{width:clamp(54px,18vmin,120px);animation:hopup .5s 3}.ups svg:nth-child(2){animation-delay:.12s}.ups svg:nth-child(3){animation-delay:.24s}
 .line2{font-size:clamp(20px,6.4vmin,40px);font-weight:700;line-height:1.25}.opt.yes2{background:#a9ecb0}
 @media (orientation:portrait) and (max-height:760px){.tall:not(.large) .tale p{font-size:17px;line-height:1.28}.tall:not(.large) .tale{padding:8px 12px}.tall:not(.large) .quiz{gap:8px}.tall:not(.large) .quiz .opts{gap:8px}.tall:not(.large) .quiz .opt{padding:6px 12px 8px}}
+
+/* anything that grows, hops or shakes gets its own layer, so iPhones erase all of it when it goes away */
+.pk,.card,.opt,.tl,.slot,.spot,.it,#tDone,.ups svg,.won>div{will-change:transform}
+/* a thinner ring on the chosen tab, so it doesn't touch the tab beside it */
+.tall:not(.large) .b.lv.on,.short .b.lv.on{box-shadow:0 1px 0 var(--ink),0 0 0 3px #fff}

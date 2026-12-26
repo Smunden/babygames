@@ -41,6 +41,7 @@ const Time = (() => {
     mix(c).forEach(put); while (out.length < 2) put({ h: 1 + any(12), m: one(L.m) }); return out.slice(0, 2);
   }
   function next() {
+    View.fresh(root);
     timers.forEach(clearTimeout); timers = []; busy = false; grab = null; misses = 0; if (stars >= 5) { stars = 0; score(); }
     const L = LEVELS[level]; do t = { h: 1 + any(12), m: level === 1 && Math.random() < .5 ? one([30, 15, 45]) : one(L.m) }; while (key(t) === prev); prev = key(t);
     root.querySelectorAll('.lv').forEach((b, i) => b.classList.toggle('on', i === level));
