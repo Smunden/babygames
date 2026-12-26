@@ -10,7 +10,7 @@ const App = (() => {
     if (now && now !== 'home') { GAMES[now]().close(); $('#' + now + '-room').innerHTML = ''; }
     now = name;
     document.querySelectorAll('.screen').forEach(s => s.hidden = s.id !== name + '-room');
-    View.tint({ home: '#ff5d4a', music: '#ff5d4a', coloring: '#ffc93c', pets: '#ff9fb8', balloons: '#a9e0fc' }[name]);
+    View.tint({ home: '#bfe9ff', music: '#ff5d4a', coloring: '#ffc93c', pets: '#ff9fb8', balloons: '#a9e0fc' }[name]);
     if (name !== 'home') GAMES[name]().open($('#' + name + '-room'));
   }
   // Swap the address instead of adding to it, so there is never a page to swipe back to.
@@ -37,11 +37,17 @@ const App = (() => {
   // ---- home pictures ----
   const at = (n, x, y, s, rot = 0) => `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${s}) translate(-50 -50)" stroke-width="${9 / s}">${ICON.raw(n)}</g>`;
   const noteP = (x, y, s, col, rot = 0) => D.g(x, y, s, D.p('M-20 40 V-40 L40 -56 V24', 'fill="none" stroke-width="13"') + D.e(-34, 42, 20, 15, -20, `fill="${col}"`) + D.e(26, 26, 20, 15, -20, `fill="${col}"`), rot, 9);
+  // One entry per app on the home screen. To add an app: add a line here and one in GAMES above.
+  const TILES = [
+    ['music', 'Music', '#ff5d4a', () => at('guitar', 335, 285, 5, -4) + at('drum', 160, 455, 2.5) + noteP(130, 190, 1.35, '#ffc93c', -12) + noteP(505, 440, 1.1, '#fff', 10)],
+    ['coloring', 'Coloring book', '#ffc93c', () => `<g transform="translate(62 70) rotate(-5) scale(.44)"><rect width="1000" height="1000" rx="40" fill="#fff" stroke-width="22"/>${cupArt()}</g>` + at('pen', 455, 420, 3.7, 0)],
+    ['pets', 'Take care of pets', '#3fb6e0', () => `<g transform="translate(130 20) scale(.62)">${Pets.art(Pets.PETS[2])}</g><g transform="translate(-125 150) scale(.7)">${Pets.art(Pets.PETS[0])}</g>`],
+    ['balloons', 'Pop balloons', '#9b7be8', () => bal(165, 205, 1.35, '#ff5d4a', -10) + bal(440, 190, 1.3, '#ffd23f', 10) + bal(305, 330, 1.75, '#fff', 0) + at('song', 305, 320, 1.95)],
+  ];
   $('#home-room').innerHTML = `
-    <button class="door d1" data-go="music" aria-label="Music">${Pets.wrap(at('xylo', 255, 285, 4.6, -8) + at('guitar', 690, 260, 4.5, -8) + at('drum', 490, 345, 2.7) + noteP(455, 110, 1, '#ffc93c', -8) + noteP(560, 170, .7, '#fff', 10) + noteP(90, 95, .8, '#fff', -12), '0 0 1000 500', 'wide') + Pets.wrap(at('guitar', 330, 250, 5, -4) + at('xylo', 190, 610, 3.9, -8) + at('drum', 420, 660, 3) + noteP(120, 190, 1.2, '#ffc93c', -12) + noteP(520, 420, .9, '#fff', 10), '0 0 600 830', 'tall')}</button>
-    <button class="door d2" data-go="coloring" aria-label="Coloring book">${Pets.wrap(`<g transform="translate(335 24) rotate(-3) scale(.46)"><rect width="1000" height="1000" rx="30" fill="#fff" stroke-width="20"/>${cupArt()}</g>` + at('brush', 215, 270, 3.9, -28) + at('pen', 835, 285, 3.7, 0), '0 0 1000 500', 'wide') + Pets.wrap(`<g transform="translate(75 60) rotate(-3) scale(.46)"><rect width="1000" height="1000" rx="30" fill="#fff" stroke-width="20"/>${cupArt()}</g>` + at('brush', 180, 660, 3.6, -28) + at('pen', 420, 665, 3.5, 0), '0 0 600 830', 'tall')}</button>
-    <button class="door d3" data-go="pets" aria-label="Take care of pets">${Pets.wrap(`<g transform="translate(20 42) scale(.62)">${Pets.art(Pets.PETS[0])}</g><g transform="translate(400 40) scale(.62)">${Pets.art(Pets.PETS[2])}</g>`, '0 0 1000 500', 'wide') + Pets.wrap(`<g transform="translate(90 -20) scale(.58)">${Pets.art(Pets.PETS[2])}</g><g transform="translate(-60 285) scale(.6)">${Pets.art(Pets.PETS[0])}</g>`, '0 0 600 830', 'tall')}</button>
- <button class="door d4" data-go="balloons" aria-label="Pop balloons">${Pets.wrap(bal(190, 300, 1.35, '#ff5d4a', -8) + bal(425, 250, 1.3, '#ffd23f', 8) + bal(310, 480, 1.6, '#fff', 0) + at('song', 310, 470, 1.75), '0 0 600 830', 'tall')}</button>
+    <svg class="yard" viewBox="0 0 1000 460" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><g fill="#fff" opacity=".85"><path d="M60 120 Q30 120 34 96 Q40 74 66 78 Q76 48 110 54 Q136 38 156 66 Q190 62 192 92 Q192 120 166 120Z"/><path d="M60 120 Q30 120 34 96 Q40 74 66 78 Q76 48 110 54 Q136 38 156 66 Q190 62 192 92 Q192 120 166 120Z" transform="translate(720 -14) scale(1.1)"/><path d="M60 120 Q30 120 34 96 Q40 74 66 78 Q76 48 110 54 Q136 38 156 66 Q190 62 192 92 Q192 120 166 120Z" transform="translate(430 -20) scale(.7)"/></g>
+      <path d="M-20 340 Q200 250 450 330 T1020 300 V480 H-20Z" fill="#a6e3a0"/><path d="M-20 400 Q260 320 560 395 T1020 380 V480 H-20Z" fill="#7bd07c"/></svg>
+    <div class="shelf"><div class="tiles">${TILES.map(([id, name, col, art]) => `<button class="tile" data-go="${id}" aria-label="${name}" style="--k:${col}">${Pets.wrap(art(), '0 0 600 600')}</button>`).join('')}</div></div>
     <button class="b tip" id="tip" aria-label="Grown-ups: put this on your phone" hidden>${ICON('phone')}</button>`;
   function bal(x, y, s, col, rot) { return D.g(x, y, s, D.l('M0 98 Q22 140 0 170 T4 215') + D.p('M-12 100 L0 82 L12 100Z', `fill="${col}"`) + D.p('M0 -86 C52 -86 76 -48 76 -6 C76 42 32 76 0 86 C-32 76 -76 42 -76 -6 C-76 -48 -52 -86 0 -86Z', `fill="${col}"`) + D.p('M-50 -30 Q-46 -60 -22 -67', 'fill="none" stroke="#fff"'), rot); }
   // the cupcake on the home screen, half colored in
