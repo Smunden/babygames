@@ -35,9 +35,11 @@ header.bar{padding-top:max(8px,var(--st))}footer.bar{padding-bottom:max(8px,var(
 .door svg{position:relative}
 .tip{position:absolute;right:max(10px,var(--sr));top:max(10px,var(--st));width:46px;height:46px;border-radius:14px}
 .tip svg{width:32px;height:32px}
-#help{position:fixed;inset:0;background:#2a1f3dcc;display:grid;place-items:center;padding:20px;z-index:20}
-#help>div{background:#fff;border:5px solid var(--ink);border-radius:26px;padding:22px 24px;max-width:420px;max-height:90%;overflow:auto;touch-action:pan-x pan-y}
+#help,#gate{position:fixed;inset:0;background:#2a1f3dcc;display:grid;place-items:center;padding:20px;z-index:20}
+#help>div,#gate>div{background:#fff;border:5px solid var(--ink);border-radius:26px;padding:22px 24px;max-width:420px;max-height:90%;overflow:auto;touch-action:pan-x pan-y}
 #help h2{margin:0 0 8px;font-size:24px;line-height:1.1}#help p{margin:0 0 10px}#help .b{margin:12px 0 6px auto}
+#gate h2{margin:0 0 8px;font-size:24px;line-height:1.1}#gate p{margin:0 0 10px}#gate .q{font-size:30px;font-weight:700;text-align:center}
+#gate .ans{display:flex;justify-content:center;gap:12px;margin:6px 0 4px}#gate .ans .b{font-size:26px;font-weight:700}#gate>div>.b{margin:12px 0 0 auto}
 
 .tall{display:none}
 /* music */

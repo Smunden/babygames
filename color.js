@@ -1,9 +1,9 @@
 // Coloring book: pick a page, then brush, pen, bucket or eraser. Pictures save themselves.
 const Coloring = (() => {
   const COLORS = ['#e8281e', '#ff5d4a', '#ff8a3c', '#ffb02e', '#ffd83a', '#fff27a', '#c4e84a', '#5ccb4a', '#1f9d4d', '#0d6b4a', '#19b8a6', '#7fe0dc', '#58c4f5', '#2a86e8', '#2747b8', '#5a3fc0', '#9a5fd6', '#c99af0', '#f04fb0', '#ff8fc4', '#ffc9dc', '#ffe0c2', '#f2bd8c', '#c98a58', '#8f5a35', '#5b3620', '#1d1d2b', '#7a8291', '#c9ced8', '#ffffff'];
-  const TOOLS = [['brush', 'Paint brush', 44], ['pen', 'Pen', 13], ['bucket', 'Fill bucket', 0], ['eraser', 'Eraser', 62]];
+  const TOOLS = [['bucket', 'Fill bucket', 0], ['brush', 'Paint brush', 44], ['pen', 'Pen', 13], ['eraser', 'Eraser', 62]];
   const S = 1000, ZOOM = 30; // ZOOM: how much of each edge is trimmed so the picture shows bigger
-  let root, page = null, tool = 'brush', color = COLORS[1], undo = [], dirty = false, timer = 0, cv, cx, wall, token = 0;
+  let root, page = null, tool = 'bucket', color = COLORS[1], undo = [], dirty = false, timer = 0, cv, cx, wall, token = 0;
   const uri = p => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(p.svg);
 
   // ---- saved pictures (kept on this device only) ----
@@ -24,7 +24,7 @@ const Coloring = (() => {
   }
 
   async function edit(p) {
-    page = p; undo = []; dirty = false; wall = null; const mine = ++token;
+    page = p; undo = []; dirty = false; wall = null; tool = 'bucket'; const mine = ++token;
     root.innerHTML = `<div class="easel">
       <header class="bar"><button class="b" id="cBack" aria-label="All pages">${ICON('back')}</button><span class="sp"></span>
         <button class="b" id="cUndo" aria-label="Undo">${ICON('undo')}</button><button class="b" id="cNew" aria-label="Start this page over">${ICON('paper')}</button>
@@ -107,8 +107,21 @@ const Coloring = (() => {
     cx.putImageData(d, 0, 0); SND.play('fill'); touch();
   }
 
+  // a quick sum for grown-ups, so little hands can't send pictures by accident
+  function gate() {
+    return new Promise(ok => {
+      const a = 3 + Math.random() * 6 | 0, b = 3 + Math.random() * 6 | 0, s = a + b;
+      const opts = [s, s + 1 + (Math.random() * 3 | 0), s - 1 - (Math.random() * 3 | 0)].sort(() => Math.random() - .5);
+      const w = document.createElement('div'); w.id = 'gate';
+      w.innerHTML = `<div><h2>For grown-ups</h2><p>To share this picture, tap the answer.</p><p class="q">${a} + ${b} = ?</p><div class="ans">${opts.map(n => `<button class="b" data-n="${n}">${n}</button>`).join('')}</div><button class="b" data-n="x" aria-label="Close">${ICON('no')}</button></div>`;
+      w.onclick = e => { const t = e.target.closest('[data-n]'); if (e.target === w || t) { SND.play('tap'); w.remove(); ok(!!t && +t.dataset.n === s); } };
+      document.getElementById('app').append(w);
+    });
+  }
+
   async function share() {
     SND.play('tap');
+    if (!await gate()) return;
     const c = document.createElement('canvas'); c.width = c.height = 1500; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 1500, 1500);
     x.drawImage(cv, 0, 0, 1500, 1500); x.drawImage(root.querySelector('#cLines'), 0, 0);
     const blob = await new Promise(ok => c.toBlob(ok, 'image/png')), name = page.id + '.png', file = new File([blob], name, { type: 'image/png' });
