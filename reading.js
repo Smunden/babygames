@@ -79,15 +79,14 @@ const Reading = (() => {
   // 3: read it, then do it. Drag things from the tray (or tap one, then tap where it goes), then tap the check mark.
   const HATS = { red: '#f0352b', blue: '#3a8df0', yellow: '#ffd23f', green: '#3fb656', purple: '#a675e6', orange: '#ff9a3d' };
   const art = k => k.startsWith('hat-') ? PIC.hat(HATS[k.slice(4)]) : PIC(READ.pic[k] || k);
+  // always just one thing to do
   function makeTask() {
     const T = READ.tasks[diff], F = T.foods, a = some(T.animals, 3), kind = one(T.kinds), want = {}, c = one(T.colors), t = one(T.things), hat = x => 'hat-' + x, foods = F.map(x => x[0]);
     const many = one(F.filter(x => x[2])), n = one(T.nums), num = ['two', 'three', 'four'][n - 2]; let text, spots = a, tray;
     if (kind === 0) { text = `Put the ${c} hat on the ${a[0]}.`; want[a[0]] = [hat(c)]; tray = [c, ...some(Object.keys(HATS), 3, [c])].map(hat); }
     if (kind === 1) { text = `Give the ${a[0]} ${num} ${many[2]}.`; want[a[0]] = Array(n).fill(many[0]); tray = [many[0], ...some(foods, 3, [many[0]])]; }
-    if (kind === 2) { const [f, g] = some(F, 2); text = `Give the ${a[0]} ${f[1]} and the ${a[1]} ${g[1]}.`; want[a[0]] = [f[0]]; want[a[1]] = [g[0]]; tray = [f[0], g[0], ...some(foods, 2, [f[0], g[0]])]; }
+    if (kind === 2) { const f = one(F); text = `Give the ${a[0]} ${f[1]}.`; want[a[0]] = [f[0]]; tray = [f[0], ...some(foods, 3, [f[0]])]; }
     if (kind === 3) { const [s, s2] = some(T.places, 2); text = `Put the ${t} ${s[1]} the ${s[0]}.`; want[s[0]] = [t]; spots = [s[0], s2[0], a[0]]; tray = [t, ...some(T.things, 3, [t])]; }
-    if (kind === 4) { const s = one(T.places); text = `Put the ${c} hat on the ${a[0]} and the ${t} ${s[1]} the ${s[0]}.`; want[a[0]] = [hat(c)]; want[s[0]] = [t]; spots = [s[0], a[0], a[1]]; tray = [hat(c), ...some(T.colors, 1, [c]).map(hat), t, ...some(T.things, 1, [t])]; }
-    if (kind === 5) { const g = one(F.filter(x => x[0] !== many[0])); text = `Give the ${a[0]} ${num} ${many[2]} and the ${a[1]} ${g[1]}.`; want[a[0]] = Array(n).fill(many[0]); want[a[1]] = [g[0]]; tray = [many[0], g[0], ...some(foods, 2, [many[0], g[0]])]; }
     return { text, want, spots: mix(spots), tray: mix(tray) };
   }
   function doing(B) {
