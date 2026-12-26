@@ -60,12 +60,12 @@ const Music = (() => {
   function render() {
     stage.className = 'stage ' + inst; strs = [];
     if (inst === 'piano') {
-      const white = [60, 62, 64, 65, 67, 69, 71, 72, 74, 76, 77, 79];
-      const w = 100 / white.length;
-      stage.innerHTML = `<div class="keys">${white.map(n => `<div class="key" data-n="${n}" style="--k:${colorOf(n)};width:${w}%"></div>`).join('')}
-        ${white.slice(0, -1).map((n, i) => white[i + 1] - n === 2 ? `<div class="key blk" data-n="${n + 1}" style="--k:#ffd84a;left:${(i + 1) * w - w * .3}%;width:${w * .6}%"></div>` : '').join('')}</div>`;
+      // upright, the keys are too thin in one row, so the high notes sit in a second row on top
+      const rows = View.tall() ? [[72, 74, 76, 77, 79, 81, 83], [60, 62, 64, 65, 67, 69, 71]] : [[60, 62, 64, 65, 67, 69, 71, 72, 74, 76, 77, 79]];
+      stage.innerHTML = rows.map((white, r) => { const w = 100 / white.length; return `<div class="keys${rows[1] ? r ? ' lo' : ' hi' : ''}">${white.map(n => `<div class="key" data-n="${n}" style="--k:${colorOf(n)};width:${w}%"></div>`).join('')}
+        ${white.slice(0, -1).map((n, i) => white[i + 1] - n === 2 ? `<div class="key blk" data-n="${n + 1}" style="--k:#ffd84a;left:${(i + 1) * w - w * .3}%;width:${w * .6}%"></div>` : '').join('')}</div>`; }).join('');
     } else if (inst === 'xylo') {
-      stage.innerHTML = `<div class="bars"><i class="rail"></i><i class="rail two"></i>${Object.values(N).map((n, i) => `<div class="xb" data-n="${n}" style="--k:${colorOf(n)};height:${96 - i * 6}%"><i></i><i></i></div>`).join('')}</div>`;
+      stage.innerHTML = `<div class="bars"><i class="rail"></i><i class="rail two"></i>${Object.values(N).map((n, i) => `<div class="xb" data-n="${n}" style="--k:${colorOf(n)};--len:${96 - i * 6}%"><i></i><i></i></div>`).join('')}</div>`;
     } else if (inst === 'guitar') {
       stage.innerHTML = `<svg class="gbody" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true"><path d="M-10 60 Q250 -40 480 90 Q640 170 800 60 Q900 0 1010 20 V980 Q900 1000 800 940 Q640 830 480 910 Q250 1040 -10 940Z" fill="#f29b38" stroke="#2a1f3d" stroke-width="8" vector-effect="non-scaling-stroke"/></svg>
         <div class="hole"></div><div class="bridge"></div><svg class="strs" aria-hidden="true"></svg><div class="spots"></div>`;

@@ -23,8 +23,9 @@ const Letters = (() => {
   const WORD = 'apple:apple ball:ball cat:cat duck:duck egg:egg fish:fish guitar:guitar house:home ice_cream:icecream jam:jam kite:kite lamb:lamb moon:sleep nest:nest octopus:octopus pig:pig queen:queen robot:robot sun:joy tree:tree umbrella:umbrella van:van watermelon:watermelon xylophone:xylo yarn:yarn zebra:zebra'.split(' ').map(x => x.replace('_', ' ').split(':'));
   const NAME = 'ay bee see dee ee eff gee aitch eye jay kay el em en oh pee cue are ess tee you vee double-you ex why zee'.split(' ');
   const INK = ['#ff5d4a', '#f58a1f', '#36a43c', '#1d8fba', '#6d5bd6', '#e3548f'];
-  const VW = 300, VH = 176, VY = -18, NEAR = 17, NS = 'http://www.w3.org/2000/svg';
+  const VY = -18, NEAR = 17, LOWER = 136, NS = 'http://www.w3.org/2000/svg';
 
+  let VW = 300, VH = 176, up = false; // upright: the small letter goes under the capital
   let root, svg, at = 0, half = 0, parts = [], s = 0, pos = 0, down = null, last = null, busy = false, timers = [], raf = 0, idle = 0, done = new Set(), beat = 0;
   const later = (fn, ms) => timers.push(setTimeout(fn, ms));
 
@@ -46,18 +47,19 @@ const Letters = (() => {
 
   function go(i) {
     stop(); at = i % 26; half = 0;
+    up = View.tall(); VW = up ? 170 : 300; VH = up ? 312 : 176;
     const col = INK[at % INK.length], P = root.querySelector('.paper');
     P.innerHTML = `<svg class="trace" viewBox="0 ${VY} ${VW} ${VH}" fill="none" stroke-linecap="round" stroke-linejoin="round" style="--c:${col}">
-      <path d="M6 0 H294 M6 100 H294" stroke="#9fd0f0" stroke-width="1.6"/><path d="M6 50 H294" stroke="#ff9fb8" stroke-width="1.6" stroke-dasharray="7 6"/>
+      ${(up ? [0, LOWER] : [0]).map(y => `<path d="M6 ${y} H${VW - 6} M6 ${y + 100} H${VW - 6}" stroke="#9fd0f0" stroke-width="1.6"/><path d="M6 ${y + 50} H${VW - 6}" stroke="#ff9fb8" stroke-width="1.6" stroke-dasharray="7 6"/>`).join('')}
       ${[0, 1].map(h => `<g class="glyph g${h}">${(h ? LOW[ABC[at].toLowerCase()] : UP[ABC[at]]).map(d => `<g><path class="road" d="${d}"/><path class="mid" d="${d}"/><path class="ink" d="${d}"/></g>`).join('')}</g>`).join('')}
       <circle class="ghost" r="5"/><g class="start"><circle r="10"/><path d="M-3.5 -4.5 L4.5 0 L-3.5 4.5Z"/></g></svg><div class="won" hidden></div>`;
     svg = P.querySelector('svg');
     parts = [0, 1].map(h => {
       const g = svg.querySelector('.g' + h);
       const st = [...g.children].map(n => { const pa = n.lastChild, len = pa.getTotalLength(), m = Math.max(1, Math.round(len / 3)); const pts = Array.from({ length: m + 1 }, (_, k) => { const q = pa.getPointAtLength(len * k / m); return [q.x, q.y]; }); pa.style.strokeDasharray = len + ' ' + (len + 40); pa.style.strokeDashoffset = len + 20; return { n, pa, len, pts }; });
-      const xs = st.flatMap(x => x.pts.map(q => q[0])), dx = (h ? 222 : 88) - (Math.min(...xs) + Math.max(...xs)) / 2;
-      g.setAttribute('transform', `translate(${dx} 0)`);
-      st.forEach(x => x.pts.forEach(q => q[0] += dx));
+      const xs = st.flatMap(x => x.pts.map(q => q[0])), dx = (up ? 85 : h ? 222 : 88) - (Math.min(...xs) + Math.max(...xs)) / 2, dy = up && h ? LOWER : 0;
+      g.setAttribute('transform', `translate(${dx} ${dy})`);
+      st.forEach(x => x.pts.forEach(q => { q[0] += dx; q[1] += dy; }));
       return st;
     });
     root.querySelectorAll('.chip').forEach((b, k) => { b.classList.toggle('on', k === at); b.classList.toggle('did', done.has(k)); });
@@ -114,5 +116,6 @@ const Letters = (() => {
     later(() => { const [w, n] = WORD[at], W = root.querySelector('.won'); W.innerHTML = `<div>${PIC(n)}<b><em>${w[0]}</em>${w.slice(1)}</b></div>`; W.hidden = false; W.onclick = onward; SND.play('surprise'); Voice.say(`${NAME[at]} is for ${w}`); if (done.size === 26) App.confetti(); }, 700);
     later(onward, 4600);
   }
-  return { open, close, UP, LOW, _state: () => ({ at, half, s, pos, busy, parts, done: [...done] }) };
+  function resize() { if (root && svg && root.offsetParent !== null && up !== View.tall()) { const next = busy; go(at); if (next) onward(); } }
+  return { open, close, resize, UP, LOW, _state: () => ({ at, half, s, pos, busy, parts, done: [...done] }) };
 })();

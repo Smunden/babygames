@@ -72,7 +72,8 @@ const Maths = (() => {
     const groups = op === 'add' ? [a, b] : op === 'sub' ? [a] : op === 'mul' ? Array(a).fill(b) : Array(b).fill(n);
     const big = Math.max(...groups), W = C.clientWidth - 20, H = C.clientHeight - 16, gap = op === 'add' ? 70 : 14;
     let S = 0, cols = 1; // biggest pictures that fit
-    for (let k = 1; k <= big; k++) { const per = groups.map(x => Math.min(k, x)).reduce((x, y) => x + y, 0), sz = Math.min((W - gap * (groups.length - 1) - 34 * groups.length) / per, (H - 26) / Math.ceil(big / k), Math.max(96, H * .42)); if (sz > S || (sz === S && k <= 5)) { S = sz; cols = k; } }
+    const tall = View.tall(), up = tall && op === 'add'; // upright: adding stacks its two groups
+    for (let k = 1; k <= big; k++) { const w = groups.map(x => Math.min(k, x)), h = groups.map(x => Math.ceil(x / k)), sum = v => v.reduce((x, y) => x + y, 0), sz = up ? Math.min((W - 34) / Math.max(...w), (H - gap - 96) / sum(h), 130) : Math.min((W - gap * (groups.length - 1) - 34 * groups.length) / sum(w), (H - 26) / Math.ceil(big / k), Math.max(96, tall ? 130 : H * .42)); if (sz > S || (sz === S && k <= 5)) { S = sz; cols = k; } }
     C.className = 'count k-' + op; C.style.gap = gap + 'px'; C.style.setProperty('--s', Math.floor(S) + 'px');
     C.innerHTML = groups.map((x, i) => (op === 'add' && i ? '<em>+</em>' : '') + `<div class="grp" style="grid-template-columns:repeat(${Math.min(cols, x)},var(--s))">${Array.from({ length: x }, (_, j) => `<div class="it${op === 'sub' && j >= a - b ? ' gone' : ''}" style="animation-delay:${(j + i * 2) * .05}s">${PIC(thing)}<u></u></div>`).join('')}</div>`).join('');
   }

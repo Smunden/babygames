@@ -8,11 +8,7 @@ button:focus-visible{outline:5px solid #fff;outline-offset:-5px;box-shadow:0 0 0
 svg{display:block}[hidden]{display:none!important}
 .screen{position:absolute;inset:0;display:flex;flex-direction:column}
 
-/* always landscape: on an upright phone the whole app lies on its side */
 #app{position:absolute;inset:0;overflow:hidden}
-.turned{--st:env(safe-area-inset-right);--sr:env(safe-area-inset-bottom);--sb:env(safe-area-inset-left);--sl:env(safe-area-inset-top)}
-.turned #app{inset:0 auto auto 0;width:var(--w);height:var(--h);transform-origin:0 0;transform:translateX(var(--h)) rotate(90deg)}
-.boxed{background:var(--ink)}.boxed #app{inset:auto 0;top:calc(50% - var(--h)/2);height:var(--h)}
 
 /* shared buttons and bars */
 .bar{flex:none;display:flex;align-items:center;gap:8px;padding:8px max(10px,var(--sr)) 8px max(10px,var(--sl));z-index:3}
@@ -44,7 +40,7 @@ header.bar{padding-top:max(8px,var(--st))}footer.bar{padding-bottom:max(8px,var(
 .key.hit{background:var(--k)}.key.blk.hit{background:#7b67a5}
 .bars{position:absolute;inset:14px 10px;display:flex;align-items:center;gap:7px}
 .rail{position:absolute;left:0;right:0;top:27%;height:18px;border-radius:9px;background:#a8612f;border:4px solid var(--ink);transform:rotate(2deg)}.rail.two{top:auto;bottom:27%;transform:rotate(-2deg)}
-.xb{flex:1;position:relative;background:var(--k);border:5px solid var(--ink);border-radius:16px;box-shadow:inset 7px 0 0 #ffffff59,0 6px 0 #0003}
+.xb{flex:1;height:var(--len);position:relative;background:var(--k);border:5px solid var(--ink);border-radius:16px;box-shadow:inset 7px 0 0 #ffffff59,0 6px 0 #0003}
 .xb i{position:absolute;left:50%;top:12%;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:#fff;border:4px solid var(--ink);box-sizing:border-box}.xb i+i{top:auto;bottom:12%}
 .xb.hit{filter:brightness(1.18);animation:ring .25s}
 @keyframes ring{30%{transform:scale(1.03,.97)}60%{transform:scale(.97,1.02)}}
@@ -126,19 +122,19 @@ header.bar{padding-top:max(8px,var(--st))}footer.bar{padding-bottom:max(8px,var(
 @keyframes conf{to{transform:translate(var(--x),110vmax) rotate(720deg)}}
 
 /* sideways phones and tablets */
-
-  .songs{grid-template-columns:repeat(4,minmax(0,1fr));width:min(100%,640px)}
-  .pads{grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(3,1fr)}
-  .pick{grid-template:1fr/repeat(4,1fr)}
-  .easel{display:grid;grid-template-columns:auto 1fr auto;grid-template-rows:minmax(0,1fr)}
-  .easel>.bar{flex-direction:column;padding-bottom:max(8px,var(--sb))}.easel .sp{flex:1}
-  .board{margin:0 6px}
-  .easel .kit{margin:0;display:flex;padding:0 var(--sr) 0 0;min-height:0}
-  .tools{flex-direction:column;padding:8px}
-  .crayons{flex-direction:column;overflow-x:hidden;overflow-y:auto;touch-action:pan-x pan-y;height:100%;width:84px;padding:12px 0;align-items:flex-end}
-  .cr,.cr.on{width:62px;height:44px;touch-action:pan-x pan-y;transition:width .12s}.cr.on{width:78px}
-  .cr i{clip-path:polygon(0 50%,20% 28%,27% 28%,34% 0,100% 0,100% 100%,34% 100%,27% 72%,20% 72%)}
-
+:where(body:not(.tall)) .songs{grid-template-columns:repeat(4,minmax(0,1fr));width:min(100%,640px)}
+:where(body:not(.tall)) .pads{grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(3,1fr)}
+:where(body:not(.tall)) .pick{grid-template:1fr/repeat(4,1fr)}
+:where(body:not(.tall)) .easel{display:grid;grid-template-columns:auto 1fr auto;grid-template-rows:minmax(0,1fr)}
+:where(body:not(.tall)) .easel>.bar{flex-direction:column;padding-bottom:max(8px,var(--sb))}
+:where(body:not(.tall)) .easel .sp{flex:1}
+:where(body:not(.tall)) .board{margin:0 6px}
+:where(body:not(.tall)) .easel .kit{margin:0;display:flex;padding:0 var(--sr) 0 0;min-height:0}
+:where(body:not(.tall)) .tools{flex-direction:column;padding:8px}
+:where(body:not(.tall)) .crayons{flex-direction:column;overflow-x:hidden;overflow-y:auto;touch-action:pan-x pan-y;height:100%;width:84px;padding:12px 0;align-items:flex-end}
+:where(body:not(.tall)) .cr,:where(body:not(.tall)) .cr.on{width:62px;height:44px;touch-action:pan-x pan-y;transition:width .12s}
+:where(body:not(.tall)) .cr.on{width:78px}
+:where(body:not(.tall)) .cr i{clip-path:polygon(0 50%,20% 28%,27% 28%,34% 0,100% 0,100% 100%,34% 100%,27% 72%,20% 72%)}
 
   :where(.short) .bar{padding-top:5px;padding-bottom:7px}:where(.short) .b,:where(.short) .b.big{width:48px;height:48px;border-radius:15px}:where(.short) .b.big{border-radius:50%}:where(.short) .b svg{width:34px;height:34px}
   :where(.short) .stage{margin:2px 10px 4px}:where(.short) .tools .b{width:50px;height:50px}:where(.short) .sub.show{height:62px}:where(.short) .tray .b{width:48px}:where(.short) .song{width:auto;height:auto;border-radius:20px}:where(.short) .song svg{width:56px;height:56px}
@@ -153,14 +149,16 @@ header.bar{padding-top:max(8px,var(--st))}footer.bar{padding-bottom:max(8px,var(
 @media (prefers-reduced-motion:reduce){.head,.tail,.wb,.next,.next::before,.live{animation:none!important}}
 
 /* slimmer tools beside the coloring page on tablets, so the picture gets the room */
-.large .easel .bar{padding-inline:8px}.large .easel .b{width:64px;height:64px}.large .easel .b svg{width:46px;height:46px}.large .crayons{width:66px}.large .cr{width:50px}.large .cr.on{width:62px}
+.large .easel .bar{padding-inline:8px}.large .easel .b{width:64px;height:64px}.large .easel .b svg{width:46px;height:46px}.large:not(.tall) .crayons{width:66px}.large:not(.tall) .cr{width:50px}.large:not(.tall) .cr.on{width:62px}
 
 /* pet care: buttons down the side, so the pet gets the full height */
-#pets-room{flex-direction:row}
-#pets-room .tray{flex-direction:column;justify-content:space-evenly;border-top:0;border-left:5px solid var(--ink);padding:max(6px,var(--st)) max(10px,var(--sr)) max(10px,var(--sb)) 10px}
-#pets-room .tray .b{flex:0 1 auto;min-height:0}
-#pets-room .sub{flex-direction:column;height:auto;width:0;transition:width .15s;justify-content:center;gap:12px}
-#pets-room .sub.show{height:auto;width:80px}.short #pets-room .sub.show{width:68px}.large #pets-room .sub.show{width:104px}
+:where(body:not(.tall)) #pets-room{flex-direction:row}
+:where(body:not(.tall)) #pets-room .tray{flex-direction:column;justify-content:space-evenly;border-top:0;border-left:5px solid var(--ink);padding:max(6px,var(--st)) max(10px,var(--sr)) max(10px,var(--sb)) 10px}
+:where(body:not(.tall)) #pets-room .tray .b{flex:0 1 auto;min-height:0}
+:where(body:not(.tall)) #pets-room .sub{flex-direction:column;height:auto;width:0;transition:width .15s;justify-content:center;gap:12px}
+:where(body:not(.tall)) #pets-room .sub.show{height:auto;width:80px}
+:where(body:not(.tall)) .short #pets-room .sub.show{width:68px}
+:where(body:not(.tall)) .large #pets-room .sub.show{width:104px}
 
 /* balloons */
 .sky{flex:1;position:relative;overflow:hidden;touch-action:none;background:#8fd8ff}
@@ -181,9 +179,11 @@ header.bar{padding-top:max(8px,var(--st))}footer.bar{padding-bottom:max(8px,var(
 
 /* keep pictures and keys out from under the clock, notch and home bar; only plain color goes there */
 #music-room .stage{margin-left:max(10px,var(--sl));margin-right:max(10px,var(--sr))}
-  .pick{--q:calc((100% - var(--sl) - var(--sr))/4);grid-template-columns:calc(var(--q) + var(--sl)) 1fr 1fr calc(var(--q) + var(--sr))!important}
-.pick button:first-child{padding-left:var(--sl)}.pick button:last-child{padding-right:var(--sr)}
-.pick button:first-child svg{left:calc(6% + var(--sl));width:calc(88% - var(--sl))}.pick button:last-child svg{width:calc(88% - var(--sr))}
+:where(body:not(.tall)) .pick{--q:calc((100% - var(--sl) - var(--sr))/4);grid-template-columns:calc(var(--q) + var(--sl)) 1fr 1fr calc(var(--q) + var(--sr))!important}
+:where(body:not(.tall)) .pick button:first-child{padding-left:var(--sl)}
+:where(body:not(.tall)) .pick button:last-child{padding-right:var(--sr)}
+:where(body:not(.tall)) .pick button:first-child svg{left:calc(6% + var(--sl));width:calc(88% - var(--sl))}
+:where(body:not(.tall)) .pick button:last-child svg{width:calc(88% - var(--sr))}
 
 /* home: a shelf of app icons. Eight fit on screen; more than that scrolls */
 #home-room{background:#bfe9ff}
@@ -327,7 +327,47 @@ header.bar{padding-top:max(8px,var(--st))}footer.bar{padding-bottom:max(8px,var(
 .more.back .sign{width:104%}
 
 /* home grid: 4 across, 2 down, filled one column at a time. The right edge is kept clear for the corner buttons */
-.track .shelf{padding:0 calc(var(--sr) + 58px) 0 var(--sl)}
-.tiles{--t:min(calc((100cqw - 28px - 3*var(--gap))/4),calc((100cqh - 2.4*var(--gap) - 12px)/2));grid-template:repeat(2,var(--t))/repeat(4,var(--t));grid-auto-flow:column;transform:none}
-.more,.more.back{grid-area:2/4;min-height:0;gap:5%}.more.back{grid-area:2/1}
+:where(body:not(.tall)) .track .shelf{padding:0 calc(var(--sr) + 58px) 0 var(--sl)}
+:where(body:not(.tall)) .tiles{--t:min(calc((100cqw - 28px - 3*var(--gap))/4),calc((100cqh - 2.4*var(--gap) - 12px)/2));grid-template:repeat(2,var(--t))/repeat(4,var(--t));grid-auto-flow:column;transform:none}
+:where(body:not(.tall)) .more,:where(body:not(.tall)) .more.back{grid-area:2/4;min-height:0;gap:5%}
+:where(body:not(.tall)) .more.back{grid-area:2/1}
+
 .more .sign,.more.back .sign{width:66%}.more .arrows{width:17%}
+
+/* ---- upright phones and tablets ---- */
+/* home: 2 across, 4 down. The swipe button is bottom right on page 1 and bottom left on page 2 */
+.tall .track .shelf{padding:calc(max(10px,var(--st)) + 56px) 0 calc(var(--sb) + 14px)}
+.tall .tiles{--gap:clamp(14px,4cqw,34px);--t:min(calc((100cqw - 32px - var(--gap))/2),calc((100cqh - 2.4*var(--gap) - 40px)/4));grid-template:repeat(4,var(--t))/repeat(2,var(--t));gap:var(--gap) calc(var(--gap)*1.4);padding:0 0 8px;transform:none}
+.tall .more{grid-area:4/2;min-height:0;gap:5%}.tall .more.back{grid-area:4/1}
+.tall #tip{top:max(10px,var(--st));right:calc(max(10px,var(--sr)) + 56px)}
+/* long rows of buttons may take two lines */
+.tall .bar{flex-wrap:wrap}.tall .tray{flex-wrap:nowrap}
+.tall:not(.large) .b{width:52px;height:52px;border-radius:16px}.tall:not(.large) .b svg{width:37px;height:37px}.tall:not(.large) .b.big{width:60px;height:60px;border-radius:50%}
+.tall:not(.large) .b.lv,.tall:not(.large) .b.lev{width:auto}.tall:not(.large) .tip{width:46px;height:46px}
+.tall:not(.large) .tray .b{width:min(56px,14.4vw)}.tall:not(.large) .tray .b svg{width:80%;height:auto}
+/* music */
+.tall .keys.hi{bottom:calc(50% + 3px)}.tall .keys.lo{top:calc(50% + 3px)}.tall .stage.piano{background:var(--ink)}
+.tall .bars{flex-direction:column;inset:10px 14px}.tall .xb{height:auto;width:var(--len);box-shadow:inset 0 7px 0 #ffffff59,0 6px 0 #0003}
+.tall .xb i{left:7%;top:50%;margin:-7px 0 0}.tall .xb i+i{left:auto;right:7%;bottom:auto}
+.tall .rail{left:22%;right:auto;top:0;bottom:0;width:18px;height:auto;transform:rotate(-2deg)}.tall .rail.two{left:auto;right:22%;top:0;bottom:0;transform:rotate(2deg)}
+/* letters: capital on top, small letter under it, arrows below the paper */
+.tall .desk{display:grid;grid-template:minmax(0,1fr) auto/1fr 1fr;gap:10px 14px}.tall .paper{grid-area:1/1/2/3}.tall #lPrev{grid-area:2/1;justify-self:start}.tall #lNext{grid-area:2/2;justify-self:end}
+/* math: the sum sits above its answers */
+.tall .ask{flex-direction:column;gap:16px;padding:14px 10px 18px}.tall .picks{gap:18px}.tall .count.k-add{flex-direction:column}.tall .count.k-add em{margin:-46px 0;width:auto;z-index:1}
+.tall .plain .ask{justify-content:space-evenly}.tall .plain .picks{gap:14px}
+/* reading and time: question on top, answers under it */
+.tall .four{flex-wrap:wrap;max-width:calc(2*clamp(96px,38vmin,260px) + 30px)}.tall .card{width:clamp(96px,38vmin,260px)}
+.tall .r3{flex-direction:column;gap:12px}.tall .tale{flex:1.2;padding:12px 16px}.tall .read .opts{gap:16px}
+.tall .time:not(.find){flex-direction:column}.tall .see{width:100%;height:auto;flex:1.2}.tall .time .opts{width:100%;align-items:center;justify-content:center}.tall .find .see{flex-direction:column}.tall .find .opts{flex:1;flex-direction:column}
+.tall .time.set .see{flex:none}.tall .dial{width:100%;height:auto;flex:1}
+.tall .time.read .opts,.tall .time.dig .opts{flex:1}
+.tall #math-room .bar .sp{display:none}.tall #math-room .op:first-of-type{margin-left:0}
+.tall:not(.large) #math-room .five{margin:0 auto 0 0;gap:1px}.tall:not(.large) #math-room .five span{width:19px}
+.tall .big1{font-size:clamp(44px,14vmin,110px)}
+.tall .tiles2{flex-wrap:wrap;gap:12px}.tall .tl{flex:0 0 60px}.tall.large .tl{flex-basis:98px}
+.tall:not(.large) .gallery{grid-template-columns:1fr 1fr}
+.tall .see .face{max-height:none}
+.tall:not(.large) .b.song{width:auto;height:auto;border-radius:24px}.tall:not(.large) .b.song svg{width:66px;height:66px}
+.tall .plain .eq{font-size:clamp(44px,14.5vmin,130px);gap:clamp(8px,2.6vmin,22px)}.tall:not(.large) .plain .pk{width:92px;height:84px;font-size:44px}
+.tall:not(.large) .levels{gap:5px}.tall:not(.large) .b.lv{padding:0 6px;min-width:46px;font-size:16px}
+.tall #gate .q{margin-top:16px}

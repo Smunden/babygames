@@ -25,7 +25,7 @@ const App = (() => {
   document.addEventListener('contextmenu', e => e.preventDefault());
   document.addEventListener('gesturestart', e => e.preventDefault());
   document.addEventListener('dblclick', e => e.preventDefault());
-  let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (now === 'music') Music.resize(); if (now === 'balloons') Balloons.resize(); if (now === 'math') Maths.resize(); }, 120); });
+  let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (now === 'music') Music.resize(); if (now === 'balloons') Balloons.resize(); if (now === 'math') Maths.resize(); if (now === 'letters') Letters.resize(); }, 120); });
 
   function confetti() {
     if (matchMedia('(prefers-reduced-motion:reduce)').matches) return;
