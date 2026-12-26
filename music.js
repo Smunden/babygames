@@ -140,8 +140,7 @@ const Music = (() => {
 
   function startSong(s) {
     stopTimers(); song = s; step = 0;
-    if (inst === 'funny' || (inst === 'guitar' && s.id === 'boat')) inst = 'xylo';
-    pick(inst);
+    pick('piano'); // songs always start on the piano; kids can still switch instruments
   }
   function endSong() { stopTimers(); song = null; step = 0; if (inst === 'guitar') render(); light(); paintBar(); }
   function light(repeat) {

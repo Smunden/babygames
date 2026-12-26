@@ -49,7 +49,7 @@ const App = (() => {
   $('#home-room').innerHTML = `
     <svg class="yard" viewBox="0 0 1000 460" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><g fill="#fff" opacity=".85"><path d="M60 120 Q30 120 34 96 Q40 74 66 78 Q76 48 110 54 Q136 38 156 66 Q190 62 192 92 Q192 120 166 120Z"/><path d="M60 120 Q30 120 34 96 Q40 74 66 78 Q76 48 110 54 Q136 38 156 66 Q190 62 192 92 Q192 120 166 120Z" transform="translate(720 -14) scale(1.1)"/><path d="M60 120 Q30 120 34 96 Q40 74 66 78 Q76 48 110 54 Q136 38 156 66 Q190 62 192 92 Q192 120 166 120Z" transform="translate(430 -20) scale(.7)"/></g>
       <path d="M-20 340 Q200 250 450 330 T1020 300 V480 H-20Z" fill="#a6e3a0"/><path d="M-20 400 Q260 320 560 395 T1020 380 V480 H-20Z" fill="#7bd07c"/></svg>
-    <div class="shelf"><div class="tiles" style="--n:${TILES.length <= 4 ? 4 : TILES.length <= 6 ? 3 : 4}">${TILES.map(([id, name, col, art]) => `<button class="tile" data-go="${id}" aria-label="${name}" style="--k:${col}">${Pets.wrap(art(), '0 0 600 600')}</button>`).join('')}</div></div>
+    <div class="shelf${TILES.length > 8 ? ' scroll' : ''}"><div class="tiles" style="--n:${TILES.length <= 4 ? 4 : TILES.length <= 6 ? 3 : 4}">${TILES.map(([id, name, col, art]) => `<button class="tile" data-go="${id}" aria-label="${name}" style="--k:${col}">${Pets.wrap(art(), '0 0 600 600')}</button>`).join('')}</div></div>
     <button class="b tip" id="tip" aria-label="Grown-ups: put this on your phone" hidden>${ICON('phone')}</button>`;
   // a letter from the tracing game, drawn as a chunky outline
   function glyph(st, x, y, k) { const d = st.join(' '); return `<g transform="translate(${x} ${y}) scale(${k})" fill="none"><path d="${d}" stroke-width="24"/><path d="${d}" stroke="#fff" stroke-width="17"/></g>`; }
@@ -63,6 +63,9 @@ const App = (() => {
       + p('M380 330 Q330 230 440 215 Q500 150 560 215 Q670 230 620 330 Q500 365 380 330Z', 'fill="#fff" stroke-width="16"')
       + c(500, 155, 58, 'fill="#ff5d4a" stroke-width="16"') + l('M505 100 Q520 40 590 40', 'stroke-width="16"') + eye(420, 740, 32) + eye(580, 740, 32) + l('M450 790 Q500 850 550 790', 'stroke-width="16"');
   }
+
+  // the icons stay put: no dragging or bouncing unless there are too many to fit
+  $('#home-room').addEventListener('touchmove', e => { if (!e.target.closest('.scroll')) e.preventDefault(); }, { passive: false });
 
   // ---- add to home screen help, for grown-ups ----
   let ask = null;
