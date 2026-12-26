@@ -1,7 +1,7 @@
 // Coloring book: pick a page, then brush, pen, bucket or eraser. Pictures save themselves.
 const Coloring = (() => {
   const COLORS = ['#e8281e', '#ff5d4a', '#ff8a3c', '#ffb02e', '#ffd83a', '#fff27a', '#c4e84a', '#5ccb4a', '#1f9d4d', '#0d6b4a', '#19b8a6', '#7fe0dc', '#58c4f5', '#2a86e8', '#2747b8', '#5a3fc0', '#9a5fd6', '#c99af0', '#f04fb0', '#ff8fc4', '#ffc9dc', '#ffe0c2', '#f2bd8c', '#c98a58', '#8f5a35', '#5b3620', '#1d1d2b', '#7a8291', '#c9ced8', '#ffffff'];
-  const TOOLS = [['bucket', 'Fill bucket', 0], ['brush', 'Paint brush', 44], ['pen', 'Pen', 13], ['eraser', 'Eraser', 62]];
+  const TOOLS = [['bucket', 'Fill bucket', 0], ['brush', 'Paint brush', 44], ['pen', 'Pen', 13], ['eraser', 'Eraser', 62], ['wipe', 'Eraser bucket', 0]];
   const S = 1000, ZOOM = 30; // ZOOM: how much of each edge is trimmed so the picture shows bigger
   let root, page = null, tool = 'bucket', color = COLORS[1], undo = [], dirty = false, timer = 0, cv, cx, wall, token = 0;
   const uri = p => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(p.svg);
@@ -41,7 +41,7 @@ const Coloring = (() => {
     q('#cNew').onclick = () => { SND.play('tap'); snap(); cx.clearRect(0, 0, S, S); touch(); };
     if (q('#cSave')) q('#cSave').onclick = share;
     q('.tools').onclick = e => { const b = e.target.closest('[data-t]'); if (b) { tool = b.dataset.t; SND.play('tap'); state(); } };
-    q('.crayons').onclick = e => { const b = e.target.closest('[data-c]'); if (b) { color = b.dataset.c; if (tool === 'eraser') tool = 'brush'; SND.play('tap'); state(); } };
+    q('.crayons').onclick = e => { const b = e.target.closest('[data-c]'); if (b) { color = b.dataset.c; if (tool === 'eraser') tool = 'brush'; if (tool === 'wipe') tool = 'bucket'; SND.play('tap'); state(); } };
     paintEvents(q('.sq')); state();
     const on = q('.cr.on'); if (on) on.scrollIntoView({ inline: 'center', block: 'center' });
 
@@ -72,7 +72,7 @@ const Coloring = (() => {
     const seg = (a, m, b) => { const w = TOOLS.find(t => t[0] === tool)[2]; cx.globalCompositeOperation = tool === 'eraser' ? 'destination-out' : 'source-over'; cx.strokeStyle = color; cx.lineWidth = w; cx.lineCap = cx.lineJoin = 'round'; cx.beginPath(); cx.moveTo(...a); cx.quadraticCurveTo(...m, ...b); cx.stroke(); cx.globalCompositeOperation = 'source-over'; };
     sq.addEventListener('pointerdown', e => {
       e.preventDefault(); SND.wake(); const p = pos(e);
-      if (tool === 'bucket') { fill(p[0] | 0, p[1] | 0); return; }
+      if (tool === 'bucket' || tool === 'wipe') { fill(p[0] | 0, p[1] | 0, tool === 'wipe'); return; }
       try { sq.setPointerCapture(e.pointerId); } catch (_) {}
       if (!at.size) snap(); at.set(e.pointerId, { last: p, mid: p }); seg(p, p, [p[0] + .1, p[1]]); touch();
     });
@@ -87,7 +87,8 @@ const Coloring = (() => {
   }
 
   // The bucket fills everything inside the black lines, even over earlier brush strokes.
-  function fill(x, y) {
+  // The eraser bucket uses the same shape but clears it back to white paper.
+  function fill(x, y, clear) {
     if (!wall || x < 0 || y < 0 || x >= S || y >= S) return;
     if (wall[y * S + x]) { // tapped right on a line: use the nearest open spot
       let best = null, bd = 1e9; for (let j = -22; j <= 22; j++) for (let i = -22; i <= 22; i++) { const u = x + i, v = y + j, d = i * i + j * j; if (u >= 0 && v >= 0 && u < S && v < S && d < bd && !wall[v * S + u]) { bd = d; best = [u, v]; } }
@@ -103,8 +104,8 @@ const Coloring = (() => {
     // tuck the paint a few pixels under the line so no white gap shows
     front = edge; for (let r = 0; r < 3; r++) { const nx = []; for (const i of front) { const X = i % S; for (const [k, ok] of [[i - 1, X > 0], [i + 1, X < S - 1], [i - S, i >= S], [i + S, i < S * S - S]]) if (ok && !seen[k] && wall[k]) { seen[k] = 2; nx.push(k); } } front = nx; }
     const d = cx.getImageData(0, 0, S, S), a = d.data, c = parseInt(color.slice(1), 16), R = c >> 16, G = c >> 8 & 255, B = c & 255;
-    for (let i = 0; i < seen.length; i++) if (seen[i]) { const o = i * 4; a[o] = R; a[o + 1] = G; a[o + 2] = B; a[o + 3] = 255; }
-    cx.putImageData(d, 0, 0); SND.play('fill'); touch();
+    for (let i = 0; i < seen.length; i++) if (seen[i]) { const o = i * 4; a[o] = R; a[o + 1] = G; a[o + 2] = B; a[o + 3] = clear ? 0 : 255; }
+    cx.putImageData(d, 0, 0); SND.play(clear ? 'wipe' : 'fill'); touch();
   }
 
   // a quick sum for grown-ups, so little hands can't send pictures by accident
