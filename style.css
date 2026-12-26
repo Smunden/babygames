@@ -325,3 +325,9 @@ header.bar{padding-top:max(8px,var(--st))}footer.bar{padding-bottom:max(8px,var(
 .large .time.read .see>.digi{font-size:138px}
 .large .time.dig .opts>.opt{font-size:43px;padding-inline:14px}
 .more.back .sign{width:104%}
+
+/* home grid: 4 across, 2 down, filled one column at a time. The right edge is kept clear for the corner buttons */
+.track .shelf{padding:0 calc(var(--sr) + 58px) 0 var(--sl)}
+.tiles{--t:min(calc((100cqw - 28px - 3*var(--gap))/4),calc((100cqh - 2.4*var(--gap) - 12px)/2));grid-template:repeat(2,var(--t))/repeat(4,var(--t));grid-auto-flow:column;transform:none}
+.more,.more.back{grid-area:2/4;min-height:0;gap:5%}.more.back{grid-area:2/1}
+.more .sign,.more.back .sign{width:66%}.more .arrows{width:17%}
