@@ -385,10 +385,12 @@ header.bar{padding-top:max(8px,var(--st))}footer.bar{padding-bottom:max(8px,var(
 
 /* matching */
 #match-room{background:#cdeea6}.pile{position:relative;display:block;touch-action:none}
-.mt{position:absolute;touch-action:none;will-change:transform;transform:rotate(var(--r));transition:transform .18s,opacity .3s;animation:dropin .35s backwards}
+.mt{position:absolute;touch-action:none;will-change:transform;transform:rotate(var(--r));transition:transform .18s,opacity .3s}
+/* the drop-in lives on its own wrapper: sharing one with the transitions above made iPhones play it twice */
+.fall{position:relative;display:block;width:100%;height:100%;pointer-events:none;will-change:transform;animation:dropin .35s backwards}
 .mt svg{position:relative;width:100%;height:100%;pointer-events:none}
 .mt::before{content:"";position:absolute;inset:-7%;border-radius:32%;background:#ffe9a0;border:4px solid #ffb52e;opacity:0;transition:opacity .12s}
-@keyframes dropin{from{transform:translateY(-40px) rotate(var(--r)) scale(.4);opacity:0}}
+@keyframes dropin{from{transform:translateY(-40px) scale(.4);opacity:0}}
 .mt.on{transform:rotate(0) scale(1.08);z-index:2}.mt.on::before{opacity:1}
 .mt.no2 svg{animation:nah .24s 2}.mt.psst svg{animation:hintx .5s infinite alternate}@keyframes hintx{from{transform:rotate(-9deg)}to{transform:rotate(9deg) scale(1.1)}}
 .mt.away{opacity:0;pointer-events:none}.mt.pair{z-index:3;transition:transform .45s cubic-bezier(.3,1.4,.6,1)}.mt.pair::before{opacity:0}.mt.pair svg{animation:hopup .5s .5s 2}

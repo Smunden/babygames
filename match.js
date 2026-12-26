@@ -108,7 +108,7 @@ const Match = (() => {
     const n = MANY[level] + (level === 0 && stars >= 2 ? 1 : 0); let list, key;
     do { list = MAKE[KINDS[kind]](n); key = pairKey(list); } while (key === prev); prev = key;
     items = mix(list).map(x => ({ ...x, jx: Math.random() * 2 - 1, jy: Math.random() * 2 - 1, turn: Math.random() * 18 - 9 }));
-    View.fresh(root); $('.pile').innerHTML = items.map((x, i) => `<button class="mt" data-i="${i}" aria-label="${x.say || 'Thing ' + (i + 1)}" style="animation-delay:${i * .035}s">${svg(x.art())}</button>`).join('');
+    View.fresh(root); $('.pile').innerHTML = items.map((x, i) => `<button class="mt" data-i="${i}" aria-label="${x.say || 'Thing ' + (i + 1)}" style="--r:${x.turn}deg"><span class="fall" style="animation-delay:${i * .035}s">${svg(x.art())}</span></button>`).join('');
     items.forEach((x, i) => x.el = $(`[data-i="${i}"].mt`)); lay(); nudge();
   }
   const pairKey = list => { const s = new Set(); for (const x of list) { if (s.has(x.key)) return x.key; s.add(x.key); } };
@@ -120,7 +120,7 @@ const Match = (() => {
     items.forEach((x, i) => {
       const y = i / C | 0, inRow = y === rows - 1 ? n - C * y : C, room = (a, s) => Math.max(0, (a - s * 1.14) / 2) * .8;
       x.x = W / 2 + (i % C - (inRow - 1) / 2) * cw + x.jx * Math.min(room(cw, S), S * .3); x.y = (y + .5) * ch + x.jy * Math.min(room(ch, S), S * .3); x.s = S;
-      Object.assign(x.el.style, { width: S + 'px', height: S + 'px', left: x.x - S / 2 + 'px', top: x.y - S / 2 + 'px' }); x.el.style.setProperty('--r', x.turn + 'deg');
+      Object.assign(x.el.style, { width: S + 'px', height: S + 'px', left: x.x - S / 2 + 'px', top: x.y - S / 2 + 'px' });
     });
   }
   // stuck? after a while the two that match give a little wiggle
