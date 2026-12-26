@@ -304,7 +304,7 @@ header.bar{padding-top:max(8px,var(--st))}footer.bar{padding-bottom:max(8px,var(
 #home-room{overflow:hidden}.track{position:absolute;top:0;bottom:0;left:0;width:200%;transition:transform .32s cubic-bezier(.3,.9,.4,1);touch-action:none}
 .track .shelf{inset:0 50% 0 0}.track .shelf.two{inset:0 0 0 50%}
 .more{height:100%;min-height:var(--t);border-radius:26px;border:0;color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-weight:800;font-size:clamp(17px,2.7cqw,30px);line-height:1.1;text-align:center;touch-action:none;padding:4px}
-.more svg{width:62%;animation:nudge .9s ease-in-out infinite alternate}@keyframes nudge{to{transform:translateX(9px)}}.more.back{grid-row:span 2}.more.back svg{animation-name:nudgeb}@keyframes nudgeb{from{transform:scaleX(-1)}to{transform:scaleX(-1) translateX(9px)}}
+.more .sign{width:92%;height:auto}.more .arrows{width:46%;animation:nudge .9s ease-in-out infinite alternate}@keyframes nudge{to{transform:translateX(9px)}}.more.back{grid-row:span 2}.more.back .arrows{animation-name:nudgeb}@keyframes nudgeb{from{transform:scaleX(-1)}to{transform:scaleX(-1) translateX(9px)}}
 .spots3{position:absolute;left:0;right:0;bottom:max(5px,calc(var(--sb) - 12px));display:flex;gap:8px;justify-content:center;pointer-events:none}.spots3 i{width:9px;height:9px;border-radius:50%;background:#2a1f3d55}.spots3 .on{background:var(--ink)}
 /* telling time */
 #time-room{background:#b5d2ff}.hh{color:#d9382b}.mm{color:#1f67c9}
@@ -324,3 +324,4 @@ header.bar{padding-top:max(8px,var(--st))}footer.bar{padding-bottom:max(8px,var(
 #home-room .tip{width:46px;height:46px;border-radius:14px}#home-room .tip svg{width:30px;height:30px}.large .time.set .digi{font-size:98px}
 .large .time.read .see>.digi{font-size:138px}
 .large .time.dig .opts>.opt{font-size:43px;padding-inline:14px}
+.more.back .sign{width:104%}

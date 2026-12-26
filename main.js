@@ -52,12 +52,18 @@ const App = (() => {
   // the second page is for the older kids' games
   const PAGE2 = ['spelling', 'reading', 'math', 'time'];
   const tile = ([id, name, col, art]) => `<button class="tile" data-go="${id}" aria-label="${name}" style="--k:${col}">${Pets.wrap(art(), '0 0 600 600')}</button>`;
-  const side = (n, text, flip) => `<button class="more${flip ? ' back' : ''}" data-page="${n}"><svg viewBox="0 0 100 60" aria-hidden="true"><path d="M14 10 L34 30 L14 50 M42 10 L62 30 L42 50 M70 10 L90 30 L70 50" fill="none" stroke="#2a1f3d" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></svg><span>${text}</span></button>`;
+  // no words here: ABC 123 leads to the brain games, a poodle with a paintbrush leads back to the fun ones
+  const chunky = (t, y, cols) => [...t].map((c, i) => `<text x="${20 + i * 30}" y="${y}" fill="${cols[i]}" transform="rotate(${[-7, 0, 7][i]} ${20 + i * 30} ${y - 12})">${c}</text>`).join('');
+  const SIGN = {
+    brain: `<svg class="sign" viewBox="-2 -4 104 80" aria-hidden="true"><g font-family="ui-rounded,'SF Pro Rounded',Nunito,'Trebuchet MS',sans-serif" font-weight="900" font-size="38" text-anchor="middle" stroke="#2a1f3d" stroke-width="6" stroke-linejoin="round" paint-order="stroke">${chunky('ABC', 30, ['#ff6f5e', '#ffd23f', '#5ccb5f'])}${chunky('123', 70, ['#4fb8f5', '#ff8fc4', '#ffa24d'])}</g></svg>`,
+    fun: `<svg class="sign" viewBox="40 40 1010 900" aria-hidden="true"><g stroke="#2a1f3d" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(-90 0)">${Pets.art(Pets.PETS[0])}</g>${at('brush', 880, 370, 4.6, -12)}</g></svg>`,
+  };
+  const side = (n, name, sign, flip) => `<button class="more${flip ? ' back' : ''}" data-page="${n}" aria-label="${name}">${SIGN[sign]}<svg class="arrows" viewBox="0 0 100 60" aria-hidden="true"><path d="M14 10 L34 30 L14 50 M42 10 L62 30 L42 50 M70 10 L90 30 L70 50" fill="none" stroke="#2a1f3d" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`;
   $('#home-room').innerHTML = `
     <svg class="yard" viewBox="0 0 1000 460" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><g fill="#fff" opacity=".85"><path d="M60 120 Q30 120 34 96 Q40 74 66 78 Q76 48 110 54 Q136 38 156 66 Q190 62 192 92 Q192 120 166 120Z"/><path d="M60 120 Q30 120 34 96 Q40 74 66 78 Q76 48 110 54 Q136 38 156 66 Q190 62 192 92 Q192 120 166 120Z" transform="translate(720 -14) scale(1.1)"/><path d="M60 120 Q30 120 34 96 Q40 74 66 78 Q76 48 110 54 Q136 38 156 66 Q190 62 192 92 Q192 120 166 120Z" transform="translate(430 -20) scale(.7)"/></g>
       <path d="M-20 340 Q200 250 450 330 T1020 300 V480 H-20Z" fill="#a6e3a0"/><path d="M-20 400 Q260 320 560 395 T1020 380 V480 H-20Z" fill="#7bd07c"/></svg>
-    <div class="track"><div class="shelf"><div class="tiles" style="--n:3">${TILES.filter(t => !PAGE2.includes(t[0])).map(tile).join('')}${side(1, 'Swipe for more')}</div></div>
-      <div class="shelf two"><div class="tiles" style="--n:3">${side(0, 'Swipe back', true)}${PAGE2.map(id => tile(TILES.find(t => t[0] === id))).join('')}</div></div></div>
+    <div class="track"><div class="shelf"><div class="tiles" style="--n:3">${TILES.filter(t => !PAGE2.includes(t[0])).map(tile).join('')}${side(1, 'Brain games', 'brain')}</div></div>
+      <div class="shelf two"><div class="tiles" style="--n:3">${side(0, 'Fun games', 'fun', true)}${PAGE2.map(id => tile(TILES.find(t => t[0] === id))).join('')}</div></div></div>
     <div class="spots3" aria-hidden="true"><i></i><i></i></div>
     ${framed ? '' : `<button class="b tip" id="shareApp" aria-label="Grown-ups: share this app">${ICON('share')}</button>`}
     <button class="b tip" id="tip" aria-label="Grown-ups: put this on your phone" hidden>${ICON('phone')}</button>`;
