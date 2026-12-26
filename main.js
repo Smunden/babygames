@@ -1,7 +1,7 @@
 // Home screen, moving between games, confetti, and offline setup.
 const App = (() => {
   const framed = (() => { try { return window.top !== window.self; } catch (_) { return true; } })();
-  const GAMES = { music: () => Music, coloring: () => Coloring, pets: () => Pets, balloons: () => Balloons };
+  const GAMES = { music: () => Music, coloring: () => Coloring, pets: () => Pets, balloons: () => Balloons, letters: () => Letters, math: () => Maths };
   let now = null;
   const $ = s => document.querySelector(s);
 
@@ -10,7 +10,7 @@ const App = (() => {
     if (now && now !== 'home') { GAMES[now]().close(); $('#' + now + '-room').innerHTML = ''; }
     now = name;
     document.querySelectorAll('.screen').forEach(s => s.hidden = s.id !== name + '-room');
-    View.tint({ home: '#bfe9ff', music: '#ff5d4a', coloring: '#ffc93c', pets: '#ff9fb8', balloons: '#a9e0fc' }[name]);
+    View.tint({ home: '#bfe9ff', music: '#ff5d4a', coloring: '#ffc93c', pets: '#ff9fb8', balloons: '#a9e0fc', letters: '#8fdcae', math: '#ffb866' }[name]);
     if (name !== 'home') GAMES[name]().open($('#' + name + '-room'));
   }
   // Swap the address instead of adding to it, so there is never a page to swipe back to.
@@ -25,7 +25,7 @@ const App = (() => {
   document.addEventListener('contextmenu', e => e.preventDefault());
   document.addEventListener('gesturestart', e => e.preventDefault());
   document.addEventListener('dblclick', e => e.preventDefault());
-  let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (now === 'music') Music.resize(); if (now === 'balloons') Balloons.resize(); }, 120); });
+  let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (now === 'music') Music.resize(); if (now === 'balloons') Balloons.resize(); if (now === 'math') Maths.resize(); }, 120); });
 
   function confetti() {
     if (matchMedia('(prefers-reduced-motion:reduce)').matches) return;
@@ -43,12 +43,16 @@ const App = (() => {
     ['coloring', 'Coloring book', '#ffc93c', () => `<g transform="translate(62 70) rotate(-5) scale(.44)"><rect width="1000" height="1000" rx="40" fill="#fff" stroke-width="22"/>${cupArt()}</g>` + at('pen', 455, 420, 3.7, 0)],
     ['pets', 'Take care of pets', '#3fb6e0', () => `<g transform="translate(130 20) scale(.62)">${Pets.art(Pets.PETS[2])}</g><g transform="translate(-125 150) scale(.7)">${Pets.art(Pets.PETS[0])}</g>`],
     ['balloons', 'Pop balloons', '#9b7be8', () => bal(165, 205, 1.35, '#ff5d4a', -10) + bal(440, 190, 1.3, '#ffd23f', 10) + bal(305, 330, 1.75, '#fff', 0) + at('song', 305, 320, 1.95)],
+    ['letters', 'Trace letters', '#45c46b', () => glyph(Letters.UP.A, 60, 150, 3.1) + glyph(Letters.LOW.a, 335, 150, 3.1)],
+    ['math', 'Math', '#ff9f45', () => `<g font-family="ui-rounded,'SF Pro Rounded',Nunito,'Trebuchet MS',sans-serif" font-weight="900" font-size="235" text-anchor="middle" stroke-width="26" paint-order="stroke" fill="#fff"><text x="165" y="290">1</text><text x="440" y="290" fill="#ffe45c">2</text><text x="440" y="535" fill="#b8f0c0">3</text></g><path d="M250 205 H350 M300 155 V255 M110 425 H225 M110 480 H225" stroke-width="34"/>`],
   ];
   $('#home-room').innerHTML = `
     <svg class="yard" viewBox="0 0 1000 460" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><g fill="#fff" opacity=".85"><path d="M60 120 Q30 120 34 96 Q40 74 66 78 Q76 48 110 54 Q136 38 156 66 Q190 62 192 92 Q192 120 166 120Z"/><path d="M60 120 Q30 120 34 96 Q40 74 66 78 Q76 48 110 54 Q136 38 156 66 Q190 62 192 92 Q192 120 166 120Z" transform="translate(720 -14) scale(1.1)"/><path d="M60 120 Q30 120 34 96 Q40 74 66 78 Q76 48 110 54 Q136 38 156 66 Q190 62 192 92 Q192 120 166 120Z" transform="translate(430 -20) scale(.7)"/></g>
       <path d="M-20 340 Q200 250 450 330 T1020 300 V480 H-20Z" fill="#a6e3a0"/><path d="M-20 400 Q260 320 560 395 T1020 380 V480 H-20Z" fill="#7bd07c"/></svg>
-    <div class="shelf"><div class="tiles">${TILES.map(([id, name, col, art]) => `<button class="tile" data-go="${id}" aria-label="${name}" style="--k:${col}">${Pets.wrap(art(), '0 0 600 600')}</button>`).join('')}</div></div>
+    <div class="shelf"><div class="tiles" style="--n:${TILES.length <= 4 ? 4 : TILES.length <= 6 ? 3 : 4}">${TILES.map(([id, name, col, art]) => `<button class="tile" data-go="${id}" aria-label="${name}" style="--k:${col}">${Pets.wrap(art(), '0 0 600 600')}</button>`).join('')}</div></div>
     <button class="b tip" id="tip" aria-label="Grown-ups: put this on your phone" hidden>${ICON('phone')}</button>`;
+  // a letter from the tracing game, drawn as a chunky outline
+  function glyph(st, x, y, k) { const d = st.join(' '); return `<g transform="translate(${x} ${y}) scale(${k})" fill="none"><path d="${d}" stroke-width="24"/><path d="${d}" stroke="#fff" stroke-width="17"/></g>`; }
   function bal(x, y, s, col, rot) { return D.g(x, y, s, D.l('M0 98 Q22 140 0 170 T4 215') + D.p('M-12 100 L0 82 L12 100Z', `fill="${col}"`) + D.p('M0 -86 C52 -86 76 -48 76 -6 C76 42 32 76 0 86 C-32 76 -76 42 -76 -6 C-76 -48 -52 -86 0 -86Z', `fill="${col}"`) + D.p('M-50 -30 Q-46 -60 -22 -67', 'fill="none" stroke="#fff"'), rot); }
   // the cupcake on the home screen, half colored in
   function cupArt() {

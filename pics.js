@@ -1,0 +1,48 @@
+// Extra little pictures (100 x 100) shared by the letters and math games. PIC(name) also finds the button icons.
+const PIC = (() => {
+  const { c, e, p, l, r, eye, dot, smile } = D;
+  const f = (col, x = '') => `fill="${col}" ${x}`, K = '#2a1f3d';
+  const T = {
+    apple: p('M50 30 Q26 12 14 42 Q10 80 38 91 Q50 85 62 91 Q90 80 86 42 Q74 12 50 30Z', f('#f0452f')) + l('M50 30 Q48 16 56 8') + p('M56 18 Q72 4 86 14 Q74 28 56 18Z', f('#5ccb5f')) + l('M26 40 Q22 50 25 60', 'stroke="#fff" stroke-width="6"'),
+    cat: p('M18 44 Q12 10 20 8 Q32 12 42 24Z M82 44 Q88 10 80 8 Q68 12 58 24Z', f('#ffa24d')) + e(50, 54, 38, 34, 0, f('#ffa24d')) + p('M44 21 L50 36 L56 21Z', f('#e0752a')) + e(50, 68, 17, 12, 0, f('#fff0dc')) + eye(35, 50, 6) + eye(65, 50, 6) + p('M46 60 H54 L50 65Z', f('#ff7f9f')) + smile(50, 69, 8) + l('M20 60 L2 56 M20 67 L4 70 M80 60 L98 56 M80 67 L96 70', 'stroke-width="4"'),
+    egg: p('M50 8 C78 8 90 48 84 66 C78 98 22 98 16 66 C10 48 22 8 50 8Z', f('#fff3dc')) + c(38, 40, 7, f('#7fd8c8', 'stroke="none"')) + c(62, 32, 6, f('#ff9fc8', 'stroke="none"')) + c(66, 62, 8, f('#ffd84a', 'stroke="none"')) + c(36, 70, 7, f('#a675e6', 'stroke="none"')),
+    icecream: p('M28 50 L50 97 L72 50Z', f('#e9b06a')) + l('M38 56 L58 80 M62 56 L42 80', 'stroke-width="3"') + c(34, 42, 19, f('#ffd8e8')) + c(66, 42, 19, f('#b8ecdf')) + c(50, 26, 20, f('#ff9fc8')) + c(50, 6, 6, f('#f0352b')),
+    jam: r(24, 10, 52, 16, 5, 0, f('#ffd84a')) + p('M28 26 H72 Q86 34 86 48 V80 Q86 92 74 92 H26 Q14 92 14 80 V48 Q14 34 28 26Z', f('#e8384f')) + r(26, 48, 48, 28, 6, 0, f('#fff')) + p('M50 72 Q36 62 41 55 Q46 51 50 58 Q54 51 59 55 Q64 62 50 72Z', f('#ff4f7e', 'stroke="none"')),
+    kite: p('M54 4 L84 36 L46 72 L22 30Z', f('#ff5d4a')) + p('M54 4 L51 33 L84 36Z', f('#ffd84a')) + p('M22 30 L51 33 L46 72Z', f('#3fb6e0')) + l('M46 72 Q60 84 44 88 T34 98') + p('M56 78 l12 -4 l-2 11Z M38 86 l-13 -3 l4 11Z', f('#5ccb5f')),
+    nest: e(32, 42, 14, 18, -8, f('#8fdcff')) + e(68, 42, 14, 18, 8, f('#8fdcff')) + e(50, 38, 15, 20, 0, f('#bdeaff')) + p('M8 50 Q50 66 92 50 Q90 90 50 90 Q10 90 8 50Z', f('#b97a45')) + l('M20 62 L36 80 M34 64 L22 78 M50 64 V84 M64 64 L78 78 M80 60 L64 82', 'stroke="#7a4b26"'),
+    octopus: p('M20 56 Q8 70 12 84 Q22 92 24 76 M36 64 Q28 82 34 92 Q46 94 42 74 M64 64 Q72 82 66 92 Q54 94 58 74 M80 56 Q92 70 88 84 Q78 92 76 76', f('#a675e6')) + p('M50 8 Q88 8 86 48 Q84 74 50 74 Q16 74 14 48 Q12 8 50 8Z', f('#a675e6')) + eye(36, 42, 7) + eye(64, 42, 7) + smile(50, 54, 10),
+    pig: p('M20 34 Q10 10 22 10 Q38 12 42 24Z M80 34 Q90 10 78 10 Q62 12 58 24Z', f('#ff8fb0')) + e(50, 54, 40, 37, 0, f('#ffb3c8')) + eye(33, 44, 5.5) + eye(67, 44, 5.5) + e(50, 62, 18, 13, 0, f('#ff8fb0')) + dot(43, 62, 4) + dot(57, 62, 4) + smile(50, 79, 9),
+    queen: p('M20 92 Q8 50 26 36 H74 Q92 50 80 92Z', f('#8f5a35')) + c(50, 60, 27, f('#ffd9b0')) + p('M22 40 L18 8 L36 24 L50 4 L64 24 L82 8 L78 40Z', f('#ffd84a')) + c(50, 28, 5, f('#f0352b')) + eye(40, 60, 5) + eye(60, 60, 5) + smile(50, 71, 9),
+    tree: r(42, 62, 16, 32, 3, 0, f('#a8612f')) + p('M50 6 Q74 4 76 26 Q96 34 86 54 Q78 72 50 68 Q22 72 14 54 Q4 34 24 26 Q26 4 50 6Z', f('#5ccb5f')) + c(36, 34, 5, f('#f0452f')) + c(62, 28, 5, f('#f0452f')) + c(56, 52, 5, f('#f0452f')),
+    umbrella: l('M50 14 V80 Q50 94 38 92 Q30 90 32 82', 'stroke-width="6"') + p('M6 54 Q8 14 50 12 Q92 14 94 54 Q83 42 72 54 Q61 42 50 54 Q39 42 28 54 Q17 42 6 54Z', f('#3fb6e0')) + p('M28 54 Q30 20 50 12 Q70 20 72 54 Q61 42 50 54 Q39 42 28 54Z', f('#ffd84a')) + l('M50 12 V4'),
+    van: p('M6 74 V32 Q6 22 16 22 H62 Q70 22 76 32 L88 48 Q96 50 96 60 V74Z', f('#5ccb5f')) + p('M64 30 H69 L80 47 H64Z', f('#d8f3ff')) + r(16, 31, 18, 16, 3, 0, f('#d8f3ff')) + r(40, 31, 18, 16, 3, 0, f('#d8f3ff')) + l('M6 58 H96', 'stroke="#fff" stroke-width="4"') + c(28, 76, 12, f(K)) + c(74, 76, 12, f(K)) + c(28, 76, 4, f('#cfd6e2', 'stroke="none"')) + c(74, 76, 4, f('#cfd6e2', 'stroke="none"')),
+    watermelon: p('M4 34 H96 Q92 88 50 88 Q8 88 4 34Z', f('#45b35a')) + p('M14 34 H86 Q82 76 50 76 Q18 76 14 34Z', f('#ff5d6e')) + [[34, 46], [50, 50], [66, 46], [42, 62], [58, 62]].map(q => e(q[0], q[1], 2.6, 4.4, 0, f(K, 'stroke="none"'))).join(''),
+    zebra: p('M26 30 Q16 6 26 6 Q38 10 40 24Z M74 30 Q84 6 74 6 Q62 10 60 24Z', f('#fff')) + p('M24 40 Q26 18 50 18 Q74 18 76 40 L68 76 Q64 94 50 94 Q36 94 32 76Z', f('#fff')) + p('M43 18 L50 40 L57 18Z M25 38 L40 44 L27 50Z M75 38 L60 44 L73 50Z M29 60 L42 62 L31 69Z M71 60 L58 62 L69 69Z', f(K, 'stroke-width="2"')) + eye(39, 53, 5) + eye(61, 53, 5) + e(50, 82, 17, 12, 0, f('#8d86a0')) + dot(44, 80, 3) + dot(56, 80, 3),
+    flower: [0, 72, 144, 216, 288].map(a => { const t = (a - 90) * Math.PI / 180; return c(+(50 + 24 * Math.cos(t)).toFixed(1), +(50 + 24 * Math.sin(t)).toFixed(1), 18, f('#ff7fb5')); }).join('') + c(50, 50, 14, f('#ffd84a')),
+    cookie: c(50, 50, 40, f('#e0a35c')) + [[36, 36], [62, 32], [68, 58], [44, 62], [30, 56], [54, 78]].map(q => c(q[0], q[1], 5.5, f('#6b3a1c', 'stroke="none"'))).join(''),
+    speaker: p('M10 36 H28 L52 14 V86 L28 64 H10Z', f('#ffd84a')) + l('M64 36 Q74 50 64 64 M76 24 Q94 50 76 76', 'stroke-width="7"'),
+    hush: p('M10 36 H28 L52 14 V86 L28 64 H10Z', f('#cfd6e2')) + l('M66 38 L88 62 M88 38 L66 62', 'stroke="#f0352b" stroke-width="8"'),
+    next: p('M36 14 L72 50 L36 86', 'fill="none" stroke-width="14"'), prev: p('M64 14 L28 50 L64 86', 'fill="none" stroke-width="14"'),
+  };
+  const raw = n => T[n] || ICON.raw(n);
+  const PIC = n => `<svg viewBox="-6 -6 112 112" aria-hidden="true"><g stroke="${K}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="#fff">${raw(n)}</g></svg>`;
+  PIC.raw = raw; PIC.names = Object.keys(T);
+  return PIC;
+})();
+
+// Reads letters and numbers out loud with the device's own voice (works offline). One button turns it off.
+const Voice = (() => {
+  let on = true; try { on = localStorage.getItem('voice') !== 'off'; } catch (_) {}
+  const S = window.speechSynthesis;
+  function say(t) {
+    if (!on || !S) return;
+    try { S.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'en-US'; u.rate = .85; u.pitch = 1.15; const v = S.getVoices().find(x => x.lang === 'en-US' && x.localService); if (v) u.voice = v; S.speak(u); } catch (_) {}
+  }
+  const hush = () => { try { if (S) S.cancel(); } catch (_) {} };
+  function button(b, again) {
+    const draw = () => { b.innerHTML = PIC(on ? 'speaker' : 'hush'); b.setAttribute('aria-label', on ? 'Voice on' : 'Voice off'); };
+    b.onclick = () => { on = !on; try { localStorage.setItem('voice', on ? 'on' : 'off'); } catch (_) {} SND.play('tap'); draw(); if (on) again(); else hush(); };
+    draw();
+  }
+  return { say, hush, button };
+})();
