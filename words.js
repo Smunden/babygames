@@ -8,3 +8,5 @@ const SPELL = [
   ['6–7', 'because please always mother father family animal pencil answer castle listen kitchen rainbow picture evening chicken pumpkin another banana circle'],
   ['7–8', 'birthday children elephant tomorrow together mountain sandwich dinosaur umbrella teacher brother thought outside holiday giraffe special bicycle favorite question surprise'],
 ].map(([name, w]) => ({ name, words: w.split(' ') }));
+// what the matching game says out loud, for the recording page
+const MATCH_WORDS = 'red orange yellow green blue purple pink brown circle square triangle star heart diamond moon oval plus arrow cloud drop'.split(' ');

@@ -117,5 +117,5 @@ const Letters = (() => {
     later(onward, 4600);
   }
   function resize() { if (root && svg && root.offsetParent !== null && up !== View.tall()) { const next = busy; go(at); if (next) onward(); } }
-  return { open, close, resize, UP, LOW, _state: () => ({ at, half, s, pos, busy, parts, done: [...done] }) };
+  return { open, close, resize, NAME, UP, LOW, _state: () => ({ at, half, s, pos, busy, parts, done: [...done] }) };
 })();

@@ -383,3 +383,14 @@ header.bar{padding-top:max(8px,var(--st))}footer.bar{padding-bottom:max(8px,var(
 .pk,.card,.opt,.tl,.slot,.spot,.it,#tDone,.ups svg,.won>div{will-change:transform}
 /* a thinner ring on the chosen tab, so it doesn't touch the tab beside it */
 .tall:not(.large) .b.lv.on,.short .b.lv.on{box-shadow:0 1px 0 var(--ink),0 0 0 3px #fff}
+
+/* matching */
+#match-room{background:#cdeea6}.pile{position:relative;display:block;touch-action:none}
+.mt{position:absolute;touch-action:none;will-change:transform;transform:rotate(var(--r));transition:transform .18s,opacity .3s;animation:dropin .35s backwards}
+.mt svg{position:relative;width:100%;height:100%;pointer-events:none}
+.mt::before{content:"";position:absolute;inset:-7%;border-radius:32%;background:#ffe9a0;border:4px solid #ffb52e;opacity:0;transition:opacity .12s}
+@keyframes dropin{from{transform:translateY(-40px) rotate(var(--r)) scale(.4);opacity:0}}
+.mt.on{transform:rotate(0) scale(1.08);z-index:2}.mt.on::before{opacity:1}
+.mt.no2 svg{animation:nah .24s 2}.mt.psst svg{animation:hintx .5s infinite alternate}@keyframes hintx{from{transform:rotate(-9deg)}to{transform:rotate(9deg) scale(1.1)}}
+.mt.away{opacity:0;pointer-events:none}.mt.pair{z-index:3;transition:transform .45s cubic-bezier(.3,1.4,.6,1)}.mt.pair::before{opacity:0}.mt.pair svg{animation:hopup .5s .5s 2}
+.tall:not(.large) #match-room .five{margin:0 auto 0 0;gap:1px}.tall:not(.large) #match-room .five span{width:22px}

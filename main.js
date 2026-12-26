@@ -1,7 +1,7 @@
 // Home screen, moving between games, confetti, and offline setup.
 const App = (() => {
   const framed = (() => { try { return window.top !== window.self; } catch (_) { return true; } })();
-  const GAMES = { music: () => Music, coloring: () => Coloring, pets: () => Pets, balloons: () => Balloons, letters: () => Letters, math: () => Maths, spelling: () => Spelling, reading: () => Reading, time: () => Time };
+  const GAMES = { music: () => Music, coloring: () => Coloring, pets: () => Pets, balloons: () => Balloons, match: () => Match, letters: () => Letters, math: () => Maths, spelling: () => Spelling, reading: () => Reading, time: () => Time };
   let now = null;
   const $ = s => document.querySelector(s);
 
@@ -10,7 +10,7 @@ const App = (() => {
     if (now && now !== 'home') { GAMES[now]().close(); $('#' + now + '-room').innerHTML = ''; }
     now = name;
     document.querySelectorAll('.screen').forEach(s => s.hidden = s.id !== name + '-room');
-    View.tint({ home: '#bfe9ff', music: '#ff5d4a', coloring: '#ffc93c', pets: '#ff9fb8', balloons: '#a9e0fc', letters: '#8fdcae', math: '#ffb866', spelling: '#ffb3d1', reading: '#8fe3da', time: '#b5d2ff' }[name]);
+    View.tint({ home: '#bfe9ff', music: '#ff5d4a', coloring: '#ffc93c', pets: '#ff9fb8', balloons: '#a9e0fc', match: '#cdeea6', letters: '#8fdcae', math: '#ffb866', spelling: '#ffb3d1', reading: '#8fe3da', time: '#b5d2ff' }[name]);
     if (name !== 'home') GAMES[name]().open($('#' + name + '-room'));
   }
   // Swap the address instead of adding to it, so there is never a page to swipe back to.
@@ -25,7 +25,7 @@ const App = (() => {
   document.addEventListener('contextmenu', e => e.preventDefault());
   document.addEventListener('gesturestart', e => e.preventDefault());
   document.addEventListener('dblclick', e => e.preventDefault());
-  let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (now === 'music') Music.resize(); if (now === 'balloons') Balloons.resize(); if (now === 'math') Maths.resize(); if (now === 'letters') Letters.resize(); }, 120); });
+  let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (now === 'music') Music.resize(); if (now === 'balloons') Balloons.resize(); if (now === 'math') Maths.resize(); if (now === 'letters') Letters.resize(); if (now === 'match') Match.resize(); }, 120); });
 
   function confetti() {
     if (matchMedia('(prefers-reduced-motion:reduce)').matches) return;
@@ -43,6 +43,7 @@ const App = (() => {
     ['coloring', 'Coloring book', '#ffc93c', () => `<g transform="translate(62 70) rotate(-5) scale(.44)"><rect width="1000" height="1000" rx="40" fill="#fff" stroke-width="22"/>${cupArt()}</g>` + at('pen', 455, 420, 3.7, 0)],
     ['pets', 'Take care of pets', '#3fb6e0', () => `<g transform="translate(130 20) scale(.62)">${Pets.art(Pets.PETS[2])}</g><g transform="translate(-125 150) scale(.7)">${Pets.art(Pets.PETS[0])}</g>`],
     ['balloons', 'Pop balloons', '#9b7be8', () => bal(165, 205, 1.35, '#ff5d4a', -10) + bal(440, 190, 1.3, '#ffd23f', 10) + bal(305, 330, 1.75, '#fff', 0) + at('song', 305, 320, 1.95)],
+    ['match', 'Matching', '#7cc845', () => [['heart', '#ff5d7a', 42, 60, -10], ['heart', '#ff5d7a', 318, 300, 8], ['star', '#ffd23f', 335, 50, 10], ['circle', '#4fb8f5', 60, 335, 0]].map(([k, col, x, y, t]) => `<g transform="translate(${x} ${y}) rotate(${t} 110 110) scale(2.3)" stroke-width="6">${Match.shape(k, col)}</g>`).join('')],
     ['letters', 'Trace letters', '#45c46b', () => glyph(Letters.UP.A, 60, 150, 3.1) + glyph(Letters.LOW.a, 335, 150, 3.1)],
     ['math', 'Math', '#ff9f45', () => `<g font-family="ui-rounded,'SF Pro Rounded',Nunito,'Trebuchet MS',sans-serif" font-weight="900" font-size="235" text-anchor="middle" stroke-width="26" paint-order="stroke" fill="#fff"><text x="165" y="290">1</text><text x="440" y="290" fill="#ffe45c">2</text><text x="440" y="535" fill="#b8f0c0">3</text></g><path d="M250 205 H350 M300 155 V255 M110 425 H225 M110 480 H225" stroke-width="34"/>`],
     ['spelling', 'Spelling', '#ff7fb5', () => `<g transform="translate(120 20) scale(3.5)" stroke-width="3">${PIC.raw('bee')}</g>` + ['b', 'e', 'e'].map((c, i) => `<g transform="translate(${62 + i * 162} ${[392, 372, 392][i]}) rotate(${[-7, 0, 7][i]} 76 76)"><rect width="150" height="150" rx="30" fill="${['#ffe45c', '#b8f0c0', '#bfe4ff'][i]}" stroke-width="13"/><text x="75" y="113" font-family="ui-rounded,'SF Pro Rounded',Nunito,'Trebuchet MS',sans-serif" font-weight="900" font-size="128" text-anchor="middle" fill="#2a1f3d" stroke="none">${c}</text></g>`).join('')],
