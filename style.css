@@ -331,8 +331,3 @@ header.bar{padding-top:max(8px,var(--st))}footer.bar{padding-bottom:max(8px,var(
 .tiles{--t:min(calc((100cqw - 28px - 3*var(--gap))/4),calc((100cqh - 2.4*var(--gap) - 12px)/2));grid-template:repeat(2,var(--t))/repeat(4,var(--t));grid-auto-flow:column;transform:none}
 .more,.more.back{grid-area:2/4;min-height:0;gap:5%}.more.back{grid-area:2/1}
 .more .sign,.more.back .sign{width:66%}.more .arrows{width:17%}
-
-/* phone turned over with rotation lock on */
-.turned.flip{--st:env(safe-area-inset-left);--sr:env(safe-area-inset-top);--sb:env(safe-area-inset-right);--sl:env(safe-area-inset-bottom)}
-.turned.flip #app{transform:translateY(var(--w)) rotate(-90deg)}
-#flip{display:none;top:calc(max(10px,var(--st)) + 58px)}.turned:not(.auto) #flip{display:grid;place-items:center}#tip:not([hidden])~#flip{top:calc(max(10px,var(--st)) + 116px)}#flip svg{width:74%}
