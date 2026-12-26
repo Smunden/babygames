@@ -26,12 +26,11 @@ const Letters = (() => {
   const VW = 300, VH = 176, VY = -18, NEAR = 17, NS = 'http://www.w3.org/2000/svg';
 
   let root, svg, at = 0, half = 0, parts = [], s = 0, pos = 0, down = null, last = null, busy = false, timers = [], raf = 0, idle = 0, done = new Set(), beat = 0;
-  try { const m = JSON.parse(localStorage.getItem('abc')); if (m) { done = new Set(m.done); at = m.at % 26 || 0; } } catch (_) {}
-  const keep = () => { try { localStorage.setItem('abc', JSON.stringify({ at, done: [...done] })); } catch (_) {} };
   const later = (fn, ms) => timers.push(setTimeout(fn, ms));
 
   function open(el) {
-    root = el; down = null;
+    root = el; down = null; at = 0; done.clear(); // every visit starts fresh at A
+    try { localStorage.removeItem('abc'); } catch (_) {}
     root.innerHTML = `<header class="bar"><button class="b home" data-go="home" aria-label="Home">${ICON('home')}</button><span class="sp"></span><button class="b" id="lVoice"></button></header>
       <div class="desk"><button class="b" id="lPrev" aria-label="Letter before">${PIC('prev')}</button><div class="paper"></div><button class="b" id="lNext" aria-label="Next letter">${PIC('next')}</button></div>
       <div class="chips">${ABC.map((a, i) => `<button class="chip" data-i="${i}">${a}</button>`).join('')}</div>`;
@@ -46,7 +45,7 @@ const Letters = (() => {
   function stop() { timers.forEach(clearTimeout); timers = []; busy = false; }
 
   function go(i) {
-    stop(); at = i % 26; half = 0; keep();
+    stop(); at = i % 26; half = 0;
     const col = INK[at % INK.length], P = root.querySelector('.paper');
     P.innerHTML = `<svg class="trace" viewBox="0 ${VY} ${VW} ${VH}" fill="none" stroke-linecap="round" stroke-linejoin="round" style="--c:${col}">
       <path d="M6 0 H294 M6 100 H294" stroke="#9fd0f0" stroke-width="1.6"/><path d="M6 50 H294" stroke="#ff9fb8" stroke-width="1.6" stroke-dasharray="7 6"/>
@@ -64,6 +63,11 @@ const Letters = (() => {
     root.querySelectorAll('.chip').forEach((b, k) => { b.classList.toggle('on', k === at); b.classList.toggle('did', done.has(k)); });
     const chip = root.querySelector('.chip.on'), row = root.querySelector('.chips'); row.scrollLeft = chip.offsetLeft - row.clientWidth / 2 + chip.offsetWidth / 2;
     begin(); Voice.say(NAME[at]);
+  }
+  // after a finished letter: go to the next one not traced yet (from Z it looks back to A); after all 26, start over
+  function onward() {
+    if (done.size === 26) { done.clear(); return go(0); }
+    let i = at; do i = (i + 1) % 26; while (done.has(i)); go(i);
   }
   function begin() { s = 0; pos = 0; svg.querySelectorAll('.glyph').forEach((g, h) => g.classList.toggle('wait', h !== half)); mark(); }
   const cur = () => parts[half][s];
@@ -105,10 +109,10 @@ const Letters = (() => {
     if (s < parts[half].length) return mark();
     svg.querySelector('.g' + half).classList.add('win');
     if (!half) { SND.play('yay'); half = 1; begin(); return; }
-    busy = true; mark(); done.add(at); keep(); root.querySelectorAll('.chip')[at].classList.add('did');
+    busy = true; mark(); done.add(at); root.querySelectorAll('.chip')[at].classList.add('did');
     SND.play('yay');
-    later(() => { const [w, n] = WORD[at], W = root.querySelector('.won'); W.innerHTML = `<div>${PIC(n)}<b><em>${w[0]}</em>${w.slice(1)}</b></div>`; W.hidden = false; W.onclick = () => go(at + 1); SND.play('surprise'); Voice.say(`${NAME[at]} is for ${w}`); if (at === 25 || done.size === 26) App.confetti(); }, 700);
-    later(() => go(at + 1), 4600);
+    later(() => { const [w, n] = WORD[at], W = root.querySelector('.won'); W.innerHTML = `<div>${PIC(n)}<b><em>${w[0]}</em>${w.slice(1)}</b></div>`; W.hidden = false; W.onclick = onward; SND.play('surprise'); Voice.say(`${NAME[at]} is for ${w}`); if (done.size === 26) App.confetti(); }, 700);
+    later(onward, 4600);
   }
-  return { open, close, UP, LOW, _state: () => ({ at, half, s, pos, busy, parts }) };
+  return { open, close, UP, LOW, _state: () => ({ at, half, s, pos, busy, parts, done: [...done] }) };
 })();
