@@ -371,3 +371,10 @@ header.bar{padding-top:max(8px,var(--st))}footer.bar{padding-bottom:max(8px,var(
 .tall .plain .eq{font-size:clamp(44px,14.5vmin,130px);gap:clamp(8px,2.6vmin,22px)}.tall:not(.large) .plain .pk{width:92px;height:84px;font-size:44px}
 .tall:not(.large) .levels{gap:5px}.tall:not(.large) .b.lv{padding:0 6px;min-width:46px;font-size:16px}
 .tall #gate .q{margin-top:16px}
+
+/* reading: levels, and the offer to move up */
+.b.lev.d1{background:#e08a12}.b.lev.d2{background:#d9382b}
+.short #reading-room .b.lev{padding:0 8px;font-size:15px}.short #reading-room .five span{width:21px}.short #reading-room .b.lv{padding:0 7px}.short #reading-room .levels{gap:5px}
+.ups{display:flex;gap:10px;justify-content:center}.ups svg{width:clamp(54px,18vmin,120px);animation:hopup .5s 3}.ups svg:nth-child(2){animation-delay:.12s}.ups svg:nth-child(3){animation-delay:.24s}
+.line2{font-size:clamp(20px,6.4vmin,40px);font-weight:700;line-height:1.25}.opt.yes2{background:#a9ecb0}
+@media (orientation:portrait) and (max-height:760px){.tall:not(.large) .tale p{font-size:17px;line-height:1.28}.tall:not(.large) .tale{padding:8px 12px}.tall:not(.large) .quiz{gap:8px}.tall:not(.large) .quiz .opts{gap:8px}.tall:not(.large) .quiz .opt{padding:6px 12px 8px}}
