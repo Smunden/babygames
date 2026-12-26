@@ -13,7 +13,11 @@ const App = (() => {
     View.tint({ home: '#ff5d4a', music: '#ff5d4a', coloring: '#ffc93c', pets: '#ff9fb8', balloons: '#a9e0fc' }[name]);
     if (name !== 'home') GAMES[name]().open($('#' + name + '-room'));
   }
-  const go = name => { if (name === 'home') { if (location.hash) location.hash = ''; show('home'); } else { location.hash = name; show(name); } };
+  // Swap the address instead of adding to it, so there is never a page to swipe back to.
+  const go = name => {
+    try { history.replaceState(null, '', name === 'home' ? location.pathname + location.search : '#' + name); } catch (_) {}
+    show(name);
+  };
   addEventListener('hashchange', () => { const n = location.hash.slice(1) || 'home'; if (n !== now) show(n); });
 
   document.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) { SND.play('tap'); go(b.dataset.go); } });
