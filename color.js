@@ -118,21 +118,9 @@ const Coloring = (() => {
     cx.putImageData(d, 0, 0); SND.play(clear ? 'wipe' : 'fill'); touch();
   }
 
-  // a quick sum for grown-ups, so little hands can't send pictures by accident
-  function gate() {
-    return new Promise(ok => {
-      const a = 3 + Math.random() * 6 | 0, b = 3 + Math.random() * 6 | 0, s = a + b;
-      const opts = [s, s + 1 + (Math.random() * 3 | 0), s - 1 - (Math.random() * 3 | 0)].sort(() => Math.random() - .5);
-      const w = document.createElement('div'); w.id = 'gate';
-      w.innerHTML = `<div><h2>For grown-ups</h2><p>To share this picture, tap the answer.</p><p class="q">${a} + ${b} = ?</p><div class="ans">${opts.map(n => `<button class="b" data-n="${n}">${n}</button>`).join('')}</div><button class="b" data-n="x" aria-label="Close">${ICON('no')}</button></div>`;
-      w.onclick = e => { const t = e.target.closest('[data-n]'); if (e.target === w || t) { SND.play('tap'); w.remove(); ok(!!t && +t.dataset.n === s); } };
-      document.getElementById('app').append(w);
-    });
-  }
-
   async function share() {
     SND.play('tap');
-    if (!await gate()) return;
+    if (!await Gate.check()) return;
     const c = document.createElement('canvas'); c.width = c.height = 1500; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 1500, 1500);
     x.drawImage(cv, 0, 0, 1500, 1500); x.drawImage(root.querySelector('#cLines'), 0, 0);
     const blob = await new Promise(ok => c.toBlob(ok, 'image/png')), name = page.id + '.png', file = new File([blob], name, { type: 'image/png' });
