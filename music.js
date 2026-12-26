@@ -60,10 +60,10 @@ const Music = (() => {
   function render() {
     stage.className = 'stage ' + inst; strs = [];
     if (inst === 'piano') {
-      // upright, the keys are too thin in one row, so the high notes sit in a second row on top
-      const rows = View.tall() ? [[72, 74, 76, 77, 79, 81, 83], [60, 62, 64, 65, 67, 69, 71]] : [[60, 62, 64, 65, 67, 69, 71, 72, 74, 76, 77, 79]];
-      stage.innerHTML = rows.map((white, r) => { const w = 100 / white.length; return `<div class="keys${rows[1] ? r ? ' lo' : ' hi' : ''}">${white.map(n => `<div class="key" data-n="${n}" style="--k:${colorOf(n)};width:${w}%"></div>`).join('')}
-        ${white.slice(0, -1).map((n, i) => white[i + 1] - n === 2 ? `<div class="key blk" data-n="${n + 1}" style="--k:#ffd84a;left:${(i + 1) * w - w * .3}%;width:${w * .6}%"></div>` : '').join('')}</div>`; }).join('');
+      // upright there is room for one octave of good-sized keys, plus the high C that Row Your Boat needs
+      const white = [60, 62, 64, 65, 67, 69, 71, 72, ...(View.tall() ? [] : [74, 76, 77, 79])], w = 100 / white.length;
+      stage.innerHTML = `<div class="keys">${white.map(n => `<div class="key" data-n="${n}" style="--k:${colorOf(n)};width:${w}%"></div>`).join('')}
+        ${white.slice(0, -1).map((n, i) => white[i + 1] - n === 2 ? `<div class="key blk" data-n="${n + 1}" style="--k:#ffd84a;left:${(i + 1) * w - w * .3}%;width:${w * .6}%"></div>` : '').join('')}</div>`;
     } else if (inst === 'xylo') {
       stage.innerHTML = `<div class="bars"><i class="rail"></i><i class="rail two"></i>${Object.values(N).map((n, i) => `<div class="xb" data-n="${n}" style="--k:${colorOf(n)};--len:${96 - i * 6}%"><i></i><i></i></div>`).join('')}</div>`;
     } else if (inst === 'guitar') {

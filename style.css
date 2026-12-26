@@ -346,7 +346,6 @@ header.bar{padding-top:max(8px,var(--st))}footer.bar{padding-bottom:max(8px,var(
 .tall:not(.large) .b.lv,.tall:not(.large) .b.lev{width:auto}.tall:not(.large) .tip{width:46px;height:46px}
 .tall:not(.large) .tray .b{width:min(56px,14.4vw)}.tall:not(.large) .tray .b svg{width:80%;height:auto}
 /* music */
-.tall .keys.hi{bottom:calc(50% + 3px)}.tall .keys.lo{top:calc(50% + 3px)}.tall .stage.piano{background:var(--ink)}
 .tall .bars{flex-direction:column;inset:10px 14px}.tall .xb{height:auto;width:var(--len);box-shadow:inset 0 7px 0 #ffffff59,0 6px 0 #0003}
 .tall .xb i{left:7%;top:50%;margin:-7px 0 0}.tall .xb i+i{left:auto;right:7%;bottom:auto}
 .tall .rail{left:22%;right:auto;top:0;bottom:0;width:18px;height:auto;transform:rotate(-2deg)}.tall .rail.two{left:auto;right:22%;top:0;bottom:0;transform:rotate(2deg)}
