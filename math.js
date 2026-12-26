@@ -1,38 +1,54 @@
-// First math: count the pictures, tap the answer. Starts tiny and grows a little.
+// Math at four sizes: easy or hard, with pictures to count or with just numbers.
 const Maths = (() => {
   const OPS = { add: ['+', 'plus', '#ff5d4a'], sub: ['−', 'minus', '#3aa0f0'], mul: ['×', 'times', '#45b35a'], div: ['÷', 'divided by', '#a15fd6'] };
   const THINGS = ['apple', 'duck', 'flower', 'fish', 'cookie', 'ball', 'cat', 'twinkle', 'icecream', 'frog', 'pig', 'watermelon'];
   const rnd = (a, b) => a + (Math.random() * (b - a + 1) | 0);
-  let root, op = 'add', q = null, stars = 0, right = { add: 0, sub: 0, mul: 0, div: 0 }, busy = false, pics = true, timers = [], prev = '', thing = '';
-  try { Object.assign(right, JSON.parse(localStorage.getItem('math')) || {}); } catch (_) {}
+  let root, op = 'add', q = null, stars = 0, hard = false, busy = false, pics = true, timers = [], prev = '', thing = '';
+  try { hard = localStorage.getItem('mathlevel') === 'hard'; localStorage.removeItem('math'); } catch (_) {}
   try { pics = localStorage.getItem('mathpics') !== 'off'; } catch (_) {}
   const later = (fn, ms) => timers.push(setTimeout(fn, ms));
 
-  // How big the numbers get. "more" turns on after a handful of right answers.
+  // How big the numbers get. Change these to make a level easier or harder.
+  //   add: [smallest, biggest number added, biggest answer]   sub: [smallest, biggest number to start from]
+  //   mul: [smallest, biggest first number, biggest second number]   div: [most plates, most on each, biggest total]
+  const SIZE = {
+    picsEasy: { add: [1, 4, 5], sub: [2, 5], mul: [1, 3, 3], div: [3, 4, 9] },
+    picsHard: { add: [1, 9, 10], sub: [3, 9], mul: [1, 4, 5], div: [4, 6, 12] },
+    numsEasy: { add: [1, 9, 12], sub: [4, 12], mul: [1, 5, 5], div: [5, 5, 25] },
+    numsHard: { add: [3, 9, 18], sub: [10, 18], mul: [2, 9, 9], div: [9, 9, 81] },
+  };
   function make() {
-    const more = right[op] >= 8; let a, b, n;
-    if (op === 'add') { const top = more ? 10 : 5; a = rnd(1, top - 1 > 9 ? 9 : top - 1); b = rnd(1, Math.min(9, top - a)); n = a + b; }
-    if (op === 'sub') { a = rnd(2, more ? 9 : 5); b = rnd(1, a - 1); n = a - b; }
-    if (op === 'mul') { a = rnd(1, more ? 4 : 3); b = rnd(1, more ? 5 : 3); n = a * b; }
-    if (op === 'div') { b = rnd(2, more ? 4 : 3); n = rnd(1, Math.floor((more ? 12 : 9) / b)); a = b * n; } // always shares out evenly
+    const z = SIZE[(pics ? 'pics' : 'nums') + (hard ? 'Hard' : 'Easy')][op]; let a, b, n;
+    if (op === 'add') { do { a = rnd(z[0], z[1]); b = rnd(z[0], z[1]); n = a + b; } while (n > z[2]); }
+    if (op === 'sub') { do { a = rnd(z[0], z[1]); b = rnd(1, 9); n = a - b; } while (n < 1 || n > 9 && a > 12); }
+    if (op === 'mul') { a = rnd(z[0], z[1]); b = rnd(z[0], z[2]); n = a * b; }
+    if (op === 'div') { do { b = rnd(2, z[0]); n = rnd(1, z[1]); a = b * n; } while (a > z[2]); } // always shares out evenly
     return { a, b, n };
+  }
+  // wrong answers that are close enough to make you think
+  function choices() {
+    const { a, b, n } = q, near = op === 'mul' && n > 10 ? [a, -a, b, -b, 1, -1, 2, -2, 10] : n > 10 ? [1, -1, 2, -2, 3, -3, 10, -10] : [1, -1, 2, -2, 3, -3], set = new Set([n]);
+    while (set.size < 3) { const v = n + near[rnd(0, near.length - 1)]; if (v >= 0) set.add(v); }
+    return [...set].sort((x, y) => x - y);
   }
 
   function open(el) {
     root = el; stars = 0;
-    root.innerHTML = `<header class="bar"><button class="b home" data-go="home" aria-label="Home">${ICON('home')}</button><button class="b" id="mVoice"></button><button class="b" id="mPics"></button><div class="five" aria-hidden="true">${'<i></i>'.repeat(5)}</div>
+    root.innerHTML = `<header class="bar"><button class="b home" data-go="home" aria-label="Home">${ICON('home')}</button><button class="b" id="mVoice"></button><button class="b" id="mPics"></button><button class="b lev" id="mLev"></button><div class="five" aria-hidden="true">${'<i></i>'.repeat(5)}</div>
         <div class="tabs">${Object.entries(OPS).map(([k, o]) => `<button class="b tab op" data-op="${k}" style="--o:${o[2]}" aria-label="${o[1]}">${o[0]}</button>`).join('')}</div></header>
       <div class="board2"><div class="count"></div><div class="ask"><div class="eq"></div><div class="picks"></div></div></div>`;
     root.querySelector('.five').innerHTML = `<span>${PIC('twinkle')}</span>`.repeat(5);
     root.querySelector('.tabs').onclick = e => { const b = e.target.closest('[data-op]'); if (b) { SND.play('tap'); op = b.dataset.op; next(); } };
     root.querySelector('.picks').onclick = e => { const b = e.target.closest('[data-v]'); if (b) answer(b); };
     root.querySelector('.count').onpointerdown = e => { const t = e.target.closest('.it:not(.gone)'); if (t) tally(t); };
-    root.querySelector('#mPics').onclick = () => { pics = !pics; try { localStorage.setItem('mathpics', pics ? 'on' : 'off'); } catch (_) {} SND.play('tap'); look(); if (pics) draw(); };
+    root.querySelector('#mPics').onclick = () => { pics = !pics; try { localStorage.setItem('mathpics', pics ? 'on' : 'off'); } catch (_) {} SND.play('tap'); look(); next(); };
+    root.querySelector('#mLev').onclick = () => { hard = !hard; try { localStorage.setItem('mathlevel', hard ? 'hard' : 'easy'); } catch (_) {} SND.play('tap'); look(); next(); };
     look(); Voice.button(root.querySelector('#mVoice'), read); score(); next();
   }
   // pictures on: count to find the answer. Pictures off: just the numbers, for older kids
   function look() {
     const b = root.querySelector('#mPics'); b.innerHTML = PIC(pics ? 'pics' : 'nopics'); b.setAttribute('aria-label', pics ? 'Pictures on' : 'Pictures off');
+    const v = root.querySelector('#mLev'); v.textContent = hard ? 'Hard' : 'Easy'; v.classList.toggle('hard', hard); v.setAttribute('aria-label', hard ? 'Level: hard' : 'Level: easy');
     root.querySelector('.board2').classList.toggle('plain', !pics);
   }
   function close() { timers.forEach(clearTimeout); timers = []; busy = false; Voice.hush(); }
@@ -40,14 +56,13 @@ const Maths = (() => {
   const score = () => root.querySelectorAll('.five span').forEach((x, i) => x.classList.toggle('lit', i < stars));
 
   function next() {
-    timers.forEach(clearTimeout); timers = []; busy = false;
+    timers.forEach(clearTimeout); timers = []; busy = false; if (stars >= 5) { stars = 0; score(); }
     let k; do { q = make(); k = op + q.a + ',' + q.b; } while (k === prev); prev = k;
     let t; do t = THINGS[rnd(0, THINGS.length - 1)]; while (t === thing); thing = t;
     root.querySelectorAll('.op').forEach(b => b.classList.toggle('on', b.dataset.op === op));
     root.style.setProperty('--o', OPS[op][2]);
     root.querySelector('.eq').innerHTML = `<b>${q.a}</b><i>${OPS[op][0]}</i><b>${q.b}</b><i>=</i><b class="box">?</b>`;
-    const set = new Set([q.n]); while (set.size < 3) { const v = q.n + rnd(-3, 3); if (v >= 0) set.add(v); }
-    root.querySelector('.picks').innerHTML = [...set].sort((x, y) => x - y).map(v => `<button class="pk" data-v="${v}">${v}</button>`).join('');
+    root.querySelector('.picks').innerHTML = choices().map(v => `<button class="pk" data-v="${v}">${v}</button>`).join('');
     draw(); read();
   }
   // pictures: two groups to join, some to take away, equal groups, or sharing onto plates
@@ -71,10 +86,10 @@ const Maths = (() => {
     if (+b.dataset.v !== q.n) { b.classList.add('no'); SND.play('nope'); return; } // just fades; try another
     busy = true; b.classList.add('yes'); root.querySelector('.box').textContent = q.n; root.querySelector('.eq').classList.add('ok');
     setTimeout(() => root.querySelector('.eq') && root.querySelector('.eq').classList.remove('ok'), 1500);
-    root.querySelector('.count').classList.add('dance'); right[op]++; try { localStorage.setItem('math', JSON.stringify(right)); } catch (_) {}
+    root.querySelector('.count').classList.add('dance');
     stars++; score(); Voice.say(`${q.a} ${OPS[op][1]} ${q.b} is ${q.n}`);
     if (stars >= 5) { SND.play('big'); App.confetti(); later(() => { stars = 0; score(); }, 2600); } else SND.play('yay');
     later(next, stars >= 5 ? 3400 : 2600);
   }
-  return { open, close, resize: () => { if (root && q && !busy) draw(); }, make: o => { op = o; return make(); }, _state: () => ({ op, q, stars, right, busy }) };
+  return { open, close, resize: () => { if (root && q && !busy) draw(); }, _make: (o, p, h) => { const old = [op, pics, hard]; [op, pics, hard] = [o, p, h]; const r = make(); [op, pics, hard] = old; return r; }, _state: () => ({ op, q, stars, pics, hard, busy }) };
 })();

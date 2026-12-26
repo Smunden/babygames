@@ -245,3 +245,7 @@ header.bar{padding-top:max(8px,var(--st))}footer.bar{padding-bottom:max(8px,var(
 .plain .count{display:none}.plain .ask{flex:1;flex-direction:column;justify-content:space-evenly;border-top:0;padding:10px 16px}
 .plain .eq{font-size:min(104px,24cqh);font-size:clamp(64px,22vmin,150px);gap:22px}.plain .eq .box{min-width:1.35em;height:1.2em;line-height:1.08em;border-width:5px;border-radius:24px}
 .plain .picks{gap:30px}.plain .pk{width:112px;height:86px;font-size:52px}.large .plain .pk{width:160px;height:136px;font-size:84px}
+
+/* easy / hard button */
+.b.lev{width:auto;padding:0 12px;font-weight:800;font-size:18px;color:#fff;background:#2fa354}.b.lev.hard{background:#d9382b}
+.short .five span{width:27px}.large .b.lev{font-size:25px;padding:0 18px}
