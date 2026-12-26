@@ -51,7 +51,8 @@ const Balloons = (() => {
     const btn = root.querySelector('.home'), m = b.R * 1.15, span = way === 'up' ? W : H * .97;
     const from = m + (way === 'up' ? btn.offsetLeft + btn.offsetWidth : btn.offsetTop + btn.offsetHeight); // keep clear of the home button
     let lane; for (let i = 0; i < 8; i++) { lane = rand(from, span - m); if (Math.abs(lane - (add.last || 0)) > b.R * 2.3) break; } add.last = lane;
-    if (way === 'up') { b.x0 = lane; b.y0 = H + b.R * 1.5; b.vx = 0; b.vy = -H / 11 * b.sp; }
+    if (way === 'up') { b.x0 = lane; b.y0 = H + b.R * 1.5; b.vx = 0; b.vy = -H / 7.5 * b.sp; // about 7 seconds from bottom to top
+      }
     else { b.y0 = lane; b.x0 = way === 'right' ? -b.R * 1.4 : W + b.R * 1.4; b.vx = (way === 'right' ? 1 : -1) * W / 15 * b.sp; b.vy = 0; b.amp = H * .025; }
     b.x = b.x0; b.y = b.y0; b.col = COLORS[Math.random() * COLORS.length | 0];
     b.el = node(balloon(b)); layer.append(b.el); list.push(b); place(b);
@@ -76,7 +77,7 @@ const Balloons = (() => {
 
   function tick(now) {
     const dt = Math.min(.05, last ? (now - last) / 1000 : 0); last = now;
-    if (left > 0) { nextIn -= dt; if (nextIn <= 0 && list.length < 9) { add(); left--; nextIn = rand(.75, 1.4); } }
+    if (left > 0) { nextIn -= dt; if (nextIn <= 0 && list.length < 9) { add(); left--; nextIn = way === 'up' ? rand(.55, 1.05) : rand(.75, 1.4); } }
     for (const b of [...list]) {
       b.t += dt; b.x0 += b.vx * dt; b.y0 += b.vy * dt; const s = Math.sin(b.t * b.sway) * b.amp;
       b.x = b.x0 + (b.vx ? 0 : s); b.y = b.y0 + (b.vx ? s : 0); place(b);
