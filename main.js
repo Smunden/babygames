@@ -68,7 +68,8 @@ const App = (() => {
       <div class="shelf two"><div class="tiles">${side(0, 'Fun games', 'fun', true)}${PAGE2.map(id => tile(TILES.find(t => t[0] === id))).join('')}</div></div></div>
     <div class="spots3" aria-hidden="true"><i></i><i></i></div>
     ${framed ? '' : `<button class="b tip" id="shareApp" aria-label="Grown-ups: share this app">${ICON('share')}</button>`}
-    <button class="b tip" id="tip" aria-label="Grown-ups: put this on your phone" hidden>${ICON('phone')}</button>`;
+    <button class="b tip" id="tip" aria-label="Grown-ups: put this on your phone" hidden>${ICON('phone')}</button>
+    <button class="b tip" id="flip" aria-label="Flip the screen over"><svg viewBox="0 0 40 40" fill="none" stroke="#2a1f3d" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18a13 13 0 0 1 23-7M33 22a13 13 0 0 1-23 7M31 4v8h-8M9 36v-8h8"/></svg></button>`;
   // a letter from the tracing game, drawn as a chunky outline
   function glyph(st, x, y, k) { const d = st.join(' '); return `<g transform="translate(${x} ${y}) scale(${k})" fill="none"><path d="${d}" stroke-width="24"/><path d="${d}" stroke="#fff" stroke-width="17"/></g>`; }
   function bal(x, y, s, col, rot) { return D.g(x, y, s, D.l('M0 98 Q22 140 0 170 T4 215') + D.p('M-12 100 L0 82 L12 100Z', `fill="${col}"`) + D.p('M0 -86 C52 -86 76 -48 76 -6 C76 42 32 76 0 86 C-32 76 -76 42 -76 -6 C-76 -48 -52 -86 0 -86Z', `fill="${col}"`) + D.p('M-50 -30 Q-46 -60 -22 -67', 'fill="none" stroke="#fff"'), rot); }
@@ -109,6 +110,7 @@ const App = (() => {
   const standalone = matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches || navigator.standalone;
   $('#tip').hidden = framed || standalone;
   addEventListener('beforeinstallprompt', e => { e.preventDefault(); ask = e; });
+  $('#flip').onclick = () => View.turnOver();
   $('#tip').onclick = () => { if (ask) { ask.prompt(); ask = null; } else $('#help').hidden = false; };
   $('#help').onclick = e => { if (e.target.id === 'help' || e.target.closest('button')) $('#help').hidden = true; };
 
