@@ -95,6 +95,7 @@ const SND = (() => {
     bounce: () => tone('sine', [260, 130], .12, .5),
     yay: () => [72, 76, 79, 84].forEach((n, i) => tone('triangle', hz(n), .28, .26, i * .09)),
     big: () => { [60, 64, 67, 72, 76, 79, 84].forEach((n, i) => tone('triangle', hz(n), .5, .22, i * .08)); noise('highpass', 6000, .9, .13, .5); },
+    surprise: () => [72, 76, 79, 84, 88].forEach((n, i) => { tone('sine', hz(n), .9, .16, i * .1); tone('sine', hz(n + 12), .5, .05, i * .1); }),
     lull: () => [[67, 0], [64, .6], [64, 1.2], [67, 2.1], [64, 2.7], [60, 3.3]].forEach(([n, t]) => tone('sine', hz(n), 1.1, .2, t, { a: .05 })),
     yawn: () => tone('triangle', [300, 420, 180], .9, .2, 0, { a: .2 }),
     fill: () => tone('sine', [280, 700], .18, .22),
@@ -118,8 +119,10 @@ const SND = (() => {
     });
     spray = { g, src };
   }
+  // a soft balloon pop with a little musical note in it
+  const balloon = n => { wake(); noise('bandpass', [1500, 700], .07, .45, 0, .8, .003); tone('sine', [240, 130], .08, .3); tone('sine', hz(n), .7, .2, .02); tone('sine', hz(n + 12), .4, .06, .02); };
   // rubbing sounds, spaced out so fast little hands don't turn them into a buzz
   const rub = n => { const t = Date.now(); if (t - lastRub < (n === 'comb' ? 340 : 130)) return; lastRub = t; play(n); };
   const play = n => { wake(); fx[n](); };
-  return { init, wake, note: (k, n) => { wake(); note(k, n); }, play, rub, water, funny, fx };
+  return { init, wake, note: (k, n) => { wake(); note(k, n); }, play, rub, water, balloon, funny, fx };
 })();

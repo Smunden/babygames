@@ -1,7 +1,7 @@
 // Home screen, moving between games, confetti, and offline setup.
 const App = (() => {
   const framed = (() => { try { return window.top !== window.self; } catch (_) { return true; } })();
-  const GAMES = { music: () => Music, coloring: () => Coloring, pets: () => Pets };
+  const GAMES = { music: () => Music, coloring: () => Coloring, pets: () => Pets, balloons: () => Balloons };
   let now = null;
   const $ = s => document.querySelector(s);
 
@@ -20,7 +20,7 @@ const App = (() => {
   document.addEventListener('contextmenu', e => e.preventDefault());
   document.addEventListener('gesturestart', e => e.preventDefault());
   document.addEventListener('dblclick', e => e.preventDefault());
-  let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => now === 'music' && Music.resize(), 120); });
+  let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (now === 'music') Music.resize(); if (now === 'balloons') Balloons.resize(); }, 120); });
 
   function confetti() {
     if (matchMedia('(prefers-reduced-motion:reduce)').matches) return;
@@ -36,7 +36,9 @@ const App = (() => {
     <button class="door d1" data-go="music" aria-label="Music">${Pets.wrap(at('xylo', 255, 285, 4.6, -8) + at('guitar', 690, 260, 4.5, -8) + at('drum', 490, 345, 2.7) + noteP(455, 110, 1, '#ffc93c', -8) + noteP(560, 170, .7, '#fff', 10) + noteP(90, 95, .8, '#fff', -12), '0 0 1000 500', 'wide') + Pets.wrap(at('guitar', 330, 250, 5, -4) + at('xylo', 190, 610, 3.9, -8) + at('drum', 420, 660, 3) + noteP(120, 190, 1.2, '#ffc93c', -12) + noteP(520, 420, .9, '#fff', 10), '0 0 600 830', 'tall')}</button>
     <button class="door d2" data-go="coloring" aria-label="Coloring book">${Pets.wrap(`<g transform="translate(335 24) rotate(-3) scale(.46)"><rect width="1000" height="1000" rx="30" fill="#fff" stroke-width="20"/>${cupArt()}</g>` + at('brush', 215, 270, 3.9, -28) + at('pen', 835, 285, 3.7, 0), '0 0 1000 500', 'wide') + Pets.wrap(`<g transform="translate(75 60) rotate(-3) scale(.46)"><rect width="1000" height="1000" rx="30" fill="#fff" stroke-width="20"/>${cupArt()}</g>` + at('brush', 180, 660, 3.6, -28) + at('pen', 420, 665, 3.5, 0), '0 0 600 830', 'tall')}</button>
     <button class="door d3" data-go="pets" aria-label="Take care of pets">${Pets.wrap(`<g transform="translate(20 42) scale(.62)">${Pets.art(Pets.PETS[0])}</g><g transform="translate(400 40) scale(.62)">${Pets.art(Pets.PETS[2])}</g>`, '0 0 1000 500', 'wide') + Pets.wrap(`<g transform="translate(90 -20) scale(.58)">${Pets.art(Pets.PETS[2])}</g><g transform="translate(-60 285) scale(.6)">${Pets.art(Pets.PETS[0])}</g>`, '0 0 600 830', 'tall')}</button>
- <button class="b tip" id="tip" aria-label="Grown-ups: put this on your phone" hidden>${ICON('phone')}</button>`;
+ <button class="door d4" data-go="balloons" aria-label="Pop balloons">${Pets.wrap(bal(190, 300, 1.35, '#ff5d4a', -8) + bal(425, 250, 1.3, '#ffd23f', 8) + bal(310, 480, 1.6, '#fff', 0) + at('song', 310, 470, 1.75), '0 0 600 830', 'tall')}</button>
+    <button class="b tip" id="tip" aria-label="Grown-ups: put this on your phone" hidden>${ICON('phone')}</button>`;
+  function bal(x, y, s, col, rot) { return D.g(x, y, s, D.l('M0 98 Q22 140 0 170 T4 215') + D.p('M-12 100 L0 82 L12 100Z', `fill="${col}"`) + D.p('M0 -86 C52 -86 76 -48 76 -6 C76 42 32 76 0 86 C-32 76 -76 42 -76 -6 C-76 -48 -52 -86 0 -86Z', `fill="${col}"`) + D.p('M-50 -30 Q-46 -60 -22 -67', 'fill="none" stroke="#fff"'), rot); }
   // the cupcake on the home screen, half colored in
   function cupArt() {
     const { p, e, c, l, eye, smile } = D;

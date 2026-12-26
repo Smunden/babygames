@@ -135,7 +135,7 @@ header.bar{padding-top:max(8px,var(--st))}footer.bar{padding-bottom:max(8px,var(
 
 /* sideways phones and tablets */
 
-  #home-room{grid-template:1fr/1fr 1fr 1fr}.door{border-bottom:0;border-right:7px solid var(--ink);place-items:center}
+  #home-room{grid-template:1fr/1fr 1fr 1fr 1fr}.door{border-bottom:0;border-right:7px solid var(--ink);place-items:center}
   .wide{display:none}.tall{display:block}.d1::before,.d2::before,.d3::before{bottom:-12%;height:45%;left:-30%;right:-30%}
   .songs{grid-template-columns:repeat(4,minmax(0,1fr));width:min(100%,640px)}
   .pads{grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(3,1fr)}
@@ -171,3 +171,21 @@ header.bar{padding-top:max(8px,var(--st))}footer.bar{padding-bottom:max(8px,var(
 #pets-room .tray .b{flex:0 1 auto;min-height:0}
 #pets-room .sub{flex-direction:column;height:auto;width:0;transition:width .15s;justify-content:center;gap:12px}
 #pets-room .sub.show{height:auto;width:80px}.short #pets-room .sub.show{width:68px}.large #pets-room .sub.show{width:104px}
+
+/* balloons */
+.d4{background:#9b7be8}.d4::before{content:"";position:absolute;left:-30%;right:-30%;bottom:-12%;height:45%;border-radius:50%;background:#fff;opacity:.2}
+.sky{flex:1;position:relative;overflow:hidden;touch-action:none;background:#8fd8ff}
+.sk{position:absolute;inset:0;opacity:0;transition:opacity 2.5s}.sk.on{opacity:1}
+.s0{background:linear-gradient(#7fd0fb,#d9f4ff)}.s1{background:linear-gradient(#ffb38a,#ffe3b8)}.s2{background:linear-gradient(#b9a2f5,#ffd6ea)}.s3{background:linear-gradient(#34408f,#8a7fd0)}
+.s3 i{position:absolute;width:5px;height:5px;border-radius:50%;background:#fff;opacity:.8}
+.drift{position:absolute;animation:drift 100s linear infinite alternate;pointer-events:none}@keyframes drift{to{transform:translateX(120%)}}
+.hills{position:absolute;left:0;right:0;bottom:0;width:100%;height:26%;pointer-events:none}
+.air{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.puff{animation:puff .45s ease-out forwards}@keyframes puff{from{transform:scale(.5)}to{transform:scale(1.7);opacity:0}}
+.bit{animation:bit .75s ease-out forwards}@keyframes bit{from{transform:none}60%{opacity:1}to{transform:translate(var(--x),calc(var(--y) + 60px)) rotate(120deg) scale(.5);opacity:0}}
+.prize{animation:prize 2.6s ease-out forwards}@keyframes prize{0%{transform:scale(.45)}16%{transform:scale(1.45)}26%{transform:scale(1.25)}70%{transform:scale(1.35);opacity:1}100%{transform:scale(1.6);opacity:0}}
+.wob{animation:wob .55s ease-in-out infinite alternate}@keyframes wob{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}
+.yay{animation:yay 2.6s ease-out forwards}@keyframes yay{0%{transform:scale(.2);opacity:0}20%{transform:scale(1);opacity:1}65%{opacity:.9}100%{transform:scale(1.25);opacity:0}}
+.rays{animation:spin 9s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+.spk{animation:spk 1.9s ease-out backwards;opacity:0}@keyframes spk{0%{transform:scale(.2);opacity:0}30%{opacity:1}100%{transform:translate(var(--x),var(--y)) scale(1.2);opacity:0}}
+@media (prefers-reduced-motion:reduce){.drift,.rays,.wob{animation:none}}
