@@ -17,15 +17,16 @@ const Balloons = (() => {
   const SURPRISES = [...Object.keys(TOYS), 'song', 'twinkle', 'duck', 'ball', 'crown', 'robot', 'whoosh', 'frog', 'drum', 'bell', 'joy', 'lamb', 'party'];
   const drawing = n => TOYS[n] || ICON.raw(n);
 
-  let root, sky, layer, W = 0, H = 0, list = [], raf = 0, last = 0, round = 0, left = 0, nextIn = 0, untilToy = 3, way = 'up', bag = [], timers = [], tuneAt = 0;
+  let root, sky, layer, W = 0, H = 0, list = [], raf = 0, last = 0, round = 0, left = 0, nextIn = 0, untilToy = 3, way = 'up', bag = [], popped = 0, timers = [], tuneAt = 0;
   const rand = (a, b) => a + Math.random() * (b - a);
   const later = (fn, ms) => timers.push(setTimeout(fn, ms));
 
   function open(el) {
-    root = el; list = []; round = 0; untilToy = 3; last = 0;
+    root = el; popped = 0; list = []; round = 0; untilToy = 3; last = 0;
     const clouds = [[8, 16, 1.1, 90], [46, 9, .8, 120], [74, 27, 1, 105]].map(([x, y, s, t]) => `<svg class="drift" style="left:${x}%;top:${y}%;width:${s * 19}%;animation-duration:${t}s" viewBox="-150 -95 300 145" aria-hidden="true">${p('M-90 40 Q-140 40 -130 0 Q-120 -35 -80 -30 Q-65 -80 -10 -70 Q30 -95 65 -50 Q120 -55 125 0 Q125 40 85 40Z', 'fill="#fff" opacity=".6"')}</svg>`).join('');
     const stars = Array.from({ length: 26 }, () => `<i style="left:${rand(1, 98)}%;top:${rand(2, 70)}%"></i>`).join('');
     root.innerHTML = `<header class="bar float"><button class="b home" data-go="home" aria-label="Home">${ICON('home')}</button></header>
+      <div class="tally"><svg viewBox="0 0 40 48" aria-hidden="true"><path d="M20 3C32 3 37 12 37 20C37 30 28 38 20 40C12 38 3 30 3 20C3 12 8 3 20 3ZM16 45L20 39L24 45Z" fill="#ff5d4a" stroke="#2a1f3d" stroke-width="4" stroke-linejoin="round"/></svg><span>0</span></div>
       <div class="sky" role="application" aria-label="Balloons to pop"><div class="sk s0"></div><div class="sk s1"></div><div class="sk s2"></div><div class="sk s3">${stars}</div>${clouds}
       <svg class="hills" viewBox="0 0 1000 200" preserveAspectRatio="none" aria-hidden="true"><path d="M0 90 Q220 10 470 90 T1000 60 V200 H0Z" fill="#fff" opacity=".28"/><path d="M0 140 Q300 60 620 140 T1000 120 V200 H0Z" fill="#fff" opacity=".35"/></svg>
       <svg class="air" aria-hidden="true"><g class="all" stroke="#2a1f3d" stroke-linecap="round" stroke-linejoin="round"></g></svg></div>`;
@@ -103,6 +104,7 @@ const Balloons = (() => {
 
   function pop(b) {
     list.splice(list.indexOf(b), 1); b.el.remove();
+    root.querySelector('.tally span').textContent = ++popped; // quiet count for bigger kids
     tuneAt = Math.max(0, Math.min(TUNE.length - 1, tuneAt + (Math.random() * 5 | 0) - 2));
     SND.balloon(TUNE[tuneAt]);
     const bits = Array.from({ length: 9 }, (_, i) => { const a = i * 40 + rand(-12, 12), d = rand(120, 190); return `<g class="bit" style="--x:${(Math.cos(a * Math.PI / 180) * d).toFixed(0)}px;--y:${(Math.sin(a * Math.PI / 180) * d).toFixed(0)}px"><path d="M-20 -9 Q4 -24 22 -4 Q10 18 -16 13Z" fill="${i % 3 ? b.col[0] : '#fff'}" stroke-width="6" transform="rotate(${a})"/></g>`; }).join('');
