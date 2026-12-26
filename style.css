@@ -240,3 +240,8 @@ header.bar{padding-top:max(8px,var(--st))}footer.bar{padding-bottom:max(8px,var(
 /* balloon count: small and out of the way; touches pass through it */
 .tally{position:absolute;z-index:3;top:max(12px,var(--st));right:max(12px,var(--sr));display:flex;align-items:center;gap:6px;padding:4px 12px 4px 9px;border-radius:16px;background:#ffffffd9;border:3px solid var(--ink);font-weight:800;font-size:20px;line-height:1.2;font-variant-numeric:tabular-nums;pointer-events:none}
 .tally svg{width:17px;height:21px}.large .tally{font-size:27px;padding:6px 15px 6px 12px}.large .tally svg{width:23px;height:28px}
+
+/* math without pictures: big numbers in the middle, answers underneath */
+.plain .count{display:none}.plain .ask{flex:1;flex-direction:column;justify-content:space-evenly;border-top:0;padding:10px 16px}
+.plain .eq{font-size:min(104px,24cqh);font-size:clamp(64px,22vmin,150px);gap:22px}.plain .eq .box{min-width:1.35em;height:1.2em;line-height:1.08em;border-width:5px;border-radius:24px}
+.plain .picks{gap:30px}.plain .pk{width:112px;height:86px;font-size:52px}.large .plain .pk{width:160px;height:136px;font-size:84px}

@@ -22,6 +22,8 @@ const PIC = (() => {
     cookie: c(50, 50, 40, f('#e0a35c')) + [[36, 36], [62, 32], [68, 58], [44, 62], [30, 56], [54, 78]].map(q => c(q[0], q[1], 5.5, f('#6b3a1c', 'stroke="none"'))).join(''),
     speaker: p('M10 36 H28 L52 14 V86 L28 64 H10Z', f('#ffd84a')) + l('M64 36 Q74 50 64 64 M76 24 Q94 50 76 76', 'stroke-width="7"'),
     hush: p('M10 36 H28 L52 14 V86 L28 64 H10Z', f('#cfd6e2')) + l('M66 38 L88 62 M88 38 L66 62', 'stroke="#f0352b" stroke-width="8"'),
+    pics: r(6, 12, 88, 76, 12, 0, f('#d8f3ff')) + p('M34 42 Q22 32 17 48 Q16 68 30 73 Q36 70 42 73 Q56 68 53 48 Q48 32 34 42Z', f('#f0452f')) + l('M34 42 Q34 34 38 30') + p('M70 38 Q62 32 59 43 Q58 58 67 62 Q71 60 75 62 Q84 58 83 43 Q79 32 70 38Z', f('#f0452f')) + l('M70 38 Q70 32 73 28'),
+    nopics: r(6, 12, 88, 76, 12, 0, f('#e3e6ee')) + p('M50 38 Q36 26 29 44 Q27 68 43 74 Q50 71 57 74 Q73 68 71 44 Q64 26 50 38Z', f('#b9bfcd')) + l('M16 84 L84 16', 'stroke="#f0352b" stroke-width="9"'),
     next: p('M36 14 L72 50 L36 86', 'fill="none" stroke-width="14"'), prev: p('M64 14 L28 50 L64 86', 'fill="none" stroke-width="14"'),
   };
   const raw = n => T[n] || ICON.raw(n);

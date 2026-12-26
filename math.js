@@ -3,8 +3,9 @@ const Maths = (() => {
   const OPS = { add: ['+', 'plus', '#ff5d4a'], sub: ['−', 'minus', '#3aa0f0'], mul: ['×', 'times', '#45b35a'], div: ['÷', 'divided by', '#a15fd6'] };
   const THINGS = ['apple', 'duck', 'flower', 'fish', 'cookie', 'ball', 'cat', 'twinkle', 'icecream', 'frog', 'pig', 'watermelon'];
   const rnd = (a, b) => a + (Math.random() * (b - a + 1) | 0);
-  let root, op = 'add', q = null, stars = 0, right = { add: 0, sub: 0, mul: 0, div: 0 }, busy = false, timers = [], prev = '', thing = '';
+  let root, op = 'add', q = null, stars = 0, right = { add: 0, sub: 0, mul: 0, div: 0 }, busy = false, pics = true, timers = [], prev = '', thing = '';
   try { Object.assign(right, JSON.parse(localStorage.getItem('math')) || {}); } catch (_) {}
+  try { pics = localStorage.getItem('mathpics') !== 'off'; } catch (_) {}
   const later = (fn, ms) => timers.push(setTimeout(fn, ms));
 
   // How big the numbers get. "more" turns on after a handful of right answers.
@@ -19,14 +20,20 @@ const Maths = (() => {
 
   function open(el) {
     root = el; stars = 0;
-    root.innerHTML = `<header class="bar"><button class="b home" data-go="home" aria-label="Home">${ICON('home')}</button><button class="b" id="mVoice"></button><div class="five" aria-hidden="true">${'<i></i>'.repeat(5)}</div>
+    root.innerHTML = `<header class="bar"><button class="b home" data-go="home" aria-label="Home">${ICON('home')}</button><button class="b" id="mVoice"></button><button class="b" id="mPics"></button><div class="five" aria-hidden="true">${'<i></i>'.repeat(5)}</div>
         <div class="tabs">${Object.entries(OPS).map(([k, o]) => `<button class="b tab op" data-op="${k}" style="--o:${o[2]}" aria-label="${o[1]}">${o[0]}</button>`).join('')}</div></header>
       <div class="board2"><div class="count"></div><div class="ask"><div class="eq"></div><div class="picks"></div></div></div>`;
     root.querySelector('.five').innerHTML = `<span>${PIC('twinkle')}</span>`.repeat(5);
     root.querySelector('.tabs').onclick = e => { const b = e.target.closest('[data-op]'); if (b) { SND.play('tap'); op = b.dataset.op; next(); } };
     root.querySelector('.picks').onclick = e => { const b = e.target.closest('[data-v]'); if (b) answer(b); };
     root.querySelector('.count').onpointerdown = e => { const t = e.target.closest('.it:not(.gone)'); if (t) tally(t); };
-    Voice.button(root.querySelector('#mVoice'), read); score(); next();
+    root.querySelector('#mPics').onclick = () => { pics = !pics; try { localStorage.setItem('mathpics', pics ? 'on' : 'off'); } catch (_) {} SND.play('tap'); look(); if (pics) draw(); };
+    look(); Voice.button(root.querySelector('#mVoice'), read); score(); next();
+  }
+  // pictures on: count to find the answer. Pictures off: just the numbers, for older kids
+  function look() {
+    const b = root.querySelector('#mPics'); b.innerHTML = PIC(pics ? 'pics' : 'nopics'); b.setAttribute('aria-label', pics ? 'Pictures on' : 'Pictures off');
+    root.querySelector('.board2').classList.toggle('plain', !pics);
   }
   function close() { timers.forEach(clearTimeout); timers = []; busy = false; Voice.hush(); }
   const read = () => Voice.say(`${q.a} ${OPS[op][1]} ${q.b}`);
@@ -45,6 +52,7 @@ const Maths = (() => {
   }
   // pictures: two groups to join, some to take away, equal groups, or sharing onto plates
   function draw() {
+    if (!pics) { root.querySelector('.count').innerHTML = ''; return; }
     const C = root.querySelector('.count'), { a, b, n } = q;
     const groups = op === 'add' ? [a, b] : op === 'sub' ? [a] : op === 'mul' ? Array(a).fill(b) : Array(b).fill(n);
     const big = Math.max(...groups), W = C.clientWidth - 20, H = C.clientHeight - 16, gap = op === 'add' ? 70 : 14;
