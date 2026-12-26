@@ -1,6 +1,6 @@
 // Extra little pictures (100 x 100) shared by the letters and math games. PIC(name) also finds the button icons.
 const PIC = (() => {
-  const { c, e, p, l, r, eye, dot, smile } = D;
+  const { c, e, p, l, r, star, eye, dot, smile } = D;
   const f = (col, x = '') => `fill="${col}" ${x}`, K = '#2a1f3d';
   const T = {
     apple: p('M50 30 Q26 12 14 42 Q10 80 38 91 Q50 85 62 91 Q90 80 86 42 Q74 12 50 30Z', f('#f0452f')) + l('M50 30 Q48 16 56 8') + p('M56 18 Q72 4 86 14 Q74 28 56 18Z', f('#5ccb5f')) + l('M26 40 Q22 50 25 60', 'stroke="#fff" stroke-width="6"'),
@@ -26,10 +26,18 @@ const PIC = (() => {
     nopics: r(6, 12, 88, 76, 12, 0, f('#e3e6ee')) + p('M50 38 Q36 26 29 44 Q27 68 43 74 Q50 71 57 74 Q73 68 71 44 Q64 26 50 38Z', f('#b9bfcd')) + l('M16 84 L84 16', 'stroke="#f0352b" stroke-width="9"'),
     peek: p('M4 50 Q50 2 96 50 Q50 98 4 50Z', f('#fff')) + c(50, 50, 20, f('#3fb6e0')) + c(50, 50, 9, f(K)) + c(44, 43, 4.5, f('#fff', 'stroke="none"')),
     bee: e(34, 28, 15, 22, -28, f('#d8f3ff')) + e(60, 26, 15, 22, 22, f('#d8f3ff')) + e(50, 58, 38, 27, 0, f('#ffd23f')) + p('M46 31 Q38 58 46 85 L58 84 Q50 58 58 32Z M70 36 Q64 58 70 80 L79 75 Q75 58 79 42Z', f(K, 'stroke-width="2"')) + eye(25, 53, 6) + smile(27, 64, 7) + l('M22 36 Q14 22 6 26 M32 32 Q28 16 20 14'),
+    dog: p('M26 24 Q6 20 6 50 Q8 72 22 70 Q32 62 30 40Z M74 24 Q94 20 94 50 Q92 72 78 70 Q68 62 70 40Z', f('#9a5f3a')) + e(50, 50, 32, 34, 0, f('#f3c79a')) + eye(38, 44, 5.5) + eye(62, 44, 5.5) + e(50, 65, 17, 13, 0, f('#fff0dc')) + p('M43 57 Q50 52 57 57 Q55 65 50 65 Q45 65 43 57Z', f(K)) + smile(50, 69, 7),
+    box: p('M10 40 H90 V90 H10Z', f('#d9a05f')) + p('M10 40 L22 22 H78 L90 40Z', f('#8f5a35')) + p('M10 40 L-2 28 L12 16 L22 22Z M90 40 L102 28 L88 16 L78 22Z', f('#eab878')) + r(42, 40, 16, 20, 0, 0, f('#f4d6a8')),
+    cup: p('M74 36 Q98 34 94 56 Q90 74 68 70', 'fill="none" stroke-width="8"') + p('M14 24 H76 L70 80 Q68 90 58 90 H32 Q22 90 20 80Z', f('#3fb6e0')) + e(45, 24, 31, 8, 0, f('#fff')) + star(45, 58, 12, .5, 0, f('#ffd84a')),
+    bus: r(4, 18, 92, 58, 10, 0, f('#ffc93c')) + [12, 34, 56].map(x => r(x, 28, 17, 18, 3, 0, f('#d8f3ff'))).join('') + r(78, 28, 14, 40, 3, 0, f('#d8f3ff')) + l('M4 56 H76', 'stroke-width="4"') + c(26, 78, 12, f(K)) + c(74, 78, 12, f(K)) + c(26, 78, 4, f('#cfd6e2', 'stroke="none"')) + c(74, 78, 4, f('#cfd6e2', 'stroke="none"')),
+    bed: r(4, 18, 9, 72, 4, 0, f('#a8612f')) + r(87, 44, 9, 46, 4, 0, f('#a8612f')) + r(10, 54, 80, 22, 4, 0, f('#fff')) + r(14, 38, 28, 20, 8, 0, f('#fff')) + p('M40 50 H88 V76 H40 Q34 62 40 50Z', f('#a675e6')),
+    cake: p('M12 46 H88 V88 H12Z', f('#ffd9a8')) + p('M12 46 Q12 32 26 32 H74 Q88 32 88 46 V56 Q80 66 72 56 Q64 66 56 56 Q48 66 40 56 Q32 66 24 56 Q16 64 12 56Z', f('#ff9fc8')) + r(46, 12, 8, 20, 2, 0, f('#7fe0dc')) + p('M50 -2 Q58 6 50 12 Q42 6 50 -2Z', f('#ffc93c')),
+    book: p('M50 26 Q30 12 4 18 V80 Q30 74 50 88 Q70 74 96 80 V18 Q70 12 50 26Z', f('#fff')) + l('M50 26 V88') + l('M14 34 Q28 32 40 38 M14 48 Q28 46 40 52 M14 62 Q28 60 40 66 M60 38 Q72 32 86 34 M60 52 Q72 46 86 48 M60 66 Q72 60 86 62', 'stroke-width="4" stroke="#9aa7bd"'),
     next: p('M36 14 L72 50 L36 86', 'fill="none" stroke-width="14"'), prev: p('M64 14 L28 50 L64 86', 'fill="none" stroke-width="14"'),
   };
   const raw = n => T[n] || ICON.raw(n);
   const PIC = n => `<svg viewBox="-6 -6 112 112" aria-hidden="true"><g stroke="${K}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="#fff">${raw(n)}</g></svg>`;
+  PIC.hat = col => `<svg viewBox="-6 -6 112 112" aria-hidden="true"><g stroke="${K}" stroke-width="5" stroke-linejoin="round">${p('M24 66 L28 20 Q50 10 72 20 L76 66Z', f(col)) + p('M25 54 L75 54 L76 66 H24Z', f('#fff')) + e(50, 70, 46, 13, 0, f(col))}</g></svg>`;
   PIC.raw = raw; PIC.names = Object.keys(T);
   return PIC;
 })();

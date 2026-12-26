@@ -23,6 +23,7 @@ const ICON = (() => {
     undo: p('M30 22 L12 42 L34 58', 'fill="none" stroke-width="10"') + p('M16 41 H58 Q86 42 86 64 Q86 86 58 86 H38', 'fill="none" stroke-width="10"'),
     paper: p('M20 8 H62 L80 26 V92 H20Z', f(W)) + p('M62 8 V26 H80', f('#d9e2f0')) + star(50, 60, 16, .5, 0, f('#ffd84a')),
     save: p('M50 10 V58 M30 40 L50 60 L70 40', 'fill="none" stroke-width="10"') + p('M14 62 V86 H86 V62', 'fill="none" stroke-width="10"'),
+    share: p('M50 62 V12 M30 30 L50 10 L70 30', 'fill="none" stroke-width="9"') + p('M30 44 H16 V92 H84 V44 H70', 'fill="none" stroke-width="9"'),
     yes: p('M16 52 L40 76 L86 24', 'fill="none" stroke="#2fb45a" stroke-width="15"'),
     no: p('M22 22 L78 78 M78 22 L22 78', 'fill="none" stroke="#f0352b" stroke-width="15"'),
     phone: r(26, 6, 48, 88, 9, 0, f(W)) + p('M50 28 V58 M38 48 L50 60 L62 48', 'fill="none" stroke-width="7"') + l('M42 82 H58'),

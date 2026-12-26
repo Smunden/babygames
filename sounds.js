@@ -96,6 +96,7 @@ const SND = (() => {
     yay: () => [72, 76, 79, 84].forEach((n, i) => tone('triangle', hz(n), .28, .26, i * .09)),
     big: () => { [60, 64, 67, 72, 76, 79, 84].forEach((n, i) => tone('triangle', hz(n), .5, .22, i * .08)); noise('highpass', 6000, .9, .13, .5); },
     surprise: () => [72, 76, 79, 84, 88].forEach((n, i) => { tone('sine', hz(n), .9, .16, i * .1); tone('sine', hz(n + 12), .5, .05, i * .1); }),
+    tick: () => tone('triangle', 1500, .03, .16),
     trace: () => tone('sine', hz([72, 74, 76, 79, 81][Math.random() * 5 | 0]), .16, .09),
     nope: () => tone('sine', [330, 262], .22, .16, 0, { a: .03 }),
     lull: () => [[67, 0], [64, .6], [64, 1.2], [67, 2.1], [64, 2.7], [60, 3.3]].forEach(([n, t]) => tone('sine', hz(n), 1.1, .2, t, { a: .05 })),

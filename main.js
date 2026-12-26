@@ -1,7 +1,7 @@
 // Home screen, moving between games, confetti, and offline setup.
 const App = (() => {
   const framed = (() => { try { return window.top !== window.self; } catch (_) { return true; } })();
-  const GAMES = { music: () => Music, coloring: () => Coloring, pets: () => Pets, balloons: () => Balloons, letters: () => Letters, math: () => Maths, spelling: () => Spelling };
+  const GAMES = { music: () => Music, coloring: () => Coloring, pets: () => Pets, balloons: () => Balloons, letters: () => Letters, math: () => Maths, spelling: () => Spelling, reading: () => Reading, time: () => Time };
   let now = null;
   const $ = s => document.querySelector(s);
 
@@ -10,7 +10,7 @@ const App = (() => {
     if (now && now !== 'home') { GAMES[now]().close(); $('#' + now + '-room').innerHTML = ''; }
     now = name;
     document.querySelectorAll('.screen').forEach(s => s.hidden = s.id !== name + '-room');
-    View.tint({ home: '#bfe9ff', music: '#ff5d4a', coloring: '#ffc93c', pets: '#ff9fb8', balloons: '#a9e0fc', letters: '#8fdcae', math: '#ffb866', spelling: '#ffb3d1' }[name]);
+    View.tint({ home: '#bfe9ff', music: '#ff5d4a', coloring: '#ffc93c', pets: '#ff9fb8', balloons: '#a9e0fc', letters: '#8fdcae', math: '#ffb866', spelling: '#ffb3d1', reading: '#8fe3da', time: '#b5d2ff' }[name]);
     if (name !== 'home') GAMES[name]().open($('#' + name + '-room'));
   }
   // Swap the address instead of adding to it, so there is never a page to swipe back to.
@@ -46,11 +46,20 @@ const App = (() => {
     ['letters', 'Trace letters', '#45c46b', () => glyph(Letters.UP.A, 60, 150, 3.1) + glyph(Letters.LOW.a, 335, 150, 3.1)],
     ['math', 'Math', '#ff9f45', () => `<g font-family="ui-rounded,'SF Pro Rounded',Nunito,'Trebuchet MS',sans-serif" font-weight="900" font-size="235" text-anchor="middle" stroke-width="26" paint-order="stroke" fill="#fff"><text x="165" y="290">1</text><text x="440" y="290" fill="#ffe45c">2</text><text x="440" y="535" fill="#b8f0c0">3</text></g><path d="M250 205 H350 M300 155 V255 M110 425 H225 M110 480 H225" stroke-width="34"/>`],
     ['spelling', 'Spelling', '#ff7fb5', () => `<g transform="translate(120 20) scale(3.5)" stroke-width="3">${PIC.raw('bee')}</g>` + ['b', 'e', 'e'].map((c, i) => `<g transform="translate(${62 + i * 162} ${[392, 372, 392][i]}) rotate(${[-7, 0, 7][i]} 76 76)"><rect width="150" height="150" rx="30" fill="${['#ffe45c', '#b8f0c0', '#bfe4ff'][i]}" stroke-width="13"/><text x="75" y="113" font-family="ui-rounded,'SF Pro Rounded',Nunito,'Trebuchet MS',sans-serif" font-weight="900" font-size="128" text-anchor="middle" fill="#2a1f3d" stroke="none">${c}</text></g>`).join('')],
+    ['reading', 'Reading', '#25b8a8', () => `<g transform="translate(75 190) scale(4.5)" stroke-width="3">${PIC.raw('book')}</g><g transform="translate(195 35) scale(2.1)" stroke-width="5.5">${PIC.raw('dog')}</g>`],
+    ['time', 'Telling time', '#4f86ea', () => `<g transform="translate(75 75) scale(4.5)" stroke-width="0">${Time.face({ h: 10, m: 10 })}</g>`.replace('<svg class="face"', '<svg class="face" width="100" height="100"')],
   ];
+  // the second page is for the older kids' games
+  const PAGE2 = ['spelling', 'reading', 'math', 'time'];
+  const tile = ([id, name, col, art]) => `<button class="tile" data-go="${id}" aria-label="${name}" style="--k:${col}">${Pets.wrap(art(), '0 0 600 600')}</button>`;
+  const side = (n, text, flip) => `<button class="more${flip ? ' back' : ''}" data-page="${n}"><svg viewBox="0 0 100 60" aria-hidden="true"><path d="M14 10 L34 30 L14 50 M42 10 L62 30 L42 50 M70 10 L90 30 L70 50" fill="none" stroke="#2a1f3d" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></svg><span>${text}</span></button>`;
   $('#home-room').innerHTML = `
     <svg class="yard" viewBox="0 0 1000 460" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><g fill="#fff" opacity=".85"><path d="M60 120 Q30 120 34 96 Q40 74 66 78 Q76 48 110 54 Q136 38 156 66 Q190 62 192 92 Q192 120 166 120Z"/><path d="M60 120 Q30 120 34 96 Q40 74 66 78 Q76 48 110 54 Q136 38 156 66 Q190 62 192 92 Q192 120 166 120Z" transform="translate(720 -14) scale(1.1)"/><path d="M60 120 Q30 120 34 96 Q40 74 66 78 Q76 48 110 54 Q136 38 156 66 Q190 62 192 92 Q192 120 166 120Z" transform="translate(430 -20) scale(.7)"/></g>
       <path d="M-20 340 Q200 250 450 330 T1020 300 V480 H-20Z" fill="#a6e3a0"/><path d="M-20 400 Q260 320 560 395 T1020 380 V480 H-20Z" fill="#7bd07c"/></svg>
-    <div class="shelf${TILES.length > 8 ? ' scroll' : ''}"><div class="tiles" style="--n:${TILES.length <= 4 ? 4 : TILES.length <= 6 ? 3 : 4}">${TILES.map(([id, name, col, art]) => `<button class="tile" data-go="${id}" aria-label="${name}" style="--k:${col}">${Pets.wrap(art(), '0 0 600 600')}</button>`).join('')}</div></div>
+    <div class="track"><div class="shelf"><div class="tiles" style="--n:3">${TILES.filter(t => !PAGE2.includes(t[0])).map(tile).join('')}${side(1, 'Swipe for more')}</div></div>
+      <div class="shelf two"><div class="tiles" style="--n:3">${side(0, 'Swipe back', true)}${PAGE2.map(id => tile(TILES.find(t => t[0] === id))).join('')}</div></div></div>
+    <div class="spots3" aria-hidden="true"><i></i><i></i></div>
+    ${framed ? '' : `<button class="b tip" id="shareApp" aria-label="Grown-ups: share this app">${ICON('share')}</button>`}
     <button class="b tip" id="tip" aria-label="Grown-ups: put this on your phone" hidden>${ICON('phone')}</button>`;
   // a letter from the tracing game, drawn as a chunky outline
   function glyph(st, x, y, k) { const d = st.join(' '); return `<g transform="translate(${x} ${y}) scale(${k})" fill="none"><path d="${d}" stroke-width="24"/><path d="${d}" stroke="#fff" stroke-width="17"/></g>`; }
@@ -65,8 +74,27 @@ const App = (() => {
       + c(500, 155, 58, 'fill="#ff5d4a" stroke-width="16"') + l('M505 100 Q520 40 590 40', 'stroke-width="16"') + eye(420, 740, 32) + eye(580, 740, 32) + l('M450 790 Q500 850 550 790', 'stroke-width="16"');
   }
 
-  // the icons stay put: no dragging or bouncing unless there are too many to fit
-  $('#home-room').addEventListener('touchmove', e => { if (!e.target.closest('.scroll')) e.preventDefault(); }, { passive: false });
+  // swiping between the two pages; the icons themselves never scroll or bounce
+  {
+    const H = $('#home-room'), T = $('.track'); let page = 0, from = null, moved = false;
+    const turn = n => { page = Math.max(0, Math.min(1, n)); T.style.transition = ''; T.style.transform = `translateX(${page * -50}%)`; H.querySelectorAll('.spots3 i').forEach((d, i) => d.classList.toggle('on', i === page)); H.querySelectorAll('.shelf').forEach((q, i) => q.inert = i !== page); };
+    H.addEventListener('touchmove', e => e.preventDefault(), { passive: false });
+    H.addEventListener('pointerdown', e => { if (from) return; from = { id: e.pointerId, p: View.pt(e), t: performance.now(), dx: 0 }; moved = false; });
+    addEventListener('pointermove', e => { if (!from || from.id !== e.pointerId) return; const q = View.pt(e), dx = from.dx = q[0] - from.p[0]; if (Math.hypot(dx, q[1] - from.p[1]) > 14) moved = true; if (Math.abs(dx) > 14) { const edge = (page === 0 && dx > 0) || (page === 1 && dx < 0); T.style.transition = 'none'; T.style.transform = `translateX(calc(${page * -50}% + ${edge ? 0 : dx}px))`; } });
+    const up = e => { if (!from || from.id !== e.pointerId) return; const f = from, w = H.clientWidth, fast = Math.abs(f.dx) / (performance.now() - f.t) > .35 && Math.abs(f.dx) > 30; from = null; turn(page + (Math.abs(f.dx) > w * .18 || fast ? -Math.sign(f.dx) : 0)); };
+    addEventListener('pointerup', up); addEventListener('pointercancel', up);
+    H.addEventListener('click', e => { if (moved) { moved = false; e.stopPropagation(); e.preventDefault(); return; } const b = e.target.closest('[data-page]'); if (b) { SND.play('tap'); turn(+b.dataset.page); } }, true); // a swipe never opens a game
+    turn(0);
+  }
+
+  // ---- share the app's link (grown-ups only, so little hands can't text it to everyone) ----
+  if ($('#shareApp')) $('#shareApp').onclick = async () => {
+    SND.play('tap'); if (!await Gate.check('share this app')) return;
+    const url = new URL('./', location.href).href.split('#')[0];
+    try { if (navigator.share) { await navigator.share({ title: 'Poodle Doodle', url }); return; } } catch (e) { if (e.name === 'AbortError') return; }
+    let ok = false; try { await navigator.clipboard.writeText(url); ok = true; } catch (_) {}
+    const n = document.createElement('div'); n.className = 'toast'; n.textContent = (ok ? 'Link copied: ' : 'Here’s the link: ') + url; $('#app').append(n); setTimeout(() => n.remove(), 6000);
+  };
 
   // ---- add to home screen help, for grown-ups ----
   let ask = null;

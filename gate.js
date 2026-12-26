@@ -20,12 +20,12 @@ const Gate = (() => {
     let r, w, a; do { r = any(RULES.length); w = WORDS[any(WORDS.length)]; a = RULES[r][1](w); } while (r === lastRule || w === lastWord || a.length < 2 || a === w);
     lastRule = r; lastWord = w; return { ask: RULES[r][0](w), answer: a };
   }
-  function check() {
+  function check(what = 'share this picture') {
     return new Promise(ok => {
       let q = puzzle(), typed = '';
       const w = document.createElement('div'); w.id = 'gate';
       const key = (k, face = k, name = '') => `<button class="gk${name ? ' ' + name : ''}" data-k="${k}"${name ? ` aria-label="${{ del: 'Delete', yes: 'Done', no: 'Close' }[name]}"` : ''}>${face}</button>`;
-      w.innerHTML = `<div><p class="top">For grown-ups, to share this picture:</p>${key('x', ICON('no'), 'no')}<p class="q"></p><p class="typed" aria-live="polite"></p>
+      w.innerHTML = `<div><p class="top">For grown-ups, to ${what}:</p>${key('x', ICON('no'), 'no')}<p class="q"></p><p class="typed" aria-live="polite"></p>
         <div class="gkeys">${['QWERTYUIOP', 'ASDFGHJKL', 'ZXCVBNM'].map((row, i) => `<div>${[...row].map(c => key(c)).join('')}${i === 2 ? key('del', ICON('undo'), 'del') + key('go', ICON('yes'), 'yes') : ''}</div>`).join('')}</div></div>`;
       const $ = s => w.querySelector(s), show = () => { $('.typed').textContent = typed; };
       const ask = () => { $('.q').innerHTML = q.ask; typed = ''; show(); };
