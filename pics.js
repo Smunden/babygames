@@ -24,6 +24,8 @@ const PIC = (() => {
     hush: p('M10 36 H28 L52 14 V86 L28 64 H10Z', f('#cfd6e2')) + l('M66 38 L88 62 M88 38 L66 62', 'stroke="#f0352b" stroke-width="8"'),
     pics: r(6, 12, 88, 76, 12, 0, f('#d8f3ff')) + p('M34 42 Q22 32 17 48 Q16 68 30 73 Q36 70 42 73 Q56 68 53 48 Q48 32 34 42Z', f('#f0452f')) + l('M34 42 Q34 34 38 30') + p('M70 38 Q62 32 59 43 Q58 58 67 62 Q71 60 75 62 Q84 58 83 43 Q79 32 70 38Z', f('#f0452f')) + l('M70 38 Q70 32 73 28'),
     nopics: r(6, 12, 88, 76, 12, 0, f('#e3e6ee')) + p('M50 38 Q36 26 29 44 Q27 68 43 74 Q50 71 57 74 Q73 68 71 44 Q64 26 50 38Z', f('#b9bfcd')) + l('M16 84 L84 16', 'stroke="#f0352b" stroke-width="9"'),
+    peek: p('M4 50 Q50 2 96 50 Q50 98 4 50Z', f('#fff')) + c(50, 50, 20, f('#3fb6e0')) + c(50, 50, 9, f(K)) + c(44, 43, 4.5, f('#fff', 'stroke="none"')),
+    bee: e(34, 28, 15, 22, -28, f('#d8f3ff')) + e(60, 26, 15, 22, 22, f('#d8f3ff')) + e(50, 58, 38, 27, 0, f('#ffd23f')) + p('M46 31 Q38 58 46 85 L58 84 Q50 58 58 32Z M70 36 Q64 58 70 80 L79 75 Q75 58 79 42Z', f(K, 'stroke-width="2"')) + eye(25, 53, 6) + smile(27, 64, 7) + l('M22 36 Q14 22 6 26 M32 32 Q28 16 20 14'),
     next: p('M36 14 L72 50 L36 86', 'fill="none" stroke-width="14"'), prev: p('M64 14 L28 50 L64 86', 'fill="none" stroke-width="14"'),
   };
   const raw = n => T[n] || ICON.raw(n);
@@ -36,8 +38,8 @@ const PIC = (() => {
 const Voice = (() => {
   let on = true; try { on = localStorage.getItem('voice') !== 'off'; } catch (_) {}
   const S = window.speechSynthesis;
-  function say(t) {
-    if (!on || !S) return;
+  function say(t, always) {
+    if (!(on || always) || !S) return;
     try { S.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'en-US'; u.rate = .85; u.pitch = 1.15; const v = S.getVoices().find(x => x.lang === 'en-US' && x.localService); if (v) u.voice = v; S.speak(u); } catch (_) {}
   }
   const hush = () => { try { if (S) S.cancel(); } catch (_) {} };

@@ -1,7 +1,7 @@
 // Home screen, moving between games, confetti, and offline setup.
 const App = (() => {
   const framed = (() => { try { return window.top !== window.self; } catch (_) { return true; } })();
-  const GAMES = { music: () => Music, coloring: () => Coloring, pets: () => Pets, balloons: () => Balloons, letters: () => Letters, math: () => Maths };
+  const GAMES = { music: () => Music, coloring: () => Coloring, pets: () => Pets, balloons: () => Balloons, letters: () => Letters, math: () => Maths, spelling: () => Spelling };
   let now = null;
   const $ = s => document.querySelector(s);
 
@@ -10,7 +10,7 @@ const App = (() => {
     if (now && now !== 'home') { GAMES[now]().close(); $('#' + now + '-room').innerHTML = ''; }
     now = name;
     document.querySelectorAll('.screen').forEach(s => s.hidden = s.id !== name + '-room');
-    View.tint({ home: '#bfe9ff', music: '#ff5d4a', coloring: '#ffc93c', pets: '#ff9fb8', balloons: '#a9e0fc', letters: '#8fdcae', math: '#ffb866' }[name]);
+    View.tint({ home: '#bfe9ff', music: '#ff5d4a', coloring: '#ffc93c', pets: '#ff9fb8', balloons: '#a9e0fc', letters: '#8fdcae', math: '#ffb866', spelling: '#ffb3d1' }[name]);
     if (name !== 'home') GAMES[name]().open($('#' + name + '-room'));
   }
   // Swap the address instead of adding to it, so there is never a page to swipe back to.
@@ -45,6 +45,7 @@ const App = (() => {
     ['balloons', 'Pop balloons', '#9b7be8', () => bal(165, 205, 1.35, '#ff5d4a', -10) + bal(440, 190, 1.3, '#ffd23f', 10) + bal(305, 330, 1.75, '#fff', 0) + at('song', 305, 320, 1.95)],
     ['letters', 'Trace letters', '#45c46b', () => glyph(Letters.UP.A, 60, 150, 3.1) + glyph(Letters.LOW.a, 335, 150, 3.1)],
     ['math', 'Math', '#ff9f45', () => `<g font-family="ui-rounded,'SF Pro Rounded',Nunito,'Trebuchet MS',sans-serif" font-weight="900" font-size="235" text-anchor="middle" stroke-width="26" paint-order="stroke" fill="#fff"><text x="165" y="290">1</text><text x="440" y="290" fill="#ffe45c">2</text><text x="440" y="535" fill="#b8f0c0">3</text></g><path d="M250 205 H350 M300 155 V255 M110 425 H225 M110 480 H225" stroke-width="34"/>`],
+    ['spelling', 'Spelling', '#ff7fb5', () => `<g transform="translate(120 20) scale(3.5)" stroke-width="3">${PIC.raw('bee')}</g>` + ['b', 'e', 'e'].map((c, i) => `<g transform="translate(${62 + i * 162} ${[392, 372, 392][i]}) rotate(${[-7, 0, 7][i]} 76 76)"><rect width="150" height="150" rx="30" fill="${['#ffe45c', '#b8f0c0', '#bfe4ff'][i]}" stroke-width="13"/><text x="75" y="113" font-family="ui-rounded,'SF Pro Rounded',Nunito,'Trebuchet MS',sans-serif" font-weight="900" font-size="128" text-anchor="middle" fill="#2a1f3d" stroke="none">${c}</text></g>`).join('')],
   ];
   $('#home-room').innerHTML = `
     <svg class="yard" viewBox="0 0 1000 460" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><g fill="#fff" opacity=".85"><path d="M60 120 Q30 120 34 96 Q40 74 66 78 Q76 48 110 54 Q136 38 156 66 Q190 62 192 92 Q192 120 166 120Z"/><path d="M60 120 Q30 120 34 96 Q40 74 66 78 Q76 48 110 54 Q136 38 156 66 Q190 62 192 92 Q192 120 166 120Z" transform="translate(720 -14) scale(1.1)"/><path d="M60 120 Q30 120 34 96 Q40 74 66 78 Q76 48 110 54 Q136 38 156 66 Q190 62 192 92 Q192 120 166 120Z" transform="translate(430 -20) scale(.7)"/></g>

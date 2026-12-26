@@ -25,7 +25,7 @@ h2{font-size:18px;margin:16px 0 6px}.chips{display:flex;flex-wrap:wrap;gap:7px}.
 <button id="save">Save my recordings</button>
 <p class="small" style="margin-top:12px">Everything stays on this device until you save the file. You can stop and come back later in this same browser. Anything you skip will keep the phone’s own voice.</p>
 <div id="list"></div>
-</main><script>
+</main><script src="words.js"></script><script>
 {
 const $ = i => document.getElementById(i), RATE = 24000;
 const words = 'apple ball cat duck egg fish guitar house ice_cream jam kite lamb moon nest octopus pig queen robot sun tree umbrella van watermelon xylophone yarn zebra'.split(' ').map(w => w.replace('_', ' '));
@@ -37,6 +37,7 @@ const SETS = [
   ['Letter words', abc.map((a, i) => ['word-' + a.toLowerCase(), `${a} is for ${words[i]}`, words[i]])],
   ['Numbers', [...nums.map((n, i) => ['num-' + i, n, String(i)]), ...['thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty'].map((n, i) => ['num-' + (i + 3) * 10, n, String((i + 3) * 10)])]],
   ['Math words', [['plus', 'plus', '+'], ['minus', 'minus', '−'], ['times', 'times', '×'], ['divided', 'divided by', '÷'], ['is', 'is', '=']].map(([k, s, l]) => ['math-' + k, s, l])],
+  ...SPELL.map(l => [`Spelling words, ${l.name} letters`, l.words.map(w => ['spell-' + w, w, w])]),
 ];
 const ALL = SETS.flatMap(s => s[1]), got = {};
 let at = 0, mic = null, rec = null, ac = null, state = 'idle', limit = 0, playing = null;

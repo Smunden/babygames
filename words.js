@@ -1,0 +1,10 @@
+// Spelling words by level. The game and the recording page both read this list, so a word added here shows up in both.
+// Tip: skip words that sound like another word (see/sea, night/knight), since kids only hear them.
+const SPELL = [
+  ['2–3', 'go up me my we it he cat dog big fox run hat bed pig cup bug yes box mom'],
+  ['3–4', 'the was you said have they like play jump frog fish duck bike cake ball tree milk book moon hand'],
+  ['4–5', 'come give love what when walk talk home make house happy water apple green train snake three black smile lamb'],
+  ['5–6', 'could should friend school borrow yellow purple orange garden winter sister light climb white knife mouse little people monkey laugh'],
+  ['6–7', 'because please always mother father family animal pencil answer castle listen kitchen rainbow picture evening chicken pumpkin another banana circle'],
+  ['7–8', 'birthday children elephant tomorrow together mountain sandwich dinosaur umbrella teacher brother thought outside holiday giraffe special bicycle favorite question surprise'],
+].map(([name, w]) => ({ name, words: w.split(' ') }));
