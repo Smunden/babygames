@@ -13,6 +13,8 @@ const PAGES = (() => {
   const fish = (x, y, s, f = 1) => `<g transform="translate(${x} ${y}) scale(${s * f} ${s})" stroke-width="${9 / s}">` + p('M70 0 L140 -55 Q125 0 140 55Z') + p('M-100 0 Q-20 -85 80 0 Q-20 85 -100 0Z') + l('M-40 -44 Q-10 0 -40 44') + eye(-66, -8, 11) + '</g>';
 
   return [
+    // an empty page for drawing anything at all
+    ['blank', 'Blank page', 'free', ''],
     // ---------- animals ----------
     ['puppy', 'Puppy', 'animals',
       cloud(170, 130, .9) + sun(860, 130, 60) + ground(880) + tuft(90, 960) + tuft(900, 960)

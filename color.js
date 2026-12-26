@@ -19,12 +19,12 @@ const Coloring = (() => {
   function gallery() {
     page = null; token++;
     root.innerHTML = `<header class="bar"><button class="b home" data-go="home" aria-label="Home">${ICON('home')}</button></header>
-      <div class="gallery">${PAGES.map(p => `<button class="thumb" data-p="${p.id}" aria-label="${p.name}">${mem[p.id] ? `<img class="art" src="${mem[p.id]}" alt="">` : ''}<img src="${uri(p)}" alt="" loading="lazy"></button>`).join('')}</div>`;
+      <div class="gallery">${PAGES.map(p => `<button class="thumb" data-p="${p.id}" aria-label="${p.name}">${mem[p.id] ? `<img class="art" src="${mem[p.id]}" alt="">` : ''}<img src="${uri(p)}" alt="" loading="lazy">${p.group === 'free' ? `<span class="free${mem[p.id] ? ' small' : ''}">${ICON('brush')}</span>` : ''}</button>`).join('')}</div>`;
     root.querySelector('.gallery').onclick = e => { const b = e.target.closest('[data-p]'); if (b) { SND.play('tap'); edit(PAGES.find(p => p.id === b.dataset.p)); } };
   }
 
   async function edit(p) {
-    page = p; undo = []; dirty = false; wall = null; tool = 'bucket'; const mine = ++token;
+    page = p; undo = []; dirty = false; wall = null; tool = p.group === 'free' ? 'brush' : 'bucket'; const mine = ++token;
     root.innerHTML = `<div class="easel">
       <header class="bar"><button class="b" id="cBack" aria-label="All pages">${ICON('back')}</button><span class="sp"></span>
         <button class="b" id="cUndo" aria-label="Undo">${ICON('undo')}</button><button class="b" id="cNew" aria-label="Start this page over">${ICON('paper')}</button>
@@ -88,8 +88,18 @@ const Coloring = (() => {
 
   // The bucket fills everything inside the black lines, even over earlier brush strokes.
   // The eraser bucket uses the same shape but clears it back to white paper.
+  // On the blank page there are no printed lines, so the edges are the child's own drawing instead.
+  function drawnEdges(x, y) {
+    const a = cx.getImageData(0, 0, S, S).data, on = (o, k) => 255 - (255 - a[o + k]) * a[o + 3] / 255, t = (y * S + x) * 4, T = [on(t, 0), on(t, 1), on(t, 2)], w = new Uint8Array(S * S);
+    for (let i = 0; i < w.length; i++) { const o = i * 4; if (Math.abs(on(o, 0) - T[0]) + Math.abs(on(o, 1) - T[1]) + Math.abs(on(o, 2) - T[2]) > 40) w[i] = 1; }
+    return w;
+  }
   function fill(x, y, clear) {
     if (!wall || x < 0 || y < 0 || x >= S || y >= S) return;
+    const free = page.group === 'free', wall0 = wall; if (free) wall = drawnEdges(x, y);
+    try { pour(x, y, clear, free); } finally { wall = wall0; }
+  }
+  function pour(x, y, clear, free) {
     if (wall[y * S + x]) { // tapped right on a line: use the nearest open spot
       let best = null, bd = 1e9; for (let j = -22; j <= 22; j++) for (let i = -22; i <= 22; i++) { const u = x + i, v = y + j, d = i * i + j * j; if (u >= 0 && v >= 0 && u < S && v < S && d < bd && !wall[v * S + u]) { bd = d; best = [u, v]; } }
       if (!best) return; [x, y] = best;
@@ -102,9 +112,9 @@ const Coloring = (() => {
       for (const [k, ok] of [[i - 1, X > 0], [i + 1, X < S - 1], [i - S, i >= S], [i + S, i < S * S - S]]) if (ok && !seen[k]) { if (wall[k]) { seen[k] = 2; edge.push(k); } else { seen[k] = 1; st[n++] = k; } }
     }
     // tuck the paint a few pixels under the line so no white gap shows
-    front = edge; for (let r = 0; r < 3; r++) { const nx = []; for (const i of front) { const X = i % S; for (const [k, ok] of [[i - 1, X > 0], [i + 1, X < S - 1], [i - S, i >= S], [i + S, i < S * S - S]]) if (ok && !seen[k] && wall[k]) { seen[k] = 2; nx.push(k); } } front = nx; }
+    front = edge; for (let r = 0; r < (free ? 0 : 3); r++) { const nx = []; for (const i of front) { const X = i % S; for (const [k, ok] of [[i - 1, X > 0], [i + 1, X < S - 1], [i - S, i >= S], [i + S, i < S * S - S]]) if (ok && !seen[k] && wall[k]) { seen[k] = 2; nx.push(k); } } front = nx; }
     const d = cx.getImageData(0, 0, S, S), a = d.data, c = parseInt(color.slice(1), 16), R = c >> 16, G = c >> 8 & 255, B = c & 255;
-    for (let i = 0; i < seen.length; i++) if (seen[i]) { const o = i * 4; a[o] = R; a[o + 1] = G; a[o + 2] = B; a[o + 3] = clear ? 0 : 255; }
+    for (let i = 0; i < seen.length; i++) if (seen[i]) { const o = i * 4; if (free && seen[i] === 2 && !clear) { const k = a[o + 3] / 255; a[o] = a[o] * k + R * (1 - k); a[o + 1] = a[o + 1] * k + G * (1 - k); a[o + 2] = a[o + 2] * k + B * (1 - k); a[o + 3] = 255; continue; } a[o] = R; a[o + 1] = G; a[o + 2] = B; a[o + 3] = clear ? 0 : 255; }
     cx.putImageData(d, 0, 0); SND.play(clear ? 'wipe' : 'fill'); touch();
   }
 
