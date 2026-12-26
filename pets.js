@@ -55,14 +55,14 @@ const Pets = (() => {
   function open(el) { root = el; choose(); }
   function close() { pour(false); drag = null; timers.forEach(clearTimeout); timers = []; clearInterval(blink); cancelAnimationFrame(ballRaf); o = null; }
   function choose() {
-    close();
+    close(); View.tint(PETS[0].bg);
     root.innerHTML = `<header class="bar float"><button class="b home" data-go="home" aria-label="Home">${ICON('home')}</button></header>
       <div class="pick">${PETS.map((q, i) => `<button data-pet="${i}" aria-label="${q.name}" style="--k:${q.bg}">${portrait(i)}</button>`).join('')}</div>`;
     root.querySelector('.pick').onclick = ev => { const b = ev.target.closest('[data-pet]'); if (b) room(PETS[b.dataset.pet]); };
   }
 
   function room(q) {
-    o = q; mode = tool = wish = null; foam = []; drips = 0; asleep = false; food = null; drag = null; eating = 0;
+    o = q; View.tint(o.wall); mode = tool = wish = null; foam = []; drips = 0; asleep = false; food = null; drag = null; eating = 0;
     try { dress = JSON.parse(localStorage.getItem('dress-' + o.id)) || {}; } catch (_) { dress = {}; }
     const toy = o.cat ? 'yarn' : 'ball';
     root.innerHTML = `<header class="bar float"><button class="b" id="pBack" aria-label="All pets">${ICON('back')}</button></header>

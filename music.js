@@ -2,7 +2,8 @@
 const Music = (() => {
   const N = { C: 60, D: 62, E: 64, F: 65, G: 67, A: 69, B: 71, c: 72 };
   const RAIN = ['#ff5d4a', '#ff9f45', '#ffd23f', '#5ccb5f', '#2fb5c9', '#4a78e8', '#9a5fd6', '#ff6fae'];
-  const colorOf = n => RAIN[[60, 62, 64, 65, 67, 69, 71, 72].indexOf(n)] || '#ffd84a';
+  // one color per note name, the same in every octave: C red, D orange, E yellow, F green, G teal, A blue, B purple
+  const colorOf = n => RAIN[{ 0: 0, 2: 1, 4: 2, 5: 3, 7: 4, 9: 5, 11: 6 }[n % 12]] || '#ffd84a';
   // letter = note, number = how many beats (1 if left off)
   const SONGS = [
     ['twinkle', 'Twinkle', 'C C G G A A G2 F F E E D D C2 G G F F E E D2 G G F F E E D2 C C G G A A G2 F F E E D D C2', 400],
@@ -59,12 +60,12 @@ const Music = (() => {
   function render() {
     stage.className = 'stage ' + inst; strs = [];
     if (inst === 'piano') {
-      const wide = stage.clientWidth > 600, white = wide ? [60, 62, 64, 65, 67, 69, 71, 72, 74, 76, 77, 79] : [60, 62, 64, 65, 67, 69, 71, 72];
+      const white = [60, 62, 64, 65, 67, 69, 71, 72, 74, 76, 77, 79];
       const w = 100 / white.length;
       stage.innerHTML = `<div class="keys">${white.map(n => `<div class="key" data-n="${n}" style="--k:${colorOf(n)};width:${w}%"></div>`).join('')}
         ${white.slice(0, -1).map((n, i) => white[i + 1] - n === 2 ? `<div class="key blk" data-n="${n + 1}" style="--k:#ffd84a;left:${(i + 1) * w - w * .3}%;width:${w * .6}%"></div>` : '').join('')}</div>`;
     } else if (inst === 'xylo') {
-      stage.innerHTML = `<div class="bars"><i class="rail"></i><i class="rail two"></i>${Object.values(N).map((n, i) => `<div class="xb" data-n="${n}" style="--k:${RAIN[i]};height:${96 - i * 6}%"><i></i><i></i></div>`).join('')}</div>`;
+      stage.innerHTML = `<div class="bars"><i class="rail"></i><i class="rail two"></i>${Object.values(N).map((n, i) => `<div class="xb" data-n="${n}" style="--k:${colorOf(n)};height:${96 - i * 6}%"><i></i><i></i></div>`).join('')}</div>`;
     } else if (inst === 'guitar') {
       stage.innerHTML = `<svg class="gbody" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true"><path d="M-10 60 Q250 -40 480 90 Q640 170 800 60 Q900 0 1010 20 V980 Q900 1000 800 940 Q640 830 480 910 Q250 1040 -10 940Z" fill="#f29b38" stroke="#2a1f3d" stroke-width="8" vector-effect="non-scaling-stroke"/></svg>
         <div class="hole"></div><div class="bridge"></div><svg class="strs" aria-hidden="true"></svg><div class="spots"></div>`;
@@ -111,7 +112,11 @@ const Music = (() => {
 
   function pointers() {
     const at = new Map();
-    const find = e => { const el = document.elementFromPoint(e.clientX, e.clientY); return el && stage.contains(el) ? el.closest('[data-n]') : null; };
+    // which key is under the finger (black keys sit on top, so they are checked first)
+    const find = e => {
+      const [x, y] = View.pt(e), all = [...stage.querySelectorAll('[data-n]')];
+      return all.sort((a, b) => b.classList.contains('blk') - a.classList.contains('blk')).find(el => { const r = View.rect(el); return x >= r.left && x < r.left + r.width && y >= r.top && y < r.top + r.height; }) || null;
+    };
     const val = el => isNaN(el.dataset.n) ? el.dataset.n : +el.dataset.n;
     stage.addEventListener('pointerdown', e => {
       e.preventDefault(); try { e.target.releasePointerCapture(e.pointerId); } catch (_) {}

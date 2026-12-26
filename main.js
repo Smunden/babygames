@@ -10,6 +10,7 @@ const App = (() => {
     if (now && now !== 'home') { GAMES[now]().close(); $('#' + now + '-room').innerHTML = ''; }
     now = name;
     document.querySelectorAll('.screen').forEach(s => s.hidden = s.id !== name + '-room');
+    View.tint({ home: '#ff5d4a', music: '#ff5d4a', coloring: '#ffc93c', pets: '#ff9fb8', balloons: '#a9e0fc' }[name]);
     if (name !== 'home') GAMES[name]().open($('#' + name + '-room'));
   }
   const go = name => { if (name === 'home') { if (location.hash) location.hash = ''; show('home'); } else { location.hash = name; show(name); } };

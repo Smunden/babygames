@@ -40,6 +40,7 @@ const Balloons = (() => {
   function startRound() {
     way = round % 2 === 0 ? 'up' : round % 4 === 1 ? 'right' : 'left';
     sky.querySelectorAll('.sk').forEach((s, i) => s.classList.toggle('on', i === round % 4));
+    View.tint(['#a9e0fc', '#ffcc98', '#dabcf0', '#5f60b0'][round % 4]);
     left = 14; nextIn = .3; round++;
   }
 
