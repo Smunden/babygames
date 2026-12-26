@@ -1,0 +1,180 @@
+// Music room: piano, xylophone, guitar and funny sounds, with light-up songs and a recorder.
+const Music = (() => {
+  const N = { C: 60, D: 62, E: 64, F: 65, G: 67, A: 69, B: 71, c: 72 };
+  const RAIN = ['#ff5d4a', '#ff9f45', '#ffd23f', '#5ccb5f', '#2fb5c9', '#4a78e8', '#9a5fd6', '#ff6fae'];
+  const colorOf = n => RAIN[[60, 62, 64, 65, 67, 69, 71, 72].indexOf(n)] || '#ffd84a';
+  // letter = note, number = how many beats (1 if left off)
+  const SONGS = [
+    ['twinkle', 'Twinkle', 'C C G G A A G2 F F E E D D C2 G G F F E E D2 G G F F E E D2 C C G G A A G2 F F E E D D C2', 400],
+    ['lamb', 'Mary’s lamb', 'E D C D E E E2 D D D2 E G G2 E D C D E E E E D D E D C4', 360],
+    ['farm', 'Old MacDonald', 'F F F C D D C2 A A G G F3 C F F F C D D C2 A A G G F3', 360],
+    ['bell', 'Jingle Bells', 'E E E2 E E E2 E G C1.5 D.5 E4 F F F1.5 F.5 F E E E.5 E.5 E D D E D2 G2', 320],
+    ['bridge', 'London Bridge', 'G1.5 A.5 G F E F G2 D E F2 E F G2 G1.5 A.5 G F E F G2 D2 G2 E C3', 360],
+    ['boat', 'Row your boat', 'C1.5 C1.5 C D.5 E1.5 E D.5 E F.5 G3 c.5 c.5 c.5 G.5 G.5 G.5 E.5 E.5 E.5 C.5 C.5 C.5 G F.5 E D.5 C3', 460],
+    ['bun', 'Hot cross buns', 'E2 D2 C4 E2 D2 C4 C C C C D D D D E2 D2 C4', 330],
+    ['joy', 'Ode to Joy', 'E E F G G F E D C C D E E1.5 D.5 D2 E E F G G F E D C C D E D1.5 C.5 C2', 360],
+  ].map(([id, name, s, ms]) => ({ id, name, ms, notes: s.split(' ').map(x => [N[x[0]], +x.slice(1) || 1]) }));
+  const OPEN = [43, 50, 55, 59, 62, 67];            // an open chord, so any strum sounds good
+  const TUNE = [60, 62, 64, 65, 67, 69];            // used while a song is lit up
+  const INST = ['piano', 'xylo', 'guitar', 'funny'];
+  const LABEL = { piano: 'Piano', xylo: 'Xylophone', guitar: 'Guitar', funny: 'Funny sounds' };
+  const TILE = ['#ff5d4a', '#ffc93c', '#45c46b', '#3aa0f0', '#a15fd6', '#ff8a3c'];
+
+  let root, stage, inst = 'piano', song = null, step = 0, rec = null, tape = [], timers = [], playing = false, busy = false;
+  let strs = [], raf = 0;
+  try { tape = JSON.parse(localStorage.getItem('tape')) || []; } catch (_) {}
+
+  function open(el) {
+    root = el; inst = inst || 'piano';
+    root.innerHTML = `<header class="bar">
+        <button class="b home" data-go="home" aria-label="Home">${ICON('home')}</button>
+        <div class="tabs">${INST.map(i => `<button class="b tab" data-inst="${i}" aria-label="${LABEL[i]}">${ICON(i)}</button>`).join('')}</div>
+      </header>
+      <div class="stage"></div>
+      <footer class="bar">
+        <button class="b big" id="mSong" aria-label="Pick a song"></button>
+        <div class="dots" aria-hidden="true"><i></i></div>
+        <button class="b big" id="mRec" aria-label="Record"></button>
+        <button class="b big" id="mPlay" aria-label="Play it back"></button>
+      </footer>
+      <div class="sheet" hidden><div class="songs">${SONGS.map((s, i) => `<button class="b song" data-song="${i}">${ICON(s.id)}<small>${s.name}</small></button>`).join('')}</div></div>`;
+    stage = root.querySelector('.stage');
+    root.querySelector('.tabs').onclick = e => { const b = e.target.closest('[data-inst]'); if (b) { SND.play('tap'); pick(b.dataset.inst); } };
+    root.querySelector('#mSong').onclick = () => { SND.play('tap'); if (song) endSong(); else root.querySelector('.sheet').hidden = false; };
+    root.querySelector('.sheet').onclick = e => { const b = e.target.closest('[data-song]'); root.querySelector('.sheet').hidden = true; if (b) startSong(SONGS[b.dataset.song]); };
+    root.querySelector('#mRec').onclick = toggleRec;
+    root.querySelector('#mPlay').onclick = togglePlay;
+    pointers();
+    pick(inst);
+  }
+  function close() { stopTimers(); if (rec) toggleRec(); song = null; cancelAnimationFrame(raf); raf = 0; }
+  function stopTimers() { timers.forEach(clearTimeout); timers = []; playing = busy = false; }
+
+  function pick(i) {
+    if (song && (i === 'funny' || (i === 'guitar' && song.id === 'boat'))) endSong();
+    inst = i;
+    root.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.inst === i));
+    render(); paintBar();
+  }
+  function render() {
+    stage.className = 'stage ' + inst; strs = [];
+    if (inst === 'piano') {
+      const wide = stage.clientWidth > 600, white = wide ? [60, 62, 64, 65, 67, 69, 71, 72, 74, 76, 77, 79] : [60, 62, 64, 65, 67, 69, 71, 72];
+      const w = 100 / white.length;
+      stage.innerHTML = `<div class="keys">${white.map(n => `<div class="key" data-n="${n}" style="--k:${colorOf(n)};width:${w}%"></div>`).join('')}
+        ${white.slice(0, -1).map((n, i) => white[i + 1] - n === 2 ? `<div class="key blk" data-n="${n + 1}" style="--k:#ffd84a;left:${(i + 1) * w - w * .3}%;width:${w * .6}%"></div>` : '').join('')}</div>`;
+    } else if (inst === 'xylo') {
+      stage.innerHTML = `<div class="bars"><i class="rail"></i><i class="rail two"></i>${Object.values(N).map((n, i) => `<div class="xb" data-n="${n}" style="--k:${RAIN[i]};height:${96 - i * 6}%"><i></i><i></i></div>`).join('')}</div>`;
+    } else if (inst === 'guitar') {
+      stage.innerHTML = `<svg class="gbody" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true"><path d="M-10 60 Q250 -40 480 90 Q640 170 800 60 Q900 0 1010 20 V980 Q900 1000 800 940 Q640 830 480 910 Q250 1040 -10 940Z" fill="#f29b38" stroke="#2a1f3d" stroke-width="8" vector-effect="non-scaling-stroke"/></svg>
+        <div class="hole"></div><div class="bridge"></div><svg class="strs" aria-hidden="true"></svg><div class="spots"></div>`;
+      const W = stage.clientWidth, H = stage.clientHeight, top = H * .14, gap = H * .72 / 5;
+      const sv = stage.querySelector('.strs'); sv.setAttribute('viewBox', `0 0 ${W} ${H}`);
+      const tune = song ? TUNE : OPEN;
+      strs = tune.map((n, i) => ({ n, y: top + gap * i, amp: 0, ph: 0 }));
+      sv.innerHTML = strs.map((s, i) => `<path d="M0 ${s.y} H${W}" stroke="#2a1f3d" stroke-width="${11 - i}"/><path class="st" d="M0 ${s.y} H${W}" stroke="${i < 3 ? '#e9c27a' : '#f4f1ea'}" stroke-width="${7.5 - i * .9}"/>`).join('');
+      stage.querySelector('.spots').innerHTML = song ? strs.map(s => `<b data-s="${s.n}" style="top:${s.y}px;--k:${colorOf(s.n)}"></b>`).join('') : '';
+      const ps = sv.querySelectorAll('path'); strs.forEach((s, i) => { s.a = ps[i * 2]; s.b = ps[i * 2 + 1]; });
+      strs.gap = gap; strs.W = W;
+    } else {
+      stage.innerHTML = `<div class="pads">${Object.keys(SND.funny).map((n, i) => `<div class="pad" data-n="${n}" style="--k:${TILE[(i + (i / 3 | 0)) % 6]}" role="button" aria-label="${n}">${ICON(n)}</div>`).join('')}</div>`;
+    }
+    light();
+  }
+
+  function wiggle() {
+    let live = false;
+    for (const s of strs) {
+      if (s.amp < .4) { if (s.amp) { s.amp = 0; draw(s, 0); } continue; }
+      live = true; s.ph += 1.9; s.amp *= .94; draw(s, Math.sin(s.ph) * s.amp);
+    }
+    raf = live ? requestAnimationFrame(wiggle) : 0;
+  }
+  const draw = (s, o) => { const d = `M0 ${s.y} Q${strs.W / 2} ${s.y + o * 2} ${strs.W} ${s.y}`; s.a.setAttribute('d', d); s.b.setAttribute('d', d); };
+
+  // k: instrument, n: note, by: 'hand' when a child plays it
+  function hit(k, n, by) {
+    SND.note(k, n);
+    if (rec && by === 'hand') { if (rec.ev.length < 600) rec.ev.push([Date.now() - rec.t0, k, n]); }
+    if (k !== inst || !stage) return;
+    if (k === 'guitar') {
+      const s = strs.find(q => q.n === n); if (s) { s.amp = Math.min(16, strs.gap * .3); if (!raf) raf = requestAnimationFrame(wiggle); }
+      const sp = stage.querySelector(`[data-s="${n}"]`); if (sp) flash(sp);
+    } else { const el = stage.querySelector(`[data-n="${n}"]`); if (el) flash(el); }
+    if (song && by === 'hand' && !busy && n === song.notes[step][0]) {
+      step++;
+      if (step >= song.notes.length) finish(); else light(true);
+      paintBar();
+    }
+  }
+  const flash = el => { el.classList.remove('hit'); void el.offsetWidth; el.classList.add('hit'); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('hit'), 260); };
+
+  function pointers() {
+    const at = new Map();
+    const find = e => { const el = document.elementFromPoint(e.clientX, e.clientY); return el && stage.contains(el) ? el.closest('[data-n]') : null; };
+    const val = el => isNaN(el.dataset.n) ? el.dataset.n : +el.dataset.n;
+    stage.addEventListener('pointerdown', e => {
+      e.preventDefault(); try { e.target.releasePointerCapture(e.pointerId); } catch (_) {}
+      if (inst === 'guitar') {
+        const y = View.within(e, stage)[1] - stage.clientTop; at.set(e.pointerId, y);
+        const s = strs.reduce((a, b) => Math.abs(a.y - y) < Math.abs(b.y - y) ? a : b);
+        if (Math.abs(s.y - y) < strs.gap * (song ? .5 : .32)) hit('guitar', s.n, 'hand');
+      } else { const el = find(e); at.set(e.pointerId, el); if (el) hit(inst, val(el), 'hand'); }
+    });
+    stage.addEventListener('pointermove', e => {
+      if (!at.has(e.pointerId)) return;
+      if (inst === 'guitar') {
+        const y = View.within(e, stage)[1] - stage.clientTop, y0 = at.get(e.pointerId); at.set(e.pointerId, y);
+        const x = strs.filter(s => (s.y > y0 && s.y <= y) || (s.y < y0 && s.y >= y));
+        if (y < y0) x.reverse(); x.forEach(s => hit('guitar', s.n, 'hand'));
+      } else if (inst !== 'funny') { const el = find(e); if (el !== at.get(e.pointerId)) { at.set(e.pointerId, el); if (el) hit(inst, val(el), 'hand'); } }
+    });
+    const up = e => at.delete(e.pointerId);
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach(t => stage.addEventListener(t, up));
+  }
+
+  function startSong(s) {
+    stopTimers(); song = s; step = 0;
+    if (inst === 'funny' || (inst === 'guitar' && s.id === 'boat')) inst = 'xylo';
+    pick(inst);
+  }
+  function endSong() { stopTimers(); song = null; step = 0; if (inst === 'guitar') render(); light(); paintBar(); }
+  function light(repeat) {
+    stage.querySelectorAll('.next').forEach(x => x.classList.remove('next'));
+    if (!song || busy) return;
+    const n = song.notes[step][0], el = stage.querySelector(`[data-n="${n}"],[data-s="${n}"]`);
+    if (el) { if (repeat) void el.offsetWidth; el.classList.add('next'); }
+  }
+  // when a song is done the instrument plays the whole tune back as a reward
+  function finish() {
+    busy = true; light(); const s = song;
+    timers.push(setTimeout(() => { SND.play('big'); App.confetti(); }, 450));
+    let t = 2000;
+    s.notes.forEach(([n, d]) => { timers.push(setTimeout(() => hit(inst, n, 'show'), t)); t += d * s.ms * .85; });
+    timers.push(setTimeout(() => { busy = false; endSong(); }, t + 500));
+  }
+
+  function toggleRec() {
+    if (rec) { tape = rec.ev; rec = null; if (tape.length) { const t0 = tape[0][0]; tape = tape.map(([t, k, n]) => [t - t0, k, n]); } try { localStorage.setItem('tape', JSON.stringify(tape)); } catch (_) {} }
+    else { if (playing) togglePlay(); SND.wake(); rec = { t0: Date.now(), ev: [] }; }
+    paintBar();
+  }
+  function togglePlay() {
+    if (rec) toggleRec();
+    if (playing) { stopTimers(); light(); return paintBar(); }
+    if (!tape.length) return;
+    if (song) endSong(); stopTimers(); playing = true; SND.wake();
+    tape.forEach(([t, k, n]) => timers.push(setTimeout(() => hit(k, n, 'tape'), t)));
+    timers.push(setTimeout(() => { playing = false; paintBar(); }, tape[tape.length - 1][0] + 700));
+    paintBar();
+  }
+  function paintBar() {
+    const q = s => root.querySelector(s);
+    q('#mSong').innerHTML = ICON(song ? 'no' : 'song'); q('#mSong').setAttribute('aria-label', song ? 'Stop the song' : 'Pick a song');
+    q('#mRec').innerHTML = ICON(rec ? 'stop' : 'rec'); q('#mRec').classList.toggle('live', !!rec); q('#mRec').setAttribute('aria-label', rec ? 'Stop recording' : 'Record');
+    q('#mPlay').innerHTML = ICON(playing ? 'stop' : 'play'); q('#mPlay').classList.toggle('dim', !tape.length && !rec);
+    q('.dots').classList.toggle('show', !!song); q('.dots i').style.width = song ? step / song.notes.length * 100 + '%' : 0;
+  }
+  const resize = () => { if (stage && root.offsetParent !== null) render(); };
+  return { open, close, resize, SONGS };
+})();

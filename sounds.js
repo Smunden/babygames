@@ -1,0 +1,125 @@
+// All sounds are made live by the browser, so there are no audio files to download.
+const SND = (() => {
+  let ac, out;
+  const strings = {};
+  function init(ctx) {
+    ac = ctx || new (window.AudioContext || window.webkitAudioContext)();
+    const comp = ac.createDynamicsCompressor();
+    out = ac.createGain(); out.gain.value = 1.3;
+    out.connect(comp); comp.connect(ac.destination);
+    // lets sound play on iPhones even when the side switch is on silent
+    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (_) {}
+  }
+  const wake = () => { if (!ac) init(); if (ac.state !== 'running' && ac.resume) ac.resume(); };
+  const hz = n => 440 * Math.pow(2, (n - 69) / 12);
+
+  // f: one frequency or a list to slide through
+  function tone(type, f, dur, vol = .3, at = 0, o = {}) {
+    const t = ac.currentTime + at, os = ac.createOscillator(), g = ac.createGain(), fs = [].concat(f);
+    os.type = type; os.frequency.setValueAtTime(fs[0], t);
+    fs.slice(1).forEach((x, i) => os.frequency.exponentialRampToValueAtTime(x, t + dur * (i + 1) / (fs.length - 1)));
+    g.gain.setValueAtTime(.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + (o.a || .008));
+    if (o.hold) g.gain.setValueAtTime(vol, t + dur * o.hold);
+    g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    if (o.wob) { const w = ac.createOscillator(), wg = ac.createGain(); w.frequency.value = o.wob[0]; wg.gain.value = o.wob[1]; w.connect(wg); wg.connect(os.frequency); w.start(t); w.stop(t + dur); }
+    let end = os;
+    if (o.lp) { const b = ac.createBiquadFilter(); b.type = o.ft || 'lowpass'; b.Q.value = o.q || 1; const L = [].concat(o.lp); b.frequency.setValueAtTime(L[0], t); if (L[1]) b.frequency.exponentialRampToValueAtTime(L[1], t + dur); os.connect(b); end = b; }
+    end.connect(g); g.connect(out); os.start(t); os.stop(t + dur + .02);
+  }
+  let nb, flip = false, spray = null, lastRub = 0;
+  function noise(ft, f, dur, vol = .3, at = 0, q = 1, a = .01) {
+    if (!nb || nb.sampleRate !== ac.sampleRate) { nb = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate); const d = nb.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+    const t = ac.currentTime + at, s = ac.createBufferSource(), b = ac.createBiquadFilter(), g = ac.createGain(), F = [].concat(f);
+    s.buffer = nb; b.type = ft; b.Q.value = q; b.frequency.setValueAtTime(F[0], t);
+    if (F[1]) b.frequency.exponentialRampToValueAtTime(F[1], t + dur);
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + a); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    s.connect(b); b.connect(g); g.connect(out); s.start(t, Math.random()); s.stop(t + dur + .02);
+  }
+  // one soft brush stroke: "shh", swelling in and fading out smoothly
+  function shh() {
+    if (!nb) noise('lowpass', 100, .01, .0002);
+    flip = !flip; const t = ac.currentTime, s = ac.createBufferSource(), b = ac.createBiquadFilter(), g = ac.createGain();
+    s.buffer = nb; b.type = 'bandpass'; b.Q.value = .6; b.frequency.setValueAtTime(flip ? 3000 : 3900, t); b.frequency.linearRampToValueAtTime(flip ? 4200 : 2900, t + .28);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.26, t + .09); g.gain.linearRampToValueAtTime(.2, t + .17); g.gain.linearRampToValueAtTime(0, t + .29);
+    s.connect(b); b.connect(g); g.connect(out); s.start(t, Math.random()); s.stop(t + .3);
+  }
+  // plucked string
+  function pluck(n) {
+    const key = n + '@' + ac.sampleRate;
+    if (!strings[key]) {
+      const sr = ac.sampleRate, N = Math.round(sr / hz(n)), len = Math.floor(sr * 2.2), b = ac.createBuffer(1, len, sr), d = b.getChannelData(0);
+      let prev = 0;
+      for (let i = 0; i < N; i++) { prev = prev * .45 + (Math.random() * 2 - 1) * .55; d[i] = prev; }
+      for (let i = N; i < len; i++) d[i] = (d[i - N] + (i > N ? d[i - N - 1] : 0)) * .498;
+      let pk = 0; for (let i = 0; i < len; i++) { d[i] *= Math.min(1, (len - i) / (sr * .3)); pk = Math.max(pk, Math.abs(d[i])); }
+      for (let i = 0; i < len; i++) d[i] /= pk;
+      strings[key] = b;
+    }
+    const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = strings[key]; g.gain.value = .5; s.connect(g); g.connect(out); s.start();
+  }
+  const funny = {
+    boing: () => tone('triangle', [140, 520, 200, 420, 240, 330], .75, .5, 0, { wob: [22, 45] }),
+    toot: () => tone('sawtooth', [120, 95, 140, 70, 55], .75, .5, 0, { lp: 620, wob: [31, 34], hold: .7 }),
+    duck: () => [0, .24].forEach(t => tone('sawtooth', [330, 420, 260], .19, .5, t, { lp: 1150, ft: 'bandpass', q: 3 })),
+    cow: () => tone('sawtooth', [125, 185, 180, 110], 1.25, .5, 0, { lp: [320, 700], a: .12, hold: .7, q: 3 }),
+    robot: () => [330, 220, 440, 294, 587].forEach((f, i) => tone('square', f, .1, .16, i * .12)),
+    whoosh: () => { noise('bandpass', [200, 3200], 1.1, .5, 0, 1.2); tone('sine', [90, 1100], 1.1, .22); },
+    pop: () => { tone('sine', [320, 1500], .08, .6); tone('sine', [500, 1900], .07, .35, .15); },
+    honk: () => [0, .26].forEach(t => { tone('square', 311, .2, .2, t, { lp: 1600, hold: .8 }); tone('square', 392, .2, .2, t, { lp: 1600, hold: .8 }); }),
+    slide: () => { tone('sine', [480, 1700], .5, .35, 0, { hold: .8 }); tone('sine', [1700, 380], .6, .35, .52, { hold: .8 }); },
+    ghost: () => tone('sine', [330, 540, 470, 260], 1.5, .4, 0, { wob: [6, 22], a: .15, hold: .6 }),
+    frog: () => [0, .22].forEach(t => tone('sawtooth', [150, 250], .17, .55, t, { lp: 850, ft: 'bandpass', q: 2, wob: [48, 70] })),
+    drum: () => { [0, .11, .22].forEach(t => { tone('sine', [190, 70], .16, .6, t); noise('highpass', 1800, .09, .22, t); }); noise('highpass', 5000, .7, .3, .38); },
+  };
+  const fx = {
+    tap: () => tone('sine', [520, 760], .07, .16),
+    bark: () => [0, .22].forEach(t => { tone('sawtooth', [260, 520, 210], .14, .45, t, { lp: 1300 }); noise('bandpass', 900, .07, .16, t); }),
+    meow: () => tone('sawtooth', [440, 760, 700, 430], .62, .34, 0, { lp: [900, 1900], ft: 'bandpass', q: 2, a: .06, hold: .6 }),
+    purr: () => tone('sawtooth', 52, .9, .4, 0, { lp: 260, wob: [24, 16], a: .15, hold: .6 }),
+    // one bite of each food
+    kibble: () => [0, .07, .15, .21].forEach((t, i) => noise('bandpass', [1900, 1300, 2300, 1500][i], .05, .75, t, 1.6)),
+    carrot: () => { noise('highpass', 1700, .045, .8, 0, 1, .002); tone('square', [900, 300], .03, .2); noise('bandpass', 2600, .09, .5, .1, 1.2); noise('bandpass', 2000, .08, .4, .22, 1.2); },
+    bone: () => [0, .16].forEach(t => { tone('triangle', [420, 180], .05, .5, t); noise('bandpass', 1100, .07, .8, t, 2, .002); }),
+    fish: () => [0, .17].forEach(t => { noise('bandpass', [1000, 500], .11, .9, t, 1, .03); tone('sine', [260, 150], .09, .3, t); }),
+    lap: () => [0, .15, .3].forEach(t => { tone('sine', [420, 950], .06, .35, t); noise('bandpass', [900, 2200], .08, .4, t, 1.5, .02); }),
+    // rubbing sounds: a soapy squish, a muffled towel scrub, brush bristles
+    soap: () => { noise('bandpass', [700, 1700], .17, 1.3, 0, 1.6, .06); if (Math.random() < .6) fx.bubble(); },
+    towel: () => { flip = !flip; noise('bandpass', flip ? [650, 1050] : [1000, 600], .19, .9, 0, .9, .07); },
+    rustle: () => { noise('bandpass', [1400, 2600], .12, .3, 0, .8, .04); noise('bandpass', [2400, 1200], .14, .25, .1, .8, .04); },
+    shake: () => [0, .1, .2, .3, .4, .5].forEach((t, i) => noise('bandpass', i % 2 ? 1100 : 800, .1, .5, t, .8, .03)),
+    yarn: () => noise('bandpass', [700, 350], .12, 1, 0, 1, .015),
+    gulp: () => tone('sine', [420, 160], .16, .4),
+    bubble: () => tone('sine', [500 + Math.random() * 500, 1200 + Math.random() * 500], .07, .24),
+    comb: () => shh(),
+    bounce: () => tone('sine', [260, 130], .12, .5),
+    yay: () => [72, 76, 79, 84].forEach((n, i) => tone('triangle', hz(n), .28, .26, i * .09)),
+    big: () => { [60, 64, 67, 72, 76, 79, 84].forEach((n, i) => tone('triangle', hz(n), .5, .22, i * .08)); noise('highpass', 6000, .9, .13, .5); },
+    lull: () => [[67, 0], [64, .6], [64, 1.2], [67, 2.1], [64, 2.7], [60, 3.3]].forEach(([n, t]) => tone('sine', hz(n), 1.1, .2, t, { a: .05 })),
+    yawn: () => tone('triangle', [300, 420, 180], .9, .2, 0, { a: .2 }),
+    fill: () => tone('sine', [280, 700], .18, .22),
+  };
+  function note(k, n) {
+    if (k === 'piano') { const f = hz(n); tone('triangle', f, 1.3, .4); tone('sine', f * 2, .7, .12); tone('sine', f * 3, .3, .05); }
+    else if (k === 'xylo') { const f = hz(n + 12); tone('sine', f, .8, .42, 0, { a: .003 }); tone('sine', f * 3.93, .16, .16, 0, { a: .002 }); }
+    else if (k === 'guitar') pluck(n);
+    else if (funny[n]) funny[n]();
+  }
+  // running shower water: starts and stops with the shower head
+  function water(on) {
+    if (!on) { if (spray) { const s = spray, t = ac.currentTime; spray = null; s.g.gain.cancelScheduledValues(t); s.g.gain.setTargetAtTime(0, t, .07); s.src.forEach(x => x.stop(t + .5)); } return; }
+    if (spray) return; wake();
+    const t = ac.currentTime, g = ac.createGain(), src = []; g.gain.setValueAtTime(0, t); g.gain.setTargetAtTime(1, t, .09); g.connect(out);
+    if (!nb) noise('lowpass', 100, .01, .0002);
+    [['bandpass', 3800, .5, .2], ['bandpass', 1100, .6, .16]].forEach(([ft, f, q, v], i) => {
+      const s = ac.createBufferSource(), b = ac.createBiquadFilter(), v1 = ac.createGain();
+      s.buffer = nb; s.loop = true; s.playbackRate.value = 1 - i * .13; b.type = ft; b.frequency.value = f; b.Q.value = q; v1.gain.value = v;
+      s.connect(b); b.connect(v1); v1.connect(g); s.start(t, i * .7); src.push(s);
+    });
+    spray = { g, src };
+  }
+  // rubbing sounds, spaced out so fast little hands don't turn them into a buzz
+  const rub = n => { const t = Date.now(); if (t - lastRub < (n === 'comb' ? 340 : 130)) return; lastRub = t; play(n); };
+  const play = n => { wake(); fx[n](); };
+  return { init, wake, note: (k, n) => { wake(); note(k, n); }, play, rub, water, funny, fx };
+})();
