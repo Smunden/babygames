@@ -56,7 +56,7 @@ const Balloons = (() => {
     if (way === 'up') { b.x0 = lane; b.y0 = H + b.R * 1.5; b.vx = 0; b.vy = -H / 7.5 * b.sp; // about 7 seconds from bottom to top
       }
     else { b.y0 = lane; b.x0 = way === 'right' ? -b.R * 1.4 : W + b.R * 1.4; b.vx = (way === 'right' ? 1 : -1) * W / 15 * b.sp; b.vy = 0; b.amp = H * .025; }
-    b.x = b.x0; b.y = b.y0; b.col = COLORS[Math.random() * COLORS.length | 0];
+    b.gone = 0; b.x = b.x0; b.y = b.y0; b.col = COLORS[Math.random() * COLORS.length | 0];
     b.el = node(balloon(b)); layer.append(b.el); list.push(b); place(b);
   }
   // drawn around 0,0 with a radius of 100
@@ -81,7 +81,8 @@ const Balloons = (() => {
     const dt = Math.min(.05, last ? (now - last) / 1000 : 0); last = now;
     if (left > 0) { nextIn -= dt; if (nextIn <= 0 && list.length < 9) { add(); left--; nextIn = way === 'up' ? rand(.55, 1.05) : rand(.75, 1.4); } }
     for (const b of [...list]) {
-      b.t += dt; b.x0 += b.vx * dt; b.y0 += b.vy * dt; const s = Math.sin(b.t * b.sway) * b.amp;
+      b.t += dt; const slow = 1 - Math.min(1, b.gone / (b.R * 4)), zip = 1 + 2.2 * slow * slow * (3 - 2 * slow); // quick entrance, easing to a calm float
+      b.x0 += b.vx * zip * dt; b.y0 += b.vy * zip * dt; b.gone += Math.abs(b.vx + b.vy) * zip * dt; const s = Math.sin(b.t * b.sway) * b.amp;
       b.x = b.x0 + (b.vx ? 0 : s); b.y = b.y0 + (b.vx ? s : 0); place(b);
       if (b.y < -b.R * 3 || b.x < -b.R * 1.6 || b.x > W + b.R * 1.6) { b.el.remove(); list.splice(list.indexOf(b), 1); }
     }

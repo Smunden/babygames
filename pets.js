@@ -154,11 +154,18 @@ const Pets = (() => {
 
   // ---- ball ----
   function ball(x, y, a = 0) { g('#ball').setAttribute('transform', `translate(${x} ${y}) rotate(${a}) scale(1.7) translate(-50 -50)`); }
+  // The toy is tossed up and bounces a few times while the pet watches. Then the pet shows it the love.
   function drop() {
-    let [x, y] = last, vy = 0, vx = x < 500 ? 7 : -7, a = 0, n = 0; happy(900); hop(); talk(); fx('heart', 500, 200); later(() => win('ball'), 900);
-    const go = () => { if (!o) return; vy += 1.5; y += vy; x += vx; a += vx * 1.6; if (x < 70 || x > 930) vx *= -1; if (y > 890) { y = 890; if (vy > 6) SND.play(o.cat ? 'yarn' : 'bounce'); vy *= -.72; vx *= .86; if (++n > 9) return; } look(x, y); ball(x, y, a); ballRaf = requestAnimationFrame(go); };
-    cancelAnimationFrame(ballRaf); go();
+    const G = 1.5; let x = Math.max(150, Math.min(850, last[0])), y = Math.max(60, Math.min(860, last[1])), vy = -Math.sqrt(2 * G * Math.max(0, y - 260)), vx = x < 500 ? 7 : -7, a = 0, n = 0, t0 = 0;
+    const go = t => {
+      if (!o) return; const k = t0 ? Math.min(3, (t - t0) / 16.7) : 1; t0 = t;
+      vy += G * k; y += vy * k; x += vx * k; a += vx * 1.6 * k; if (x < 90) vx = Math.abs(vx); if (x > 910) vx = -Math.abs(vx);
+      if (y > 890) { y = 890; if (vy > 6) SND.play(o.cat ? 'yarn' : 'bounce'); vy *= -.78; vx *= .9; if (++n === 3) love(); }
+      look(x, y); ball(x, y, a); if (n < 11) ballRaf = requestAnimationFrame(go); else look(500, 420);
+    };
+    cancelAnimationFrame(ballRaf); ballRaf = requestAnimationFrame(go);
   }
+  function love() { happy(1100); hop(); talk(); fx('heart', 420, 230); fx('heart', 590, 210); later(() => win('ball'), 700); }
 
   // ---- moods ----
   const cls = (n, ms) => { pet.classList.remove(n); void pet.getBoundingClientRect(); pet.classList.add(n); clearTimeout(pet['_' + n]); pet['_' + n] = later(() => pet.classList.remove(n), ms); };
