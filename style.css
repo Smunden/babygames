@@ -395,3 +395,10 @@ header.bar{padding-top:max(8px,var(--st))}footer.bar{padding-bottom:max(8px,var(
 .mt.no2 svg{animation:nah .24s 2}.mt.psst svg{animation:hintx .5s infinite alternate}@keyframes hintx{from{transform:rotate(-9deg)}to{transform:rotate(9deg) scale(1.1)}}
 .mt.away{opacity:0;pointer-events:none}.mt.pair{z-index:3;transition:transform .45s cubic-bezier(.3,1.4,.6,1)}.mt.pair::before{opacity:0}.mt.pair svg{animation:hopup .5s .5s 2}
 .tall:not(.large) #match-room .five{margin:0 auto 0 0;gap:1px}.tall:not(.large) #match-room .five span{width:22px}
+
+/* upright piano: keys on top, songs always showing underneath */
+.deck{display:none}.tall .keysup .deck,.tall .keysup.screen .deck{flex:1;display:grid;grid-template:repeat(4,1fr)/1fr 1fr;gap:10px;margin:8px max(10px,var(--sr)) 8px max(10px,var(--sl))}
+.deck .b.tune{width:auto;height:auto;min-height:0;max-height:92px;display:flex;align-items:center;justify-content:flex-start;gap:8px;padding:0 8px;border-radius:20px;text-align:left}
+.deck .b.tune svg{flex:none;width:44px;height:44px}.tune small{font-size:15px;font-weight:800;line-height:1.1}
+.tall .keysup.screen #mSong.idle{visibility:hidden}
+.tall.large .deck .b.tune{max-height:none;gap:16px;padding:0 20px;border-radius:26px}.tall.large .deck .b.tune svg{width:66px;height:66px}.tall.large .tune small{font-size:23px}

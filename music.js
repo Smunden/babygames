@@ -32,6 +32,7 @@ const Music = (() => {
         <div class="tabs">${INST.map(i => `<button class="b tab" data-inst="${i}" aria-label="${LABEL[i]}">${ICON(i)}</button>`).join('')}</div>
       </header>
       <div class="stage"></div>
+      <div class="deck">${SONGS.map((s, i) => `<button class="b tune" data-song="${i}">${ICON(s.id)}<small>${s.name}</small></button>`).join('')}</div>
       <footer class="bar">
         <button class="b big" id="mSong" aria-label="Pick a song"></button>
         <div class="dots" aria-hidden="true"><i></i></div>
@@ -43,6 +44,8 @@ const Music = (() => {
     root.querySelector('.tabs').onclick = e => { const b = e.target.closest('[data-inst]'); if (b) { SND.play('tap'); pick(b.dataset.inst); } };
     root.querySelector('#mSong').onclick = () => { SND.play('tap'); if (song) endSong(); else root.querySelector('.sheet').hidden = false; };
     root.querySelector('.sheet').onclick = e => { const b = e.target.closest('[data-song]'); root.querySelector('.sheet').hidden = true; if (b) startSong(SONGS[b.dataset.song]); };
+    // held upright, the piano keeps the songs in view under the keys
+    root.querySelector('.deck').onclick = e => { const b = e.target.closest('[data-song]'); if (b) { SND.play('tap'); startSong(SONGS[b.dataset.song]); } };
     root.querySelector('#mRec').onclick = toggleRec;
     root.querySelector('#mPlay').onclick = togglePlay;
     pointers();
@@ -58,7 +61,7 @@ const Music = (() => {
     render(); paintBar();
   }
   function render() {
-    stage.className = 'stage ' + inst; strs = [];
+    root.classList.toggle('keysup', inst === 'piano'); stage.className = 'stage ' + inst; strs = [];
     if (inst === 'piano') {
       // upright there is room for one octave of good-sized keys, plus the high C that Row Your Boat needs
       const white = [60, 62, 64, 65, 67, 69, 71, 72, ...(View.tall() ? [] : [74, 76, 77, 79])], w = 100 / white.length;
@@ -174,6 +177,7 @@ const Music = (() => {
   }
   function paintBar() {
     const q = s => root.querySelector(s);
+    q('#mSong').classList.toggle('idle', !song); root.querySelectorAll('.tune').forEach((b, i) => b.classList.toggle('on', SONGS[i] === song));
     q('#mSong').innerHTML = ICON(song ? 'no' : 'song'); q('#mSong').setAttribute('aria-label', song ? 'Stop the song' : 'Pick a song');
     q('#mRec').innerHTML = ICON(rec ? 'stop' : 'rec'); q('#mRec').classList.toggle('live', !!rec); q('#mRec').setAttribute('aria-label', rec ? 'Stop recording' : 'Record');
     q('#mPlay').innerHTML = ICON(playing ? 'stop' : 'play'); q('#mPlay').classList.toggle('dim', !tape.length && !rec);
