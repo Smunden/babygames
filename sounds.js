@@ -1,31 +1,50 @@
 // All sounds are made live by the browser, so there are no audio files to download.
 const SND = (() => {
-  let ac, out, stale = false, spray = null;
+  let ac, out, spray = null, inTap = false, waiting = null;
   const strings = {};
+  // Phones cut the sound when the app goes to the background, and an old sound engine often stays silent for good, even when
+  // it says it is running. So we shut it down on the way out and build a new one on the way back.
+  // iPhones only allow that while a tap is FINISHING (touchend or click). An engine started when a finger lands is silent forever,
+  // so a sound asked for too early waits here and plays as the finger lifts.
+  const session = t => { try { if (navigator.audioSession) navigator.audioSession.type = t; } catch (_) {} };
+  function stop() {
+    const old = ac; ac = null; spray = null; waiting = null; if (!old) return;
+    old.onstatechange = null; session('auto'); try { const c = old.close(); if (c && c.catch) c.catch(() => {}); } catch (_) {}
+  }
   function init(ctx) {
-    const old = ac; stale = false; spray = null;
-    if (old && old !== ctx) { old.onstatechange = null; try { old.close().catch(() => {}); } catch (_) {} } // phones only allow a few of these at once
+    session('playback'); // lets sound play on iPhones even when the side switch is on silent
     const mine = ac = ctx || new (window.AudioContext || window.webkitAudioContext)();
-    mine.onstatechange = () => { if (mine === ac && mine.state === 'interrupted') stale = true; }; // a phone call or Siri took the sound
+    mine.onstatechange = () => { if (mine === ac && mine.state === 'interrupted') stop(); }; // a phone call or Siri took the sound
     const comp = ac.createDynamicsCompressor();
     out = ac.createGain(); out.gain.value = 1.3;
     out.connect(comp); comp.connect(ac.destination);
-    // lets sound play on iPhones even when the side switch is on silent
-    try { if (navigator.audioSession) { if (old) navigator.audioSession.type = 'auto'; navigator.audioSession.type = 'playback'; } } catch (_) {}
   }
-  const wake = () => { if (!ac || (stale && !document.hidden)) init(); if (ac.state !== 'running' && ac.resume) { const r = ac.resume(); if (r && r.catch) r.catch(() => {}); } };
-  // iPhones cut the sound when the app goes to the background, and the old sound engine often stays silent for good
-  // (even when it says it is running). So after every trip away, the first touch starts a brand new one.
+  // a blink of silence through an ordinary audio player makes iPhones switch the speaker back on
+  function nudge() {
+    try {
+      const n = 800, v = new DataView(new ArrayBuffer(44 + n)), w = (o, t) => [...t].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
+      w(0, 'RIFF'); v.setUint32(4, 36 + n, true); w(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, 8000, true); v.setUint32(28, 8000, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true); w(36, 'data'); v.setUint32(40, n, true);
+      for (let i = 0; i < n; i++) v.setUint8(44 + i, 128);
+      const a = new Audio('data:audio/wav;base64,' + btoa(String.fromCharCode(...new Uint8Array(v.buffer)))), p = a.play(); if (p && p.catch) p.catch(() => {});
+    } catch (_) {}
+  }
+  // true when sound can play right now; otherwise remembers what to play as soon as the tap finishes
+  function wake(then) {
+    if (ac && ac.state === 'running') return true;
+    if (inTap) { if (!ac) { init(); nudge(); } const r = ac.resume && ac.resume(); if (r && r.catch) r.catch(() => {}); return true; }
+    if (then) waiting = { then, at: Date.now() };
+    return false;
+  }
   if (typeof document !== 'undefined') {
-    const away = () => { if (ac) stale = true; };
-    document.addEventListener('visibilitychange', () => { if (document.hidden) away(); });
-    addEventListener('pagehide', away); addEventListener('pageshow', e => { if (e.persisted) away(); });
-    // phones only let sound start from a finished tap, so check on every one; if the clock isn't moving, start over next time
+    document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); });
+    addEventListener('pagehide', stop);
     const tapped = () => {
-      if (!ac) return; wake(); const mine = ac, t = mine.currentTime;
-      setTimeout(() => { if (mine === ac && !document.hidden && mine.currentTime === t) stale = true; }, 400);
+      inTap = true; setTimeout(() => { inTap = false; }, 0); if (document.hidden) return;
+      const w = waiting; waiting = null; wake(); if (w && Date.now() - w.at < 1500) w.then();
+      // if the engine's clock isn't moving it is stuck: drop it, so the next tap builds another
+      const mine = ac, t = mine.currentTime; setTimeout(() => { if (mine === ac && !document.hidden && mine.currentTime === t) stop(); }, 700);
     };
-    ['touchend', 'click'].forEach(n => addEventListener(n, tapped, { capture: true, passive: true }));
+    ['touchend', 'mousedown', 'click', 'keydown'].forEach(n => addEventListener(n, tapped, { capture: true, passive: true }));
   }
   const hz = n => 440 * Math.pow(2, (n - 69) / 12);
 
@@ -129,7 +148,7 @@ const SND = (() => {
   // running shower water: starts and stops with the shower head
   function water(on) {
     if (!on) { if (spray) { const s = spray, t = ac.currentTime; spray = null; s.g.gain.cancelScheduledValues(t); s.g.gain.setTargetAtTime(0, t, .07); s.src.forEach(x => x.stop(t + .5)); } return; }
-    if (spray) return; wake();
+    if (spray || !wake(() => water(true))) return;
     const t = ac.currentTime, g = ac.createGain(), src = []; g.gain.setValueAtTime(0, t); g.gain.setTargetAtTime(1, t, .09); g.connect(out);
     if (!nb) noise('lowpass', 100, .01, .0002);
     [['bandpass', 3800, .5, .2], ['bandpass', 1100, .6, .16]].forEach(([ft, f, q, v], i) => {
@@ -140,11 +159,11 @@ const SND = (() => {
     spray = { g, src };
   }
   // a soft balloon pop with a little musical note in it
-  const balloon = n => { wake(); noise('bandpass', [1500, 700], .07, .45, 0, .8, .003); tone('sine', [240, 130], .08, .3); tone('sine', hz(n), .7, .2, .02); tone('sine', hz(n + 12), .4, .06, .02); };
+  const balloon = n => { if (!wake(() => balloon(n))) return; noise('bandpass', [1500, 700], .07, .45, 0, .8, .003); tone('sine', [240, 130], .08, .3); tone('sine', hz(n), .7, .2, .02); tone('sine', hz(n + 12), .4, .06, .02); };
   // counting: each number is one step higher
-  const count = k => { wake(); tone('triangle', hz([60, 62, 64, 65, 67, 69, 71, 72, 74, 76, 77, 79, 81, 83, 84][(k - 1) % 15]), .35, .28); };
+  const count = k => { if (!wake(() => count(k))) return; tone('triangle', hz([60, 62, 64, 65, 67, 69, 71, 72, 74, 76, 77, 79, 81, 83, 84][(k - 1) % 15]), .35, .28); };
   // rubbing sounds, spaced out so fast little hands don't turn them into a buzz
   const rub = n => { const t = Date.now(); if (t - lastRub < (n === 'comb' ? 340 : 130)) return; lastRub = t; play(n); };
-  const play = n => { wake(); fx[n](); };
-  return { init, wake, note: (k, n) => { wake(); note(k, n); }, play, rub, water, balloon, count, funny, fx };
+  const play = n => { if (wake(() => play(n))) fx[n](); };
+  return { init, wake, note: function ring(k, n) { if (wake(() => ring(k, n))) note(k, n); }, play, rub, water, balloon, count, funny, fx };
 })();
