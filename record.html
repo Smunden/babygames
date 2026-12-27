@@ -35,13 +35,14 @@ const abc = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'];
 const SETS = [
   ['Letters', abc.map(a => ['letter-' + a.toLowerCase(), a, a])],
   ['Letter words', abc.map((a, i) => ['word-' + a.toLowerCase(), `${a} is for ${words[i]}`, words[i]])],
-  ['Numbers', [...nums.map((n, i) => ['num-' + i, n, String(i)]), ...['thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty'].map((n, i) => ['num-' + (i + 3) * 10, n, String((i + 3) * 10)])]],
+  ['Numbers', [...nums.map((n, i) => ['num-' + i, n, String(i)]), ...['thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'].map((n, i) => ['num-' + (i + 3) * 10, n, String((i + 3) * 10)])]],
   ['Math words', [['plus', 'plus', '+'], ['minus', 'minus', '−'], ['times', 'times', '×'], ['divided', 'divided by', '÷'], ['is', 'is', '=']].map(([k, s, l]) => ['math-' + k, s, l])],
   ['Time words', [['oclock', 'o’clock', 'o’clock'], ['oh', 'oh (as in three oh five)', 'oh']].map(([k, s, l]) => ['time-' + k, s, l])],
   ...SPELL.map(l => [`Spelling words, ${l.name} letters`, l.words.map(w => ['spell-' + w, w, w])]),
 ];
 const have = new Set(SPELL.flatMap(l => l.words));
 SETS.push(['Reading helper words (only heard when a child taps a word)', READ.all().filter(w => !have.has(w) && !nums.includes(w)).map(w => ['read-' + w.replace("'", ''), w, w])]);
+SETS.push(['Moving up a reading level', READ.levels.slice(1).map(n => ['up-' + n.toLowerCase(), `You are a great reader! Do you want to try ${n.toLowerCase()} words?`, `Try ${n.toLowerCase()} words?`])]);
 SETS.push(['Matching game', [...MATCH_WORDS.map(w => ['match-' + w, w, w]), ['match-yes', 'They match!', 'They match!']]]);
 const ALL = SETS.flatMap(s => s[1]), got = {};
 let at = 0, mic = null, rec = null, ac = null, state = 'idle', limit = 0, playing = null;
