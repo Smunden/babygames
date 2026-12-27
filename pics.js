@@ -66,8 +66,10 @@ const Voice = (() => {
   const S = window.speechSynthesis;
   function say(t, always) {
     if (!(on || always) || !S) return;
-    try { S.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'en-US'; u.rate = .85; u.pitch = 1.15; const v = S.getVoices().find(x => x.lang === 'en-US' && x.localService); if (v) u.voice = v; S.speak(u); } catch (_) {}
+    try { S.cancel(); if (S.paused) S.resume(); const u = new SpeechSynthesisUtterance(t); u.lang = 'en-US'; u.rate = .85; u.pitch = 1.15; const v = S.getVoices().find(x => x.lang === 'en-US' && x.localService); if (v) u.voice = v; S.speak(u); } catch (_) {}
   }
+  // stop talking when the app goes to the background, so the voice isn't stuck halfway through a word on the way back
+  document.addEventListener('visibilitychange', () => { try { if (S) { S.cancel(); if (!document.hidden) S.resume(); } } catch (_) {} });
   const hush = () => { try { if (S) S.cancel(); } catch (_) {} };
   function button(b, again) {
     const draw = () => { b.innerHTML = PIC(on ? 'speaker' : 'hush'); b.setAttribute('aria-label', on ? 'Voice on' : 'Voice off'); };

@@ -1,16 +1,32 @@
 // All sounds are made live by the browser, so there are no audio files to download.
 const SND = (() => {
-  let ac, out;
+  let ac, out, stale = false, spray = null;
   const strings = {};
   function init(ctx) {
-    ac = ctx || new (window.AudioContext || window.webkitAudioContext)();
+    const old = ac; stale = false; spray = null;
+    if (old && old !== ctx) { old.onstatechange = null; try { old.close().catch(() => {}); } catch (_) {} } // phones only allow a few of these at once
+    const mine = ac = ctx || new (window.AudioContext || window.webkitAudioContext)();
+    mine.onstatechange = () => { if (mine === ac && mine.state === 'interrupted') stale = true; }; // a phone call or Siri took the sound
     const comp = ac.createDynamicsCompressor();
     out = ac.createGain(); out.gain.value = 1.3;
     out.connect(comp); comp.connect(ac.destination);
     // lets sound play on iPhones even when the side switch is on silent
-    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (_) {}
+    try { if (navigator.audioSession) { if (old) navigator.audioSession.type = 'auto'; navigator.audioSession.type = 'playback'; } } catch (_) {}
   }
-  const wake = () => { if (!ac) init(); if (ac.state !== 'running' && ac.resume) ac.resume(); };
+  const wake = () => { if (!ac || (stale && !document.hidden)) init(); if (ac.state !== 'running' && ac.resume) { const r = ac.resume(); if (r && r.catch) r.catch(() => {}); } };
+  // iPhones cut the sound when the app goes to the background, and the old sound engine often stays silent for good
+  // (even when it says it is running). So after every trip away, the first touch starts a brand new one.
+  if (typeof document !== 'undefined') {
+    const away = () => { if (ac) stale = true; };
+    document.addEventListener('visibilitychange', () => { if (document.hidden) away(); });
+    addEventListener('pagehide', away); addEventListener('pageshow', e => { if (e.persisted) away(); });
+    // phones only let sound start from a finished tap, so check on every one; if the clock isn't moving, start over next time
+    const tapped = () => {
+      if (!ac) return; wake(); const mine = ac, t = mine.currentTime;
+      setTimeout(() => { if (mine === ac && !document.hidden && mine.currentTime === t) stale = true; }, 400);
+    };
+    ['touchend', 'click'].forEach(n => addEventListener(n, tapped, { capture: true, passive: true }));
+  }
   const hz = n => 440 * Math.pow(2, (n - 69) / 12);
 
   // f: one frequency or a list to slide through
@@ -27,7 +43,7 @@ const SND = (() => {
     if (o.lp) { const b = ac.createBiquadFilter(); b.type = o.ft || 'lowpass'; b.Q.value = o.q || 1; const L = [].concat(o.lp); b.frequency.setValueAtTime(L[0], t); if (L[1]) b.frequency.exponentialRampToValueAtTime(L[1], t + dur); os.connect(b); end = b; }
     end.connect(g); g.connect(out); os.start(t); os.stop(t + dur + .02);
   }
-  let nb, flip = false, spray = null, lastRub = 0;
+  let nb, flip = false, lastRub = 0;
   function noise(ft, f, dur, vol = .3, at = 0, q = 1, a = .01) {
     if (!nb || nb.sampleRate !== ac.sampleRate) { nb = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate); const d = nb.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
     const t = ac.currentTime + at, s = ac.createBufferSource(), b = ac.createBiquadFilter(), g = ac.createGain(), F = [].concat(f);
