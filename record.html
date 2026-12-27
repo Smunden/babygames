@@ -16,18 +16,22 @@ button:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}button:dis
 .bar{height:18px;border:4px solid var(--ink);border-radius:10px;background:#fff;overflow:hidden;margin:4px 0 10px}.bar i{display:block;height:100%;background:#ffc93c}
 h2{font-size:18px;margin:16px 0 6px}.chips{display:flex;flex-wrap:wrap;gap:7px}.chips button{min-height:44px;padding:4px 11px;border-width:3px;border-radius:12px;box-shadow:none;font-size:16px}.chips .did{background:#ffe27a}.chips .now{background:var(--ink);color:#fff}
 #save{width:100%;background:#ffc93c}.small{font-size:15px}
+#msg.noisy{background:#ffe27a;border:3px solid #2a1f3d;border-radius:14px;padding:8px 12px;font-weight:700}
+.room{background:#fffdf6;border:4px solid var(--ink);border-radius:20px;padding:12px;margin:12px 0;text-align:center}.room p{margin:10px 0 0;font-weight:600}
+.room.hush{background:#cfe3ff}.room.talk{background:#a9ecb0}.room.good{background:#d8f7d4}.room.fair{background:#fff2b0}.room.bad{background:#ffd0c4}.room.hush p,.room.talk p{font-size:24px;font-weight:900;line-height:1.2}
 </style></head><body><main>
 <h1>Record your voice</h1>
 <p>Find a quiet room and hold the phone about a hand away. Tap the red button, wait for it to turn green, say the line, then tap again to stop.</p>
+<div class="room"><button id="test">Test my room first</button><p id="tmsg" aria-live="polite">It takes 6 seconds and doesn’t save anything.</p></div>
 <div class="bar" aria-hidden="true"><i id="fill"></i></div>
 <div class="card"><p class="say">Say:</p><div id="line"></div><button id="rec">Record</button><p id="msg" aria-live="polite"></p>
 <div class="row"><button id="prev">Back</button><button id="play">Listen</button><button id="next">Next</button></div></div>
 <button id="save">Save my recordings</button>
-<p class="small" style="margin-top:12px">Everything stays on this device until you save the file. You can stop and come back later in this same browser. Anything you skip will keep the phone’s own voice.</p>
+<p class="small" style="margin-top:12px">The microphone is only on during the room test and while you record a line, and everything stays on this device until you save the file. You can stop and come back later in this same browser. Anything you skip will keep the phone’s own voice.</p>
 <div id="list"></div>
 </main><script src="words.js"></script><script src="stories.js"></script><script>
 {
-const $ = i => document.getElementById(i), RATE = 24000;
+const $ = i => document.getElementById(i), RATE = 24000, QUIET = 15; // QUIET: the voice should be at least this many decibels louder than the room
 const words = 'apple ball cat duck egg fish guitar house ice_cream jam kite lamb moon nest octopus pig queen robot sun tree umbrella van watermelon xylophone yarn zebra'.split(' ').map(w => w.replace('_', ' '));
 const nums = 'zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty'.split(' ');
 const abc = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'];
@@ -60,31 +64,58 @@ const load = () => db().then(d => new Promise(ok => { const q = d.transaction('c
 
 function show(msg = '') {
   const [id, say] = ALL[at], n = Object.keys(got).length;
-  $('line').textContent = say; $('msg').textContent = msg; $('fill').style.width = n / ALL.length * 100 + '%';
+  $('line').textContent = say; $('msg').textContent = msg; $('msg').className = msg.startsWith('Saved, but') ? 'noisy' : ''; $('fill').style.width = n / ALL.length * 100 + '%';
   $('play').disabled = !got[id] || state !== 'idle'; $('prev').disabled = !at || state !== 'idle'; $('next').disabled = state !== 'idle'; $('save').disabled = !n || state !== 'idle';
   $('save').textContent = `Save my recordings (${n} of ${ALL.length})`;
-  $('rec').className = state === 'on' ? 'on' : state === 'idle' ? '' : 'wait'; $('rec').textContent = { idle: got[id] ? 'Record again' : 'Record', wait: 'Wait…', on: 'Speak, then tap', work: 'Wait…' }[state];
+  $('test').disabled = state !== 'idle'; $('rec').disabled = state === 'test'; $('rec').className = state === 'on' ? 'on' : state === 'idle' ? '' : 'wait'; $('rec').textContent = { idle: got[id] ? 'Record again' : 'Record', wait: 'Wait…', on: 'Speak, then tap', work: 'Wait…', test: 'Wait…' }[state];
   $('list').innerHTML = SETS.map(([t, l]) => `<h2>${t}</h2><div class="chips">${l.map(c => { const i = ALL.indexOf(c); return `<button data-i="${i}" class="${i === at ? 'now' : got[c[0]] ? 'did' : ''}">${c[2]}</button>`; }).join('')}</div>`).join('');
 }
 const session = t => { try { if (navigator.audioSession) navigator.audioSession.type = t; } catch (_) {} };
 
+// the microphone is only on while a line is being recorded
+const micOff = () => { if (mic) mic.getTracks().forEach(t => t.stop()); mic = null; };
+
+const NOMIC = 'I can’t hear the microphone. Allow it for this page in your browser settings, then try again.';
+async function micOn() {
+  ac = ac || new (window.AudioContext || window.webkitAudioContext)(); await ac.resume(); session('play-and-record');
+  if (!mic || !mic.active) mic = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: true, autoGainControl: true } });
+}
+// loudness of each short slice of sound (slices of pure silence are the recorder starting up, not the room)
+const slices = (d, a, z, W) => { const o = []; for (let i = a; i + W < z; i += W) { let e = 0; for (let j = 0; j < W; j++) e += d[i + j] ** 2; o.push(Math.sqrt(e / W)); } return o; };
+const at100 = (l, k) => { const q = l.filter(v => v > 1e-6).sort((x, y) => x - y); return q.length ? q[Math.min(q.length - 1, Math.floor(q.length * k))] : 1e-6; }, louder = (v, r) => 20 * Math.log10(v / Math.max(r, 1e-5));
+
+// room check: listen to the empty room, then to the voice, and compare. Nothing is kept.
+const nap = ms => new Promise(r => setTimeout(r, ms));
+async function test() {
+  stopPlay(); state = 'test'; show(); const box = $('tmsg').parentNode, say = (c, t) => { box.className = 'room ' + c; $('tmsg').textContent = t; };
+  say('', 'Getting the microphone ready…');
+  try {
+    await micOn(); const bits = [], r = new MediaRecorder(mic), done = new Promise(ok => r.onstop = ok), began = new Promise(ok => r.onstart = ok); r.ondataavailable = e => bits.push(e.data);
+    r.start(); await began; say('hush', 'Shhh! Stay quiet…'); await nap(2700); const cut = 2.5; say('talk', 'Now say: “Hello, Poodle Doodle!”'); await nap(3300); r.stop(); await done; micOff();
+    say('', 'Checking…'); const raw = await ac.decodeAudioData(await new Blob(bits, { type: r.mimeType }).arrayBuffer()), sr = raw.sampleRate, d = raw.getChannelData(0), W = Math.floor(sr * .02);
+    const room = at100(slices(d, Math.floor(sr * .5), Math.floor(sr * cut), W), .6), voice = at100(slices(d, Math.floor(sr * cut), d.length, W), .93), gap = louder(voice, room);
+    if (gap < 5 && room < .02) say('fair', 'I didn’t hear you talk. Try again, and say the words when it turns green.');
+    else if (gap < QUIET) say('bad', 'Too noisy in here. Something is almost as loud as your voice. Try a quieter spot, turn off fans or music, or hold the phone closer, then test again.');
+    else if (gap < 22) say('fair', 'This will work, but it’s a little noisy. A quieter spot would sound better.');
+    else say('good', 'Great spot! You’re ready to record.');
+  } catch (_) { micOff(); say('bad', NOMIC); }
+  $('test').textContent = 'Test again'; state = 'idle'; show();
+}
 async function start() {
   stopPlay(); state = 'wait'; show();
-  try {
-    ac = ac || new (window.AudioContext || window.webkitAudioContext)(); await ac.resume(); session('play-and-record');
-    if (!mic || !mic.active) mic = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: true, autoGainControl: true } });
-  } catch (_) { state = 'idle'; return show('I can’t hear the microphone. Allow it for this page in your browser settings, then try again.'); }
+  try { await micOn(); } catch (_) { state = 'idle'; return show(NOMIC); }
   const bits = []; rec = new MediaRecorder(mic); rec.ondataavailable = e => bits.push(e.data);
-  rec.onstop = async () => { clearTimeout(limit); state = 'work'; show(); let msg; try { msg = await keep(new Blob(bits, { type: rec.mimeType })); } catch (_) { msg = 'That one didn’t save. Please try again.'; } state = 'idle'; show(msg); if (got[ALL[at][0]] && msg[0] === 'S') play(); };
+  rec.onstop = async () => { clearTimeout(limit); micOff(); state = 'work'; show(); let msg; try { msg = await keep(new Blob(bits, { type: rec.mimeType })); } catch (_) { msg = 'That one didn’t save. Please try again.'; } state = 'idle'; show(msg); if (got[ALL[at][0]] && msg[0] === 'S') play(); };
   rec.onstart = () => setTimeout(() => { if (state === 'wait') { state = 'on'; show(); } }, 300);
   rec.start(); limit = setTimeout(() => rec.state === 'recording' && rec.stop(), 8000);
 }
 // trim the quiet ends, even out the loudness, and store a small sound file
 async function keep(blob) {
-  const raw = await ac.decodeAudioData(await blob.arrayBuffer()), sr = raw.sampleRate, src = raw.getChannelData(0), a = Math.floor(sr * .28), z = Math.max(a, src.length - Math.floor(sr * .1)), W = Math.floor(sr * .02), lv = [];
-  for (let i = a; i + W < z; i += W) { let e = 0; for (let j = 0; j < W; j++) e += src[i + j] ** 2; lv.push(Math.sqrt(e / W)); }
+  const raw = await ac.decodeAudioData(await blob.arrayBuffer()), sr = raw.sampleRate, src = raw.getChannelData(0), a = Math.floor(sr * .28), z = Math.max(a, src.length - Math.floor(sr * .1)), W = Math.floor(sr * .02), lv = slices(src, a, z, W);
   const top = Math.max(0, ...lv); if (top < .008) return 'I couldn’t hear anything. Move a little closer and try again.';
-  const t = Math.max(top * .09, .004), first = lv.findIndex(v => v > t); let last = lv.length - 1; while (lv[last] <= t) last--;
+  // how far the voice stands above the room: compare the loudest moments with the quietest ones
+  const room = at100(lv, .15), noisy = louder(at100(lv, .95), room) < QUIET;
+  const t = Math.max(top * .09, .004, Math.min(room * 2, top * .5)), first = lv.findIndex(v => v > t); let last = lv.length - 1; while (lv[last] <= t) last--;
   const s0 = Math.max(0, a + first * W - Math.floor(sr * .06)), s1 = Math.min(src.length, a + (last + 1) * W + Math.floor(sr * .14)), secs = (s1 - s0) / sr;
   if (secs < .2) return 'That was very short. Wait for green, then say it.';
   const off = new OfflineAudioContext(1, Math.ceil(secs * RATE), RATE), n = off.createBufferSource(); n.buffer = raw; n.connect(off.destination); n.start(0, s0 / sr, secs);
@@ -92,7 +123,7 @@ async function keep(blob) {
   const f = Math.floor(RATE * .02), g = Math.min(12, .9 / pk), out = new DataView(new ArrayBuffer(44 + d.length * 2)), str = (o, x) => [...x].forEach((c, i) => out.setUint8(o + i, c.charCodeAt(0)));
   str(0, 'RIFF'); out.setUint32(4, 36 + d.length * 2, true); str(8, 'WAVEfmt '); out.setUint32(16, 16, true); out.setUint16(20, 1, true); out.setUint16(22, 1, true); out.setUint32(24, RATE, true); out.setUint32(28, RATE * 2, true); out.setUint16(32, 2, true); out.setUint16(34, 16, true); str(36, 'data'); out.setUint32(40, d.length * 2, true);
   for (let i = 0; i < d.length; i++) out.setInt16(44 + i * 2, Math.max(-1, Math.min(1, d[i] * g * Math.min(1, i / f, (d.length - 1 - i) / f))) * 32767, true);
-  const id = ALL[at][0]; got[id] = out.buffer; await put(id, out.buffer); return 'Saved! Tap Next, or record it again.';
+  const id = ALL[at][0]; got[id] = out.buffer; await put(id, out.buffer); return noisy ? 'Saved, but it’s noisy. Listen to it, and record it again somewhere quieter if you hear a hum.' : 'Saved! Tap Next, or record it again.';
 }
 function stopPlay() { if (playing) { try { playing.stop(); } catch (_) {} playing = null; } }
 async function play() {
@@ -101,7 +132,7 @@ async function play() {
 }
 const go = i => { if (state !== 'idle') return; stopPlay(); at = Math.max(0, Math.min(ALL.length - 1, i)); show(); };
 $('rec').onclick = () => { if (state === 'idle') start(); else if (state === 'on' && rec.state === 'recording') { state = 'work'; setTimeout(() => rec.stop(), 120); show(); } };
-$('play').onclick = play; $('prev').onclick = () => go(at - 1);
+$('test').onclick = () => { if (state === 'idle') test(); }; $('play').onclick = play; $('prev').onclick = () => go(at - 1);
 $('next').onclick = () => { if (at === ALL.length - 1) return show('That’s the last one! Check for any that aren’t yellow, then save.'); go(at + 1); };
 $('list').onclick = e => { const b = e.target.closest('[data-i]'); if (b) { go(+b.dataset.i); scrollTo({ top: 0, behavior: 'smooth' }); } };
 
@@ -121,7 +152,7 @@ $('save').onclick = async () => {
   try { if (matchMedia('(pointer:coarse)').matches && navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file] }); return; } } catch (e) { if (e.name === 'AbortError') return; }
   const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = file.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 9000); show('Look for poodle-doodle-voices.zip in your downloads.');
 };
-document.addEventListener('visibilitychange', () => { if (document.hidden && mic && state === 'idle') { mic.getTracks().forEach(t => t.stop()); mic = null; } });
+document.addEventListener('visibilitychange', () => { if (document.hidden && state === 'idle') micOff(); });
 show(); load().then(() => { const i = ALL.findIndex(c => !got[c[0]]); at = i < 0 ? 0 : i; show(); });
 }
 </script></body></html>
