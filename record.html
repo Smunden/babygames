@@ -29,7 +29,7 @@ h2{font-size:18px;margin:16px 0 6px}.chips{display:flex;flex-wrap:wrap;gap:7px}.
 <button id="save">Save my recordings</button>
 <p class="small" style="margin-top:12px">The microphone is only on during the room test and while you record a line, and everything stays on this device until you save the file. You can stop and come back later in this same browser. Anything you skip will keep the phone’s own voice.</p>
 <div id="list"></div>
-</main><script src="words.js?v=39"></script><script src="stories.js?v=39"></script><script>
+</main><script src="words.js?v=40"></script><script src="stories.js?v=40"></script><script>
 {
 const $ = i => document.getElementById(i), RATE = 24000, QUIET = 15; // QUIET: the voice should be at least this many decibels louder than the room
 const words = 'apple ball cat duck egg fish guitar house ice_cream jam kite lamb moon nest octopus pig queen robot sun tree umbrella van watermelon xylophone yarn zebra'.split(' ').map(w => w.replace('_', ' '));
@@ -41,11 +41,14 @@ const abc = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'];
 const NUM = [...nums, ...'thirty forty fifty sixty seventy eighty ninety'.split(' ')], VAL = i => i < 21 ? i : (i - 18) * 10;
 const numbers = (pre, keep) => NUM.map((w, i) => [pre + VAL(i), w, String(VAL(i))]).filter((_, i) => keep(VAL(i)));
 const shapes = typeof TRACE_SHAPES === 'undefined' ? 'circle square triangle rectangle oval diamond star heart'.split(' ') : TRACE_SHAPES; // in case an older word list is still saved on this phone
+const by = 'ones twos threes fours fives sixes sevens eights nines tens'.split(' ');
 const SETS = [
   ['Letters: the names', abc.map(a => ['letter-' + a.toLowerCase(), a, a])],
   ['Letters: the words', abc.map((a, i) => ['word-' + a.toLowerCase(), `${a} is for ${words[i]}`, words[i]])],
-  ['Tracing numbers: numbers', [...numbers('trace-num-', v => v > 0), ['trace-num-100', 'one hundred', '100']]],
+  ['Tracing numbers: numbers', numbers('trace-num-', v => v > 0 && v < 21)],
   ['Tracing numbers: shapes', shapes.flatMap(w => [['trace-' + w, w, w], ['trace-drew-' + w, `You drew ${w === 'oval' ? 'an' : 'a'} ${w}!`, `You drew ${w === 'oval' ? 'an' : 'a'} ${w}!`]])],
+  ['Counting: numbers', [...numbers('count-num-', v => v > 0), ['count-num-100', 'one hundred', '100']]],
+  ['Counting: phrases', by.flatMap(w => [['count-by-' + w, `Count by ${w}!`, `Count by ${w}!`], ['count-did-' + w, `You counted by ${w}!`, `You counted by ${w}!`]])],
   ['Math: numbers', numbers('num-', v => v < 90)],
   ['Math: words', [['plus', 'plus', '+'], ['minus', 'minus', '−'], ['times', 'times', '×'], ['divided', 'divided by', '÷'], ['is', 'is', '=']].map(([k, s, l]) => ['math-' + k, s, l])],
   ['Telling time: numbers', numbers('time-num-', v => v > 0 && v <= 12 || [15, 20, 30, 40, 50].includes(v))],

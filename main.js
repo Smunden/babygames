@@ -1,7 +1,7 @@
 // Home screen, moving between games, confetti, and offline setup.
 const App = (() => {
   const framed = (() => { try { return window.top !== window.self; } catch (_) { return true; } })();
-  const GAMES = { music: () => Music, coloring: () => Coloring, pets: () => Pets, balloons: () => Balloons, match: () => Match, letters: () => Letters, numbers: () => Numbers, math: () => Maths, spelling: () => Spelling, reading: () => Reading, time: () => Time };
+  const GAMES = { music: () => Music, coloring: () => Coloring, pets: () => Pets, balloons: () => Balloons, match: () => Match, letters: () => Letters, numbers: () => Numbers, counting: () => Counting, math: () => Maths, spelling: () => Spelling, reading: () => Reading, time: () => Time };
   let now = null;
   const $ = s => document.querySelector(s);
 
@@ -10,7 +10,7 @@ const App = (() => {
     if (now && now !== 'home') { GAMES[now]().close(); $('#' + now + '-room').innerHTML = ''; }
     now = name;
     document.querySelectorAll('.screen').forEach(s => s.hidden = s.id !== name + '-room');
-    View.tint({ home: '#bfe9ff', music: '#ff5d4a', coloring: '#ffc93c', pets: '#ff9fb8', balloons: '#a9e0fc', match: '#cdeea6', letters: '#8fdcae', numbers: '#d3c5ff', math: '#ffb866', spelling: '#ffb3d1', reading: '#8fe3da', time: '#b5d2ff' }[name]);
+    View.tint({ home: '#bfe9ff', music: '#ff5d4a', coloring: '#ffc93c', pets: '#ff9fb8', balloons: '#a9e0fc', match: '#cdeea6', letters: '#8fdcae', numbers: '#d3c5ff', counting: '#ffe59a', math: '#ffb866', spelling: '#ffb3d1', reading: '#8fe3da', time: '#b5d2ff' }[name]);
     if (name !== 'home') GAMES[name]().open($('#' + name + '-room'));
   }
   // Swap the address instead of adding to it, so there is never a page to swipe back to.
@@ -25,7 +25,7 @@ const App = (() => {
   document.addEventListener('contextmenu', e => e.preventDefault());
   document.addEventListener('gesturestart', e => e.preventDefault());
   document.addEventListener('dblclick', e => e.preventDefault());
-  let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (now === 'music') Music.resize(); if (now === 'balloons') Balloons.resize(); if (now === 'math') Maths.resize(); if (now === 'letters') Letters.resize(); if (now === 'match') Match.resize(); if (now === 'numbers') Numbers.resize(); }, 120); });
+  let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (now === 'music') Music.resize(); if (now === 'balloons') Balloons.resize(); if (now === 'math') Maths.resize(); if (now === 'letters') Letters.resize(); if (now === 'match') Match.resize(); if (now === 'numbers') Numbers.resize(); if (now === 'counting') Counting.resize(); }, 120); });
 
   function confetti() {
     if (matchMedia('(prefers-reduced-motion:reduce)').matches) return;
@@ -46,6 +46,7 @@ const App = (() => {
     ['match', 'Matching', '#7cc845', () => [['heart', '#ff5d7a', 42, 60, -10], ['heart', '#ff5d7a', 318, 300, 8], ['star', '#ffd23f', 335, 50, 10], ['circle', '#4fb8f5', 60, 335, 0]].map(([k, col, x, y, t]) => `<g transform="translate(${x} ${y}) rotate(${t} 110 110) scale(2.3)" stroke-width="6">${Match.shape(k, col)}</g>`).join('')],
     ['letters', 'Trace letters', '#45c46b', () => glyph(Letters.UP.A, 60, 150, 3.1) + glyph(Letters.LOW.a, 335, 150, 3.1)],
     ['numbers', 'Trace numbers and shapes', '#8f6be8', () => [1, 2, 3].map((n, i) => glyph(Numbers.DIGIT[n], [48, 200, 392][i], 105, 2.35)).join('') + at('pen', 455, 470, 2.6, 0) + `<path d="M70 480 H330" stroke="#fff" stroke-width="20" stroke-dasharray="2 44"/>`],
+    ['counting', 'Count by numbers', '#f0b92b', () => [2, 4, 6].map((n, i) => Array.from({ length: n }, (_, j) => `<rect x="${66 + i * 160}" y="${440 - j * 68}" width="146" height="62" rx="16" fill="${['#4fb8f5', '#ff7fb5', '#6fd06a'][j >> 1]}" stroke="#2a1f3d" stroke-width="12"/>`).join('')).join('')],
     ['math', 'Math', '#ff9f45', () => `<g font-family="ui-rounded,'SF Pro Rounded',Nunito,'Trebuchet MS',sans-serif" font-weight="900" font-size="235" text-anchor="middle" stroke-width="26" paint-order="stroke" fill="#fff"><text x="165" y="290">1</text><text x="440" y="290" fill="#ffe45c">2</text><text x="440" y="535" fill="#b8f0c0">3</text></g><path d="M250 205 H350 M300 155 V255 M110 425 H225 M110 480 H225" stroke-width="34"/>`],
     ['spelling', 'Spelling', '#ff7fb5', () => `<g transform="translate(120 20) scale(3.5)" stroke-width="3">${PIC.raw('bee')}</g>` + ['b', 'e', 'e'].map((c, i) => `<g transform="translate(${62 + i * 162} ${[392, 372, 392][i]}) rotate(${[-7, 0, 7][i]} 76 76)"><rect width="150" height="150" rx="30" fill="${['#ffe45c', '#b8f0c0', '#bfe4ff'][i]}" stroke-width="13"/><text x="75" y="113" font-family="ui-rounded,'SF Pro Rounded',Nunito,'Trebuchet MS',sans-serif" font-weight="900" font-size="128" text-anchor="middle" fill="#2a1f3d" stroke="none">${c}</text></g>`).join('')],
     ['reading', 'Reading', '#25b8a8', () => `<g transform="translate(75 190) scale(4.5)" stroke-width="3">${PIC.raw('book')}</g><g transform="translate(195 35) scale(2.1)" stroke-width="5.5">${PIC.raw('dog')}</g>`],
@@ -54,7 +55,7 @@ const App = (() => {
   // the second page is for the older kids' games
   // Both pages fill down the first column, then the second, and so on. There are 8 spots and the swipe button takes one,
   // so each page holds 7 games: the button is bottom right on page 1 and bottom left on page 2.
-  const PAGE2 = ['letters', 'numbers', 'spelling', 'reading', 'math', 'time'];
+  const PAGE2 = ['letters', 'numbers', 'counting', 'spelling', 'reading', 'math', 'time'];
   const tile = ([id, name, col, art]) => `<button class="tile" data-go="${id}" aria-label="${name}" style="--k:${col}">${Pets.wrap(art(), '0 0 600 600')}</button>`;
   // no words here: ABC 123 leads to the brain games, a music note and paintbrush lead back to the fun ones
   const chunky = (t, y, cols) => [...t].map((c, i) => `<text x="${20 + i * 30}" y="${y}" fill="${cols[i]}" transform="rotate(${[-7, 0, 7][i]} ${20 + i * 30} ${y - 12})">${c}</text>`).join('');

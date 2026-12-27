@@ -12,3 +12,5 @@ const SPELL = [
 const MATCH_WORDS = 'red orange yellow green blue purple pink brown circle square triangle star heart diamond moon oval plus arrow cloud drop'.split(' ');
 // shapes to draw in the numbers game
 const TRACE_SHAPES = 'circle square triangle rectangle oval diamond star heart'.split(' ');
+// names for counting by 1s to 10s
+const COUNT_NAMES = 'ones twos threes fours fives sixes sevens eights nines tens'.split(' ');
