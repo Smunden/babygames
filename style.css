@@ -402,3 +402,11 @@ header.bar{padding-top:max(8px,var(--st))}footer.bar{padding-bottom:max(8px,var(
 .deck .b.tune svg{flex:none;width:44px;height:44px}.tune small{font-size:15px;font-weight:800;line-height:1.1}
 .tall .keysup.screen #mSong.idle{visibility:hidden}
 .tall.large .deck .b.tune{max-height:none;gap:16px;padding:0 20px;border-radius:26px}.tall.large .deck .b.tune svg{width:66px;height:66px}.tall.large .tune small{font-size:23px}
+
+/* tracing numbers and shapes */
+#numbers-room{background:#d3c5ff}#numbers-room .chip{width:auto;min-width:46px;padding:0 7px}#numbers-room .chip svg{height:24px;width:auto;margin:auto}#numbers-room .chip.on svg path{stroke:#fff}.large #numbers-room .chip{min-width:58px}.large #numbers-room .chip svg{height:34px}
+.tens{flex-wrap:wrap;justify-content:center;padding:10px}.tens>b{min-width:1.7em;text-align:center;font-size:clamp(72px,24vmin,190px);color:#6d5bd6}.tens>div{display:grid;gap:clamp(4px,1.4vmin,10px)}
+.ten{display:flex;gap:clamp(3px,1vmin,8px)}.ten i{width:clamp(16px,5.6vmin,40px);aspect-ratio:1;border-radius:50%;border:3px solid var(--ink);animation:popin .25s backwards}
+.tall .tens,.tall .face{flex-direction:column}.won .face svg{width:clamp(140px,40vmin,300px)}.short .tens .ten i{width:15px;border-width:2px}.short .tens>div{gap:3px}
+.tall .ten i{width:clamp(18px,6.6vmin,48px)}
+body:not(.tall) .tens{flex-wrap:nowrap}body.large:not(.tall) .tens .ten i{width:34px}body.large:not(.tall) .tens>b{font-size:150px}.short .tens.few .ten i{width:25px;border-width:3px}

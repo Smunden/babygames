@@ -10,3 +10,5 @@ const SPELL = [
 ].map(([name, w]) => ({ name, words: w.split(' ') }));
 // what the matching game says out loud, for the recording page
 const MATCH_WORDS = 'red orange yellow green blue purple pink brown circle square triangle star heart diamond moon oval plus arrow cloud drop'.split(' ');
+// shapes to draw in the numbers game
+const TRACE_SHAPES = 'circle square triangle rectangle oval diamond star heart'.split(' ');

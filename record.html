@@ -43,6 +43,8 @@ const numbers = (pre, keep) => NUM.map((w, i) => [pre + VAL(i), w, String(VAL(i)
 const SETS = [
   ['Letters: the names', abc.map(a => ['letter-' + a.toLowerCase(), a, a])],
   ['Letters: the words', abc.map((a, i) => ['word-' + a.toLowerCase(), `${a} is for ${words[i]}`, words[i]])],
+  ['Tracing numbers: numbers', [...numbers('trace-num-', v => v > 0), ['trace-num-100', 'one hundred', '100']]],
+  ['Tracing numbers: shapes', TRACE_SHAPES.flatMap(w => [['trace-' + w, w, w], ['trace-drew-' + w, `You drew ${w === 'oval' ? 'an' : 'a'} ${w}!`, `You drew ${w === 'oval' ? 'an' : 'a'} ${w}!`]])],
   ['Math: numbers', numbers('num-', v => v < 90)],
   ['Math: words', [['plus', 'plus', '+'], ['minus', 'minus', '−'], ['times', 'times', '×'], ['divided', 'divided by', '÷'], ['is', 'is', '=']].map(([k, s, l]) => ['math-' + k, s, l])],
   ['Telling time: numbers', numbers('time-num-', v => v > 0 && v <= 12 || [15, 20, 30, 40, 50].includes(v))],
