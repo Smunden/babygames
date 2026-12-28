@@ -1,6 +1,6 @@
-// All sounds are made live by the browser, so there are no audio files to download.
+// Every sound but the voices is made live by the browser.
 const SND = (() => {
-  let ac, out, spray = null, inTap = false, waiting = null;
+  let ac, out, spray = null, inTap = false, waiting = [], talking = [];
   const strings = {};
   // Phones cut the sound when the app goes to the background, and an old sound engine often stays silent for good, even when
   // it says it is running. So we shut it down on the way out and build a new one on the way back.
@@ -8,7 +8,7 @@ const SND = (() => {
   // so a sound asked for too early waits here and plays as the finger lifts.
   const session = t => { try { if (navigator.audioSession) navigator.audioSession.type = t; } catch (_) {} };
   function stop() {
-    const old = ac; ac = null; spray = null; waiting = null; if (!old) return;
+    const old = ac; ac = null; spray = null; waiting = []; talking = []; if (!old) return;
     old.onstatechange = null; session('auto'); try { const c = old.close(); if (c && c.catch) c.catch(() => {}); } catch (_) {}
   }
   function init(ctx) {
@@ -32,7 +32,7 @@ const SND = (() => {
   function wake(then) {
     if (ac && ac.state === 'running') return true;
     if (inTap) { if (!ac) { init(); nudge(); } const r = ac.resume && ac.resume(); if (r && r.catch) r.catch(() => {}); return true; }
-    if (then) waiting = { then, at: Date.now() };
+    if (then) { waiting.push({ then, at: Date.now() }); waiting = waiting.slice(-3); }
     return false;
   }
   if (typeof document !== 'undefined') {
@@ -40,7 +40,7 @@ const SND = (() => {
     addEventListener('pagehide', stop);
     const tapped = () => {
       inTap = true; setTimeout(() => { inTap = false; }, 0); if (document.hidden) return;
-      const w = waiting; waiting = null; wake(); if (w && Date.now() - w.at < 1500) w.then();
+      const list = waiting; waiting = []; wake(); list.forEach(w => { if (Date.now() - w.at < 1500) w.then(); });
       // if the engine's clock isn't moving it is stuck: drop it, so the next tap builds another
       const mine = ac, t = mine.currentTime; setTimeout(() => { if (mine === ac && !document.hidden && mine.currentTime === t) stop(); }, 700);
     };
@@ -159,11 +159,22 @@ const SND = (() => {
     spray = { g, src };
   }
   // a soft balloon pop with a little musical note in it
+  // recorded voices: play these clips one after another
+  const quiet = () => { talking.forEach(s => { try { s.stop(); } catch (_) {} }); talking = []; };
+  // where the word really starts and ends, so several clips in a row sound like one sentence
+  const edges = new WeakMap(), edge = b => {
+    if (!edges.has(b)) { const d = b.getChannelData(0), n = d.length; let i = 0, j = n - 1; while (i < n && Math.abs(d[i]) < .02) i += 8; while (j > i && Math.abs(d[j]) < .02) j -= 8; edges.set(b, [Math.max(0, i / b.sampleRate - .02), Math.min(b.duration, j / b.sampleRate + .05)]); }
+    return edges.get(b);
+  };
+  function talk(clips) {
+    if (!wake(() => talk(clips))) return; quiet(); let t = ac.currentTime + .02;
+    talking = clips.map(b => { const s = ac.createBufferSource(); s.buffer = b; s.connect(out); const [a, z] = edge(b); s.start(t, a, z - a); t += z - a + .03; return s; });
+  }
   const balloon = n => { if (!wake(() => balloon(n))) return; noise('bandpass', [1500, 700], .07, .45, 0, .8, .003); tone('sine', [240, 130], .08, .3); tone('sine', hz(n), .7, .2, .02); tone('sine', hz(n + 12), .4, .06, .02); };
   // counting: each number is one step higher
   const count = k => { if (!wake(() => count(k))) return; tone('triangle', hz([60, 62, 64, 65, 67, 69, 71, 72, 74, 76, 77, 79, 81, 83, 84][(k - 1) % 15]), .35, .28); };
   // rubbing sounds, spaced out so fast little hands don't turn them into a buzz
   const rub = n => { const t = Date.now(); if (t - lastRub < (n === 'comb' ? 340 : 130)) return; lastRub = t; play(n); };
   const play = n => { if (wake(() => play(n))) fx[n](); };
-  return { init, wake, note: function ring(k, n) { if (wake(() => ring(k, n))) note(k, n); }, play, rub, water, balloon, count, funny, fx };
+  return { init, wake, talk, quiet, note: function ring(k, n) { if (wake(() => ring(k, n))) note(k, n); }, play, rub, water, balloon, count, funny, fx };
 })();

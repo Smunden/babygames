@@ -24,7 +24,7 @@ const Reading = (() => {
       const w = e.target.closest('.w'), c = e.target.closest('[data-a]');
       const u = e.target.closest('[data-up]');
       if (u) { SND.play('tap'); setLevel(diff + +u.dataset.up); }
-      else if (w) { w.classList.add('said'); later(() => w.classList.remove('said'), 700); Voice.say(w.textContent.replace(/[^\w’' ]/g, ''), true); }
+      else if (w) { w.classList.add('said'); later(() => w.classList.remove('said'), 700); const x = w.textContent.replace(/[^\w’' ]/g, ''); Voice.say(x, true, ['read-' + x.toLowerCase().replace(/[^a-z]/g, '')]); }
       else if (c) answer(c); else if (e.target.closest('#rDone')) check();
     };
     B.addEventListener('pointerdown', grab); score(); next();
@@ -38,7 +38,7 @@ const Reading = (() => {
   function offer() {
     View.fresh(root); timers.forEach(clearTimeout); timers = []; stars = 0; score(); const n = READ.levels[diff + 1], B = $('.read'); B.className = 'board2 read up';
     B.innerHTML = `<div class="ups">${PIC('twinkle').repeat(3)}</div><p class="line">You are a great reader!</p><p class="line2">Do you want to try <b>${n}</b> words?</p><div class="opts"><button class="opt yes2" data-up="1">Yes!</button><button class="opt" data-up="0">Not yet</button></div>`;
-    Voice.say(`You are a great reader! Do you want to try ${n} words?`);
+    Voice.say(`You are a great reader! Do you want to try ${n} words?`, false, ['up-' + n.toLowerCase()]);
   }
 
   function next() {

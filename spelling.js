@@ -20,7 +20,7 @@ const Spelling = (() => {
   }
   function close() { timers.forEach(clearTimeout); timers = []; busy = false; Voice.hush(); }
   const score = () => root.querySelectorAll('.five span').forEach((x, i) => x.classList.toggle('lit', i < stars));
-  const hear = () => Voice.say(word, true); // always speaks, since the word is the question
+  const hear = () => Voice.say(word, true, ['spell-' + word.toLowerCase()]); // always speaks, since the word is the question
 
   function next() {
     View.fresh(root);

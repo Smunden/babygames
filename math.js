@@ -52,7 +52,8 @@ const Maths = (() => {
     root.querySelector('.board2').classList.toggle('plain', !pics);
   }
   function close() { timers.forEach(clearTimeout); timers = []; busy = false; Voice.hush(); }
-  const read = () => Voice.say(`${q.a} ${OPS[op][1]} ${q.b}`);
+  const N = n => Voice.num('num-', n), sum = () => [...N(q.a), 'math-' + { add: 'plus', sub: 'minus', mul: 'times', div: 'divided' }[op], ...N(q.b)];
+  const read = () => Voice.say(`${q.a} ${OPS[op][1]} ${q.b}`, false, sum());
   const score = () => root.querySelectorAll('.five span').forEach((x, i) => x.classList.toggle('lit', i < stars));
 
   function next() {
@@ -81,7 +82,7 @@ const Maths = (() => {
   // touching the pictures counts them out loud
   function tally(t) {
     if (t.dataset.c) return; const inside = op === 'div' ? t.parentNode : root.querySelector('.count');
-    const k = inside.querySelectorAll('[data-c]').length + 1; t.dataset.c = k; t.querySelector('u').textContent = k; SND.count(k); Voice.say(String(k));
+    const k = inside.querySelectorAll('[data-c]').length + 1; t.dataset.c = k; t.querySelector('u').textContent = k; SND.count(k); Voice.say(String(k), false, N(k));
   }
   function answer(b) {
     if (busy || b.classList.contains('no')) return;
@@ -89,9 +90,9 @@ const Maths = (() => {
     busy = true; b.classList.add('yes'); root.querySelector('.box').textContent = q.n; root.querySelector('.eq').classList.add('ok');
     setTimeout(() => root.querySelector('.eq') && root.querySelector('.eq').classList.remove('ok'), 1500);
     root.querySelector('.count').classList.add('dance');
-    stars++; score(); Voice.say(`${q.a} ${OPS[op][1]} ${q.b} is ${q.n}`);
+    const full = [...sum(), 'math-is', ...N(q.n)]; stars++; score(); Voice.say(`${q.a} ${OPS[op][1]} ${q.b} is ${q.n}`, false, full);
     if (stars >= 5) { SND.play('big'); App.confetti(); later(() => { stars = 0; score(); }, 2600); } else SND.play('yay');
-    later(next, stars >= 5 ? 3400 : 2600);
+    later(next, Math.max(stars >= 5 ? 3400 : 2600, Voice.length(full) + 300));
   }
   return { open, close, resize: () => { if (root && q && !busy) draw(); }, _make: (o, p, h) => { const old = [op, pics, hard]; [op, pics, hard] = [o, p, h]; const r = make(); [op, pics, hard] = old; return r; }, _state: () => ({ op, q, stars, pics, hard, busy }) };
 })();

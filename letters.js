@@ -28,6 +28,7 @@ const Letters = (() => {
   const later = (fn, ms) => timers.push(setTimeout(fn, ms));
   const T = Tracer(finish);
 
+  const name = () => Voice.say(NAME[at], false, ['letter-' + ABC[at].toLowerCase()]);
   function open(el) {
     root = el; at = 0; done.clear(); // every visit starts fresh at A
     try { localStorage.removeItem('abc'); } catch (_) {}
@@ -37,7 +38,7 @@ const Letters = (() => {
     const q = x => root.querySelector(x);
     q('#lPrev').onclick = () => { SND.play('tap'); go(at + 25); }; q('#lNext').onclick = () => { SND.play('tap'); go(at + 1); };
     q('.chips').onclick = e => { const b = e.target.closest('[data-i]'); if (b) { SND.play('tap'); go(+b.dataset.i); } };
-    Voice.button(q('#lVoice'), () => Voice.say(NAME[at]));
+    Voice.button(q('#lVoice'), name);
     T.open(q('.paper')); go(at);
   }
   function close() { stop(); T.close(); Voice.hush(); }
@@ -46,7 +47,7 @@ const Letters = (() => {
   function go(i) {
     stop(); at = i % 26; up = View.tall();
     T.show([UP[ABC[at]], LOW[ABC[at].toLowerCase()]], INK[at % INK.length], () => up ? { w: 170, h: 312, at: [[85, 0], [85, LOWER]], lines: [0, LOWER] } : { w: 300, h: 176, at: [[88, 0], [222, 0]], lines: [0] });
-    T.chips(root, at, done); Voice.say(NAME[at]);
+    T.chips(root, at, done); name();
   }
   // after a finished letter: go to the next one not traced yet (from Z it looks back to A); after all 26, start over
   function onward() {
@@ -55,7 +56,7 @@ const Letters = (() => {
   }
   function finish() {
     busy = true; done.add(at); T.chips(root, at, done);
-    later(() => { const [w, n] = WORD[at]; T.win(`<div>${PIC(n)}<b><em>${w[0]}</em>${w.slice(1)}</b></div>`, onward); Voice.say(`${NAME[at]} is for ${w}`); if (done.size === 26) App.confetti(); }, 700);
+    later(() => { const [w, n] = WORD[at]; T.win(`<div>${PIC(n)}<b><em>${w[0]}</em>${w.slice(1)}</b></div>`, onward); Voice.say(`${NAME[at]} is for ${w}`, false, ['word-' + ABC[at].toLowerCase()]); if (done.size === 26) App.confetti(); }, 700);
     later(onward, 4600);
   }
   function resize() { if (root && root.offsetParent !== null && up !== View.tall()) { if (busy) onward(); else go(at); } }

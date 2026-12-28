@@ -60,21 +60,43 @@ const PIC = (() => {
   return PIC;
 })();
 
-// Reads letters and numbers out loud with the device's own voice (works offline). One button turns it off.
+// Reads things out loud: with the family's recordings when a game has them, otherwise with the device's own voice.
+// Both work offline. One button turns it off.
 const Voice = (() => {
   let on = true; try { on = localStorage.getItem('voice') !== 'off'; } catch (_) {}
-  const S = window.speechSynthesis;
-  function say(t, always) {
-    if (!(on || always) || !S) return;
+  const S = window.speechSynthesis, ready = new Map(); let turn = 0, pack = null;
+  // the sound file holds every clip back to back; each one is cut out and unpacked the first time it is needed
+  const file = () => pack || (pack = fetch(VOICES.file).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).catch(e => { pack = null; throw e; }));
+  function clip(id) {
+    if (!ready.has(id)) {
+      const p = file().then(b => { const [a, n] = VOICES.at[id], C = window.OfflineAudioContext || window.webkitOfflineAudioContext; return new Promise((ok, no) => new C(1, 1, 44100).decodeAudioData(b.slice(a, a + n), ok, no)); });
+      ready.set(id, p); p.catch(() => ready.delete(id)); if (ready.size > 90) ready.delete(ready.keys().next().value);
+    }
+    return ready.get(id);
+  }
+  // text: for the device's voice. clips: names of recordings to play in a row. If any is missing, the device says all of it,
+  // so two voices never mix in one sentence.
+  function say(t, always, clips) {
+    if (!(on || always)) return; hush(); const mine = turn;
+    if (!clips || !clips.length || !clips.every(id => VOICES.at[id])) return speak(t);
+    Promise.all(clips.map(clip)).then(b => { if (mine === turn && !document.hidden) SND.talk(b); }, () => { if (mine === turn) speak(t); });
+  }
+  // about how long (in ms) a row of clips takes, so a game can wait for the end of the sentence
+  const length = clips => on && clips.every(id => VOICES.at[id]) ? clips.reduce((t, id) => t + VOICES.at[id][1] / 7, 0) : 0;
+  function speak(t) {
+    if (!S) return;
     try { S.cancel(); if (S.paused) S.resume(); const u = new SpeechSynthesisUtterance(t); u.lang = 'en-US'; u.rate = .85; u.pitch = 1.15; const v = S.getVoices().find(x => x.lang === 'en-US' && x.localService); if (v) u.voice = v; S.speak(u); } catch (_) {}
   }
+  // clip names for a number: 14 is one clip, 63 is sixty and three
+  const num = (pre, n) => { n = +n; return (n < 21 || n % 10 === 0 ? [n] : [n - n % 10, n % 10]).map(x => pre + x); };
   // stop talking when the app goes to the background, so the voice isn't stuck halfway through a word on the way back
-  document.addEventListener('visibilitychange', () => { try { if (S) { S.cancel(); if (!document.hidden) S.resume(); } } catch (_) {} });
-  const hush = () => { try { if (S) S.cancel(); } catch (_) {} };
+  document.addEventListener('visibilitychange', () => { try { if (document.hidden) hush(); else if (S) { S.cancel(); S.resume(); } } catch (_) {} });
+  function hush() { turn++; SND.quiet(); try { if (S) S.cancel(); } catch (_) {} }
+  addEventListener('load', () => setTimeout(() => file().catch(() => {}), 600));
   function button(b, again) {
     const draw = () => { b.innerHTML = PIC(on ? 'speaker' : 'hush'); b.setAttribute('aria-label', on ? 'Voice on' : 'Voice off'); };
     b.onclick = () => { on = !on; try { localStorage.setItem('voice', on ? 'on' : 'off'); } catch (_) {} SND.play('tap'); draw(); if (on) again(); else hush(); };
     draw();
   }
-  return { say, hush, button };
+  return { say, hush, button, num, length };
 })();

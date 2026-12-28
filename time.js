@@ -5,6 +5,7 @@ const Time = (() => {
   const any = n => Math.random() * n | 0, one = a => a[any(a.length)], mix = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = any(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const num = n => n <= 20 ? N[n] : TENS[n / 10 | 0] + (n % 10 ? '-' + N[n % 10] : '');
   const mins = m => m === 0 ? 'o’clock' : m < 10 ? 'oh ' + N[m] : num(m), say = t => `${num(t.h)} ${mins(t.m)}`, same = (a, b) => a.h === b.h && a.m === b.m, key = t => t.h * 60 + t.m;
+  const clips = n => Voice.num('time-num-', n), tell = always => Voice.say(say(t), always === true, [...clips(t.h), ...(t.m === 0 ? ['time-oclock'] : t.m < 10 ? ['time-oh', ...clips(t.m)] : clips(t.m))]);
   const words = t => `<span class="hh">${num(t.h)}</span> <span class="mm">${mins(t.m)}</span>`;
   const digital = t => `<span class="digi"><span class="hh">${t.h}</span><i>:</i><span class="mm">${String(t.m).padStart(2, '0')}</span></span>`;
   const LEVELS = [{ digi: 1, m: [0] }, { digi: 1, m: [30, 15, 45, 0, 5, 10, 20, 25, 35, 40, 50, 55] }, { digi: 0, m: [0, 30], step: 30 }, { digi: 0, m: [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55], step: 5 }];
@@ -27,8 +28,8 @@ const Time = (() => {
     root.innerHTML = `<header class="bar"><button class="b home" data-go="home" aria-label="Home">${ICON('home')}</button><button class="b" id="tVoice"></button><div class="five" aria-hidden="true">${`<span>${PIC('twinkle')}</span>`.repeat(5)}</div>
         <div class="tabs levels"><button class="b lv" data-l="0" aria-label="O’clock">3:00</button><button class="b lv" data-l="1" aria-label="All the minutes">3:15</button><button class="b lv" data-l="2" aria-label="Clock with hands, easy">${face({ h: 3, m: 0 }, false, true)}</button><button class="b lv" data-l="3" aria-label="Clock with hands, all the minutes">${face({ h: 2, m: 20 }, false, true)}</button></div></header><div class="board2 time"></div>`;
     $('.levels').onclick = e => { const b = e.target.closest('[data-l]'); if (!b) return; SND.play('tap'); level = +b.dataset.l; asked = 0; try { localStorage.setItem('time', level); } catch (_) {} next(); };
-    const B = $('.time'); B.onclick = e => { const a = e.target.closest('[data-a]'); if (a) answer(a); else if (e.target.closest('#tHear')) Voice.say(say(t), true); else if (e.target.closest('#tDone')) check(); };
-    B.addEventListener('pointerdown', turn); Voice.button($('#tVoice'), () => kind !== 'read' && Voice.say(say(t))); score(); next();
+    const B = $('.time'); B.onclick = e => { const a = e.target.closest('[data-a]'); if (a) answer(a); else if (e.target.closest('#tHear')) tell(true); else if (e.target.closest('#tDone')) check(); };
+    B.addEventListener('pointerdown', turn); Voice.button($('#tVoice'), () => kind !== 'read' && tell()); score(); next();
   }
   function close() { timers.forEach(clearTimeout); timers = []; busy = false; grab = null; Voice.hush(); }
   const score = () => root.querySelectorAll('.five span').forEach((x, i) => x.classList.toggle('lit', i < stars));
@@ -51,10 +52,10 @@ const Time = (() => {
       const opts = mix([t, ...wrong()]);
       B.innerHTML = `<div class="see">${L.digi ? digital(t) : face(t)}${L.digi ? tip('<b class="mm">:00</b> says <b class="mm">o’clock</b>', level === 0 && asked <= 3) : tip('<b class="hh">short hand</b> = hour, <b class="mm">long hand</b> = minutes', asked <= 2)}</div><div class="opts">${opts.map(o => `<button class="opt" data-a="${key(o)}">${L.digi ? words(o) : digital(o)}</button>`).join('')}</div>`;
     } else if (kind === 'find') { // hear or read a time, pick the clock
-      B.innerHTML = `<div class="see">${ear}<p class="said2">${words(t)}</p></div><div class="opts">${mix([t, ...wrong()]).map(o => `<button class="opt clock" data-a="${key(o)}">${digital(o)}</button>`).join('')}</div>`; later(() => Voice.say(say(t)), 300);
+      B.innerHTML = `<div class="see">${ear}<p class="said2">${words(t)}</p></div><div class="opts">${mix([t, ...wrong()]).map(o => `<button class="opt clock" data-a="${key(o)}">${digital(o)}</button>`).join('')}</div>`; later(() => tell(), 300);
     } else { // move the hands to match
       do set = { h: 1 + any(12), m: 0 }; while (set.h === t.h);
-      B.innerHTML = `<div class="see"><div class="rowx">${ear}${digital(t)}</div><p class="tip2">Move the <b class="hh">hour</b> and <b class="mm">minute</b> hands</p><button class="b big" id="tDone" aria-label="Done">${ICON('yes')}</button></div><div class="dial"></div>`; dial(); later(() => Voice.say(say(t)), 300);
+      B.innerHTML = `<div class="see"><div class="rowx">${ear}${digital(t)}</div><p class="tip2">Move the <b class="hh">hour</b> and <b class="mm">minute</b> hands</p><button class="b big" id="tDone" aria-label="Done">${ICON('yes')}</button></div><div class="dial"></div>`; dial(); later(() => tell(), 300);
     }
   }
   const dial = () => { $('.dial').innerHTML = face(set, level === 3 || misses > 0); };
@@ -63,7 +64,7 @@ const Time = (() => {
     if (+b.dataset.a !== key(t)) { b.classList.add('no'); SND.play('nope'); misses++; const p = $('.tip2'); if (p && (level !== 1)) p.hidden = false; if (!LEVELS[level].digi && level === 3) $('.see .face').outerHTML = face(t, true); return; }
     b.classList.add('yes'); win();
   }
-  function win() { busy = true; stars++; score(); Voice.say(say(t)); if (stars >= 5) { SND.play('big'); App.confetti(); } else SND.play('yay'); later(next, stars >= 5 ? 3400 : 2400); }
+  function win() { busy = true; stars++; score(); tell(); if (stars >= 5) { SND.play('big'); App.confetti(); } else SND.play('yay'); later(next, stars >= 5 ? 3400 : 2400); }
 
   // turning the hands: grab the nearer one; the hour hand creeps along by itself as the minutes move
   const angle = e => { const f = $('.dial .face'), [x, y, w, h] = View.within(e, f); return [((Math.atan2(x - w / 2, h / 2 - y) * 180 / Math.PI) + 360) % 360, Math.hypot(x - w / 2, y - h / 2) / (Math.min(w, h) / 2)]; };

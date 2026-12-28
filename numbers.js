@@ -13,7 +13,7 @@ const Numbers = (() => {
   const INK = ['#ff5d4a', '#f58a1f', '#36a43c', '#1d8fba', '#6d5bd6', '#e3548f'], SETS = ['Numbers to 20', 'Shapes'];
   const LIST = [[...Array(20).keys()].map(i => i + 1), TRACE_SHAPES];
   let root, set = 0, at = 0, up = false, busy = false, timers = [], done = new Set();
-  const later = (fn, ms) => timers.push(setTimeout(fn, ms)), $ = s => root.querySelector(s), T = Tracer(finish), item = () => LIST[set][at], say = () => Voice.say(String(item()));
+  const later = (fn, ms) => timers.push(setTimeout(fn, ms)), $ = s => root.querySelector(s), T = Tracer(finish), item = () => LIST[set][at], say = () => Voice.say(String(item()), false, set === 1 ? ['trace-' + item()] : Voice.num('trace-num-', item()));
   const mini = (k, w = 9) => `<svg viewBox="-12 -12 ${{ rectangle: 164, oval: 164 }[k] || 128} 124" aria-hidden="true"><path d="${SHAPE[k]}" fill="none" stroke="#2a1f3d" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
   const word = (t, size) => `<svg viewBox="0 0 100 100" aria-hidden="true"><text x="50" y="${50 + size * .36}" font-family="ui-rounded,'SF Pro Rounded',Nunito,'Trebuchet MS',sans-serif" font-weight="900" font-size="${size}" text-anchor="middle" fill="#2a1f3d">${t}</text></svg>`;
 
@@ -52,8 +52,8 @@ const Numbers = (() => {
   function finish() {
     busy = true; done.add(at); T.chips(root, at, done); const x = item(), all = done.size === LIST[set].length;
     later(() => {
-      if (set === 1) { T.win(`<div class="face">${face(x)}<b>${x}</b></div>`, onward); Voice.say(`You drew ${x === 'oval' ? 'an' : 'a'} ${x}!`); }
-      if (set === 0) { T.win(`<div class="tens few"><b>${x}</b><div>${x > 10 ? dots(10, '#7fbaf8') + dots(x - 10, '#ff97c4', .4) : dots(x, '#7fbaf8')}</div></div>`, onward); Voice.say(String(x)); }
+      if (set === 1) { T.win(`<div class="face">${face(x)}<b>${x}</b></div>`, onward); Voice.say(`You drew ${x === 'oval' ? 'an' : 'a'} ${x}!`, false, ['trace-drew-' + x]); }
+      if (set === 0) { T.win(`<div class="tens few"><b>${x}</b><div>${x > 10 ? dots(10, '#7fbaf8') + dots(x - 10, '#ff97c4', .4) : dots(x, '#7fbaf8')}</div></div>`, onward); say(); }
       if (all) App.confetti();
     }, 700);
     later(onward, 3300);

@@ -56,7 +56,7 @@ const Match = (() => {
     color(n) {
       const T = mix(THINGS);
       if (level === 2) { const S = mix(SHADES).slice(0, 3).flat(), t = T.find(x => x !== THINGS[7]); return twin(mix(S).slice(0, n - 1).map(k => ({ key: k, art: () => t(k) }))); }
-      const list = twin(mix(level ? Object.keys(COLORS) : CLEAR).slice(0, n - 1).map(k => ({ key: k, say: k })));
+      const list = twin(mix(level ? Object.keys(COLORS) : CLEAR).slice(0, n - 1).map(k => ({ key: k, say: k, clip: ['match-' + k] })));
       return list.map((x, i) => ({ ...x, art: () => T[level ? i % T.length : 0](COLORS[x.key]) }));
     },
     shape(n) {
@@ -66,18 +66,18 @@ const Match = (() => {
         return twin([...seen].map(([key, m]) => ({ key, art: () => monster(m) })));
       }
       const names = Object.keys(SHAPES), cols = mix(Object.values(COLORS)), col = COLORS[one(CLEAR)];
-      return twin(mix(level ? names : names.slice(0, 7)).slice(0, n - 1).map(k => ({ key: k, say: k }))).map((x, i) => ({ ...x, art: () => p(SHAPES[x.key], f(level ? cols[i % cols.length] : col)) })); // easy: all one color. medium: every color different
+      return twin(mix(level ? names : names.slice(0, 7)).slice(0, n - 1).map(k => ({ key: k, say: k, clip: ['match-' + k] }))).map((x, i) => ({ ...x, art: () => p(SHAPES[x.key], f(level ? cols[i % cols.length] : col)) })); // easy: all one color. medium: every color different
     },
     letter(n) {
       const col = one(PAPER), say = a => Letters.NAME[a.charCodeAt(0) - 65];
-      if (level === 2) { const a = one([...PAIRS]), rest = mix([...SOLO].filter(x => x !== a)).slice(0, n - 2); return [[a, a], [a, a.toLowerCase()], ...rest.map(x => [x, any(3) ? x.toLowerCase() : x])].map(([k, t]) => ({ key: k, win: say(k), art: () => tileArt(t, col) })); }
+      if (level === 2) { const a = one([...PAIRS]), rest = mix([...SOLO].filter(x => x !== a)).slice(0, n - 2); return [[a, a], [a, a.toLowerCase()], ...rest.map(x => [x, any(3) ? x.toLowerCase() : x])].map(([k, t]) => ({ key: k, win: say(k), won: ['letter-' + k.toLowerCase()], art: () => tileArt(t, col) })); }
       const L = level ? mix([...'ABCDEFGHIJKLMNOPQRSTUVWXYZ']) : mix(FAR).map(g => one([...g]));
-      return twin(L.slice(0, n - 1).map(k => ({ key: k, say: say(k), art: () => tileArt(k, col) })));
+      return twin(L.slice(0, n - 1).map(k => ({ key: k, say: say(k), clip: ['letter-' + k.toLowerCase()], art: () => tileArt(k, col) })));
     },
     number(n) {
       const col = one(PAPER); let L = mix([...(level ? '0123456789' : '01234578')]);
       if (level === 2) { const d = mix([...'123456789']).slice(0, 4); L = mix(d.flatMap(a => d.map(b => a + b))); } // the same four digits, swapped around
-      return twin(L.slice(0, n - 1).map(k => ({ key: k, say: k, art: () => tileArt(k, col) })));
+      return twin(L.slice(0, n - 1).map(k => ({ key: k, say: k, clip: Voice.num('match-num-', k), art: () => tileArt(k, col) })));
     },
   };
   const twin = list => [...list, { ...list[any(list.length)] }]; // copy one of them, so exactly two match
@@ -131,7 +131,7 @@ const Match = (() => {
     if (busy) return; const x = items[i]; nudge();
     if (first === x) { first = null; x.el.classList.remove('on'); SND.play('tap'); return; }
     x.el.classList.add('on');
-    if (!first) { first = x; SND.play('bubble'); if (x.say) Voice.say(x.say); return; }
+    if (!first) { first = x; SND.play('bubble'); if (x.say) Voice.say(x.say, false, x.clip); return; }
     const a = first; first = null;
     if (a.key !== x.key) { // no match: both shake their heads and sit back down
       busy = true; misses++; SND.play('nope'); [a, x].forEach(q => q.el.classList.add('no2'));
@@ -141,9 +141,10 @@ const Match = (() => {
     const B = $('.pile'), W = B.clientWidth, H = B.clientHeight, k = Math.min(1.5, W * .4 / x.s, H * .8 / x.s), side = a.x <= x.x ? [a, x] : [x, a];
     items.forEach(q => q.el.classList.remove('psst')); items.filter(q => q !== a && q !== x).forEach(q => q.el.classList.add('away'));
     side.forEach((q, j) => { q.el.classList.add('pair'); q.el.style.transform = `translate(${W / 2 + (j ? 1 : -1) * x.s * k * .56 - q.x}px,${H / 2 - q.y}px) scale(${k})`; });
-    Voice.say((x.say || x.win ? (x.say || x.win) + '! ' : '') + 'They match!');
+    const clips = [...(x.clip || x.won || []), 'match-yes'];
+    Voice.say((x.say || x.win ? (x.say || x.win) + '! ' : '') + 'They match!', false, clips);
     if (stars >= 5) { SND.play('big'); App.confetti(); } else SND.play('yay');
-    later(next, stars >= 5 ? 3400 : 2200);
+    later(next, Math.max(stars >= 5 ? 3400 : 2200, Voice.length(clips) + 300));
   }
   return { open, close, resize: () => { if (root && items.length && !busy) lay(); }, monster, shape: (k, col) => p(SHAPES[k], f(col)), _state: () => ({ kind, level, stars, prev, items, busy, misses }), _make: (k, l, n) => { const o = level; level = l; const x = MAKE[KINDS[k]](n); level = o; return x; } };
 })();

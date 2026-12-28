@@ -11,6 +11,7 @@ const Counting = (() => {
   const pic = n => art[n] || (art[n] = `url("data:image/svg+xml,${encodeURIComponent(tidy(PIC(n)))}")`);
   const word = (t, size) => `<svg viewBox="0 0 100 100" aria-hidden="true"><text x="50" y="${50 + size * .36}" font-family="ui-rounded,'SF Pro Rounded',Nunito,'Trebuchet MS',sans-serif" font-weight="900" font-size="${size}" text-anchor="middle" fill="#2a1f3d">${t}</text></svg>`;
 
+  const total = () => Voice.say(String(k * step), false, Voice.num('count-num-', k * step)), intro = () => Voice.say(`Count by ${NAME[step - 1]}!`, false, ['count-by-' + NAME[step - 1]]);
   function open(el) {
     root = el; step = 1; mode = 0; done.clear();
     root.innerHTML = `<header class="bar"><button class="b home" data-go="home" aria-label="Home">${ICON('home')}</button><button class="b" id="cVoice"></button>
@@ -30,7 +31,7 @@ const Counting = (() => {
     // one tap is one count; holding the button down keeps counting
     $('.ctl').addEventListener('pointerdown', e => { if (!e.target.closest('[data-do=add]') || busy) return; e.preventDefault(); letGo(); add(); hold = setTimeout(function more() { if (busy || document.hidden) return; add(); hold = setTimeout(more, 850); }, 850); });
     ['pointerup', 'pointercancel', 'pointerleave'].forEach(n => $('.ctl').addEventListener(n, letGo)); $('.ctl').oncontextmenu = e => e.preventDefault();
-    Voice.button($('#cVoice'), () => Voice.say(k ? String(k * step) : `Count by ${NAME[step - 1]}!`)); start();
+    Voice.button($('#cVoice'), () => k ? total() : intro()); start();
   }
   const letGo = () => clearTimeout(hold);
   function close() { stop(); Voice.hush(); }
@@ -41,7 +42,7 @@ const Counting = (() => {
     root.querySelectorAll('.tab').forEach((b, i) => b.classList.toggle('on', i === mode)); T.chips(root, step - 1, new Set([...done].map(x => x - 1)));
     $('.heap').className = 'board2 heap m' + mode; $('.stack').classList.remove('party'); $('.stack').style.setProperty('--pic', pic(THING[step]));
     $('.stack').innerHTML = `<div class="hundred">${'<i></i>'.repeat(100)}</div>`;
-    Voice.say(`Count by ${NAME[step - 1]}!`);
+    intro();
     if (mode === 1) group(); // one group to start from
     ask();
   }
@@ -52,7 +53,7 @@ const Counting = (() => {
   }
   const sum = got => { $('.sum').innerHTML = `<span>${(got ? k - 1 : k) * step}</span> <em class="${(got ? k : k + 1) % 2 ? 'odd' : 'even'}">+ ${step}</em> = <span>${got ? k * step : '?'}</span>`; };
   function add() {
-    group(); sum(true); SND.count(k); Voice.say(String(k * step)); if (k * step >= 50 && (k - 1) * step < 50) later(() => SND.play('yay'), 250); if (k === last()) win();
+    group(); sum(true); SND.count(k); total(); if (k * step >= 50 && (k - 1) * step < 50) later(() => SND.play('yay'), 250); if (k === last()) win();
   }
   // the next turn: a button to tap, three numbers to pick from, or a number to write
   function ask() {
@@ -73,7 +74,7 @@ const Counting = (() => {
   function win() {
     busy = true; letGo(); done.add(step); T.chips(root, step - 1, new Set([...done].map(x => x - 1)));
     later(() => {
-      if (writing) { T.close(); writing = false; } SND.play('big'); App.confetti(); Voice.say(`You counted by ${NAME[step - 1]}!`); $('.stack').classList.add('party');
+      if (writing) { T.close(); writing = false; } SND.play('big'); App.confetti(); Voice.say(`You counted by ${NAME[step - 1]}!`, false, ['count-did-' + NAME[step - 1]]); $('.stack').classList.add('party');
       $('.ctl').innerHTML = `<div class="fin"><button class="b big" data-do="again" aria-label="Count again">${ICON('undo')}</button><button class="b big go" data-do="next" aria-label="Count by the next number">${PIC('next')}</button></div>`;
     }, 1100);
   }
