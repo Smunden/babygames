@@ -12,6 +12,7 @@ const Counting = (() => {
   const word = (t, size) => `<svg viewBox="0 0 100 100" aria-hidden="true"><text x="50" y="${50 + size * .36}" font-family="ui-rounded,'SF Pro Rounded',Nunito,'Trebuchet MS',sans-serif" font-weight="900" font-size="${size}" text-anchor="middle" fill="#2a1f3d">${t}</text></svg>`;
 
   const total = () => Voice.say(String(k * step), false, Voice.num('count-num-', k * step)), intro = () => Voice.say(`Count by ${NAME[step - 1]}!`, false, ['count-by-' + NAME[step - 1]]);
+  const wait = ms => Math.max(ms, Voice.length(Voice.num('count-num-', k * step)) + 80); // let the number be said before moving on
   function open(el) {
     root = el; step = 1; mode = 0; done.clear();
     root.innerHTML = `<header class="bar"><button class="b home" data-go="home" aria-label="Home">${ICON('home')}</button><button class="b" id="cVoice"></button>
@@ -29,7 +30,7 @@ const Counting = (() => {
       if (b.dataset.n) answer(b);
     };
     // one tap is one count; holding the button down keeps counting
-    $('.ctl').addEventListener('pointerdown', e => { if (!e.target.closest('[data-do=add]') || busy) return; e.preventDefault(); letGo(); add(); hold = setTimeout(function more() { if (busy || document.hidden) return; add(); hold = setTimeout(more, 850); }, 850); });
+    $('.ctl').addEventListener('pointerdown', e => { if (!e.target.closest('[data-do=add]') || busy) return; e.preventDefault(); letGo(); add(); hold = setTimeout(function more() { if (busy || document.hidden) return; add(); hold = setTimeout(more, wait(850)); }, wait(850)); });
     ['pointerup', 'pointercancel', 'pointerleave'].forEach(n => $('.ctl').addEventListener(n, letGo)); $('.ctl').oncontextmenu = e => e.preventDefault();
     Voice.button($('#cVoice'), () => k ? total() : intro()); start();
   }
@@ -76,7 +77,7 @@ const Counting = (() => {
     later(() => {
       if (writing) { T.close(); writing = false; } SND.play('big'); App.confetti(); Voice.say(`You counted by ${NAME[step - 1]}!`, false, ['count-did-' + NAME[step - 1]]); $('.stack').classList.add('party');
       $('.ctl').innerHTML = `<div class="fin"><button class="b big" data-do="again" aria-label="Count again">${ICON('undo')}</button><button class="b big go" data-do="next" aria-label="Count by the next number">${PIC('next')}</button></div>`;
-    }, 1100);
+    }, wait(1100));
   }
   function resize() { if (root && root.offsetParent !== null && up !== View.tall()) { up = View.tall(); if (writing && !busy) ask(); } }
   return { open, close, resize, _state: () => ({ step, mode, k, busy, writing, done: [...done], ...T._state() }) };
