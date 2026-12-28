@@ -16,11 +16,16 @@ button:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}button:dis
 .bar{height:18px;border:4px solid var(--ink);border-radius:10px;background:#fff;overflow:hidden;margin:4px 0 10px}.bar i{display:block;height:100%;background:#ffc93c}
 h2{font-size:18px;margin:16px 0 6px}.chips{display:flex;flex-wrap:wrap;gap:7px}.chips button{min-height:44px;padding:4px 11px;border-width:3px;border-radius:12px;box-shadow:none;font-size:16px}.chips .did{background:#ffe27a}.chips .now{background:var(--ink);color:#fff}
 #save{width:100%;background:#ffc93c}.small{font-size:15px}
+#line small{display:block;font-size:18px;font-weight:600;margin-top:6px}
 #msg.noisy{background:#ffe27a;border:3px solid #2a1f3d;border-radius:14px;padding:8px 12px;font-weight:700}
 .room{background:#fffdf6;border:4px solid var(--ink);border-radius:20px;padding:12px;margin:12px 0;text-align:center}.room p{margin:10px 0 0;font-weight:600}
 .room.hush{background:#cfe3ff}.room.talk{background:#a9ecb0}.room.good{background:#d8f7d4}.room.fair{background:#fff2b0}.room.bad{background:#ffd0c4}.room.hush p,.room.talk p{font-size:24px;font-weight:900;line-height:1.2}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}.top h1{margin:0}#share{flex:none;min-height:46px;padding:6px 16px}
+.send{background:#fffdf6;border:4px solid var(--ink);border-radius:20px;padding:14px;margin:0 0 12px;display:grid;gap:10px}.send[hidden]{display:none}.send label{font-weight:800}.send p{margin:0;font-weight:600}.send p:empty{display:none}
+select{font:inherit;font-weight:700;color:var(--ink);background:#fff;border:4px solid var(--ink);border-radius:14px;padding:10px;min-height:52px;width:100%}#go{background:#ffc93c}
 </style></head><body><main>
-<h1>Record your voice</h1>
+<div class="top"><h1 id="title">Record your voice</h1><button id="share" aria-expanded="false">Share</button></div>
+<div class="send" id="send" hidden><label for="which">What should they record?</label><select id="which"></select><button id="go">Send the link</button><p id="smsg" aria-live="polite"></p></div>
 <p>Find a quiet room and hold the phone about a hand away. Tap the red button, wait for it to turn green, say the line, then tap again to stop.</p>
 <div class="room"><button id="test">Test my room first</button><p id="tmsg" aria-live="polite">It takes 6 seconds and doesn’t save anything.</p></div>
 <div class="bar" aria-hidden="true"><i id="fill"></i></div>
@@ -41,8 +46,9 @@ const abc = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'];
 const NUM = [...nums, ...'thirty forty fifty sixty seventy eighty ninety'.split(' ')], VAL = i => i < 21 ? i : (i - 18) * 10;
 const numbers = (pre, keep) => NUM.map((w, i) => [pre + VAL(i), w, String(VAL(i))]).filter((_, i) => keep(VAL(i)));
 const shapes = typeof TRACE_SHAPES === 'undefined' ? 'circle square triangle rectangle oval diamond star heart'.split(' ') : TRACE_SHAPES; // in case an older word list is still saved on this phone
+const HINT = { read: 'rhymes with seed', wind: 'rhymes with pinned', close: 'rhymes with nose', use: 'rhymes with shoes' }; // words that can be said two ways
 const by = 'ones twos threes fours fives sixes sevens eights nines tens'.split(' ');
-const SETS = [
+let SETS = [
   ['Letters: the names', abc.map(a => ['letter-' + a.toLowerCase(), a, a])],
   ['Letters: the words', abc.map((a, i) => ['word-' + a.toLowerCase(), `${a} is for ${words[i]}`, words[i]])],
   ['Tracing numbers: numbers', numbers('trace-num-', v => v > 0 && v < 21)],
@@ -55,12 +61,16 @@ const SETS = [
   ['Telling time: words', [['oclock', 'o’clock', 'o’clock'], ['oh', 'oh (as in three oh five)', 'oh']].map(([k, s, l]) => ['time-' + k, s, l])],
   ...SPELL.map(l => [`Spelling: ${l.name} letter words`, l.words.map(w => ['spell-' + w, w, w])]),
 ];
-SETS.push(['Reading: words (only heard when a child taps one for help)', READ.all().map(w => ['read-' + w.replace("'", ''), w, w])]);
+SETS.push(['Reading: words (only heard when a child taps one for help)', READ.all().map(w => ['read-' + w.replace("'", ''), w + (HINT[w] ? ` (${HINT[w]})` : ''), w])]);
 SETS.push(['Reading: moving up a level', READ.levels.slice(1).map(n => ['up-' + n.toLowerCase(), `You are a great reader! Do you want to try ${n.toLowerCase()} words?`, `Try ${n.toLowerCase()} words?`])]);
 SETS.push(['Matching: colors, shapes and “They match!”', [...MATCH_WORDS.map(w => ['match-' + w, w, w]), ['match-yes', 'They match!', 'They match!']]]);
 SETS.push(['Matching: letters', abc.map(a => ['match-letter-' + a.toLowerCase(), a, a])]);
 SETS.push(['Matching: numbers', numbers('match-num-', v => v !== 10)]);
-const ALL = SETS.flatMap(s => s[1]), got = {};
+// a link ending in ?game=reading shows only that game's lines
+const slug = t => t.toLowerCase().replace(/[^a-z]+/g, '-'), gameOf = s => s[0].split(':')[0], GAMES = [...new Set(SETS.map(gameOf))].map(g => [g, SETS.filter(s => gameOf(s) === g).reduce((n, s) => n + s[1].length, 0)]);
+const only = GAMES.find(([g]) => slug(g) === new URLSearchParams(location.search).get('game')), total = SETS.reduce((n, s) => n + s[1].length, 0);
+if (only) { SETS = SETS.filter(s => gameOf(s) === only[0]); $('title').textContent = `Record your voice: ${only[0]}`; }
+const ALL = SETS.flatMap(s => s[1]), got = {}, FILE = `poodle-doodle-voices${only ? '-' + slug(only[0]) : ''}.zip`;
 let at = 0, mic = null, rec = null, ac = null, state = 'idle', limit = 0, playing = null;
 
 // recordings are kept in this browser so nothing is lost if the page closes
@@ -69,8 +79,8 @@ const put = (k, v) => db().then(d => { d.transaction('clips', 'readwrite').objec
 const load = () => db().then(d => new Promise(ok => { const q = d.transaction('clips').objectStore('clips').openCursor(); q.onsuccess = () => { const c = q.result; if (c) { got[c.key] = c.value; c.continue(); } else ok(); }; q.onerror = ok; })).catch(() => {});
 
 function show(msg = '') {
-  const [id, say] = ALL[at], n = Object.keys(got).length;
-  $('line').textContent = say; $('msg').textContent = msg; $('msg').className = msg.startsWith('Saved, but') ? 'noisy' : ''; $('fill').style.width = n / ALL.length * 100 + '%';
+  const [id, say] = ALL[at], n = ALL.filter(c => got[c[0]]).length;
+  const [word, note] = say.replace(')', '').split(' ('); $('line').innerHTML = `<span>${word}${note ? `<small>${note}</small>` : ''}</span>`; $('msg').textContent = msg; $('msg').className = msg.startsWith('Saved, but') ? 'noisy' : ''; $('fill').style.width = n / ALL.length * 100 + '%';
   $('play').disabled = !got[id] || state !== 'idle'; $('prev').disabled = !at || state !== 'idle'; $('next').disabled = state !== 'idle'; $('save').disabled = !n || state !== 'idle';
   $('save').textContent = `Save my recordings (${n} of ${ALL.length})`;
   $('test').disabled = state !== 'idle'; $('rec').disabled = state === 'test'; $('rec').className = state === 'on' ? 'on' : state === 'idle' ? '' : 'wait'; $('rec').textContent = { idle: got[id] ? 'Record again' : 'Record', wait: 'Wait…', on: 'Speak, then tap', work: 'Wait…', test: 'Wait…' }[state];
@@ -154,9 +164,19 @@ function zip() {
   return new Blob([...parts, ...dir, end], { type: 'application/zip' });
 }
 $('save').onclick = async () => {
-  const b = zip(), file = new File([b], 'poodle-doodle-voices.zip', { type: 'application/zip' });
+  const b = zip(), file = new File([b], FILE, { type: 'application/zip' });
   try { if (matchMedia('(pointer:coarse)').matches && navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file] }); return; } } catch (e) { if (e.name === 'AbortError') return; }
-  const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = file.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 9000); show('Look for poodle-doodle-voices.zip in your downloads.');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = file.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 9000); show(`Look for ${FILE} in your downloads.`);
+};
+// send this page to someone else, opened to just the game they are recording
+$('which').innerHTML = `<option value="">Everything (${total} lines)</option>` + GAMES.map(([g, n]) => `<option value="${slug(g)}"${only && only[0] === g ? ' selected' : ''}>${g} (${n} lines)</option>`).join('');
+$('share').onclick = () => { const s = $('send'); s.hidden = !s.hidden; $('share').setAttribute('aria-expanded', String(!s.hidden)); $('smsg').textContent = ''; };
+$('which').onchange = () => { $('smsg').textContent = ''; };
+$('go').onclick = async () => {
+  const k = $('which').value, g = GAMES.find(x => slug(x[0]) === k), url = location.origin + location.pathname + (k ? '?game=' + k : '');
+  const text = `Here’s the page to record ${g ? `the ${g[0]} lines` : 'the voices'} for Poodle Doodle. Open it in Safari or Chrome and test your room first. When you’re done, tap Save my recordings and send me the file.`;
+  try { if (navigator.share) { await navigator.share({ title: 'Record voices for Poodle Doodle', text, url }); return; } } catch (e) { if (e.name === 'AbortError') return; }
+  try { await navigator.clipboard.writeText(text + ' ' + url); $('smsg').textContent = 'Copied! Paste it into a text or email.'; } catch (_) { $('smsg').textContent = 'Copy this link: ' + url; }
 };
 document.addEventListener('visibilitychange', () => { if (document.hidden && state === 'idle') micOff(); });
 show(); load().then(() => { const i = ALL.findIndex(c => !got[c[0]]); at = i < 0 ? 0 : i; show(); });
