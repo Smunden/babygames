@@ -268,7 +268,7 @@ header.bar{padding-top:max(8px,var(--st))}footer.bar{padding-bottom:max(8px,var(
 .b.lv{width:auto;min-width:50px;padding:0 8px;font-weight:800;font-size:18px;white-space:nowrap}.short .b.lv{min-width:46px;padding:0 5px;font-size:16px}.large .b.lv{font-size:25px;min-width:78px}
 .short .levels{gap:6px}
 .spell{justify-content:space-evenly;align-items:center;padding:8px 12px;gap:6px}
-.cue{display:flex;align-items:center;justify-content:center;gap:22px}.cue .big{border-radius:50%}.cue #sHear{background:#fff2b0}
+.cue{display:flex;align-items:center;justify-content:center;gap:22px}.cue .big{border-radius:50%}.cue #sHear{background:#fff2b0}#sPeek{animation:popin .35s}#sPeek.later,.shown:empty:has(+.later){display:none}
 .shown{min-width:150px;height:78px;display:grid;place-items:center}.shown svg{height:78px;width:78px}.shown.peek{font-size:44px;font-weight:900;letter-spacing:.06em}
 .slots,.tiles2{display:flex;justify-content:center;gap:9px;width:100%}
 .slot,.tl{flex:0 1 66px;height:62px;border-radius:16px;font-weight:900;font-size:38px;line-height:1;padding:0 0 5px}

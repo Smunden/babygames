@@ -37,6 +37,7 @@ const Spelling = (() => {
     draw(); later(hear, 350);
   }
   function draw() {
+    root.querySelector('#sPeek').classList.toggle('later', misses < 3); // the peek button shows up after the third wrong try at a word
     root.querySelector('.slots').innerHTML = slots.map((s, i) => `<button class="slot${s.ok ? ' ok' : ''}${s.bad ? ' bad' : ''}" data-s="${i}" aria-label="Letter ${i + 1}">${s.t < 0 ? '' : tiles[s.t].c}</button>`).join('');
     const at = slots.findIndex(s => s.t < 0), help = misses >= 2 && at >= 0 ? tiles.findIndex(t => !t.used && t.c === word[at]) : -1; // after two misses the next letter glows
     root.querySelector('.tiles2').innerHTML = tiles.map((t, i) => `<button class="tl${t.used ? ' used' : ''}${i === help ? ' glow' : ''}" data-t="${i}"${t.used ? ' disabled' : ''}>${t.c}</button>`).join('');
