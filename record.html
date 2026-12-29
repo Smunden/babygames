@@ -34,7 +34,7 @@ h2{font-size:18px;margin:16px 0 6px}.chips{display:flex;flex-wrap:wrap;gap:7px}.
 <button id="save">Save my recordings</button>
 <p class="small" style="margin-top:12px">The microphone is only on during the room test and while you record a line, and everything stays on this device until you save the file. You can stop and come back later in this same browser. Anything you skip will keep the phone’s own voice.</p>
 <div id="list"></div>
-</main><script src="words.js?v=45"></script><script src="stories.js?v=45"></script><script>
+</main><script src="words.js?v=46"></script><script src="stories.js?v=46"></script><script>
 {
 const $ = i => document.getElementById(i), RATE = 24000, QUIET = 15; // QUIET: the voice should be at least this many decibels louder than the room
 const words = 'apple ball cat duck egg fish guitar house ice_cream jam kite lamb moon nest octopus pig queen robot sun tree umbrella van watermelon xylophone yarn zebra'.split(' ').map(w => w.replace('_', ' '));
@@ -61,6 +61,7 @@ let SETS = [
   ['Telling time: words', [['oclock', 'o’clock', 'o’clock'], ['oh', 'oh (as in three oh five)', 'oh']].map(([k, s, l]) => ['time-' + k, s, l])],
   ...SPELL.map(l => [`Spelling: ${l.name} letter words`, l.words.map(w => ['spell-' + w, w, w])]),
 ];
+if (typeof CHEERS !== 'undefined') SETS.push(['Music: cheers after a song', CHEERS.map(c => [c.clip, c.say, c.say])]);
 SETS.push(['Reading: words (only heard when a child taps one for help)', READ.all().map(w => ['read-' + w.replace("'", ''), w + (HINT[w] ? ` (${HINT[w]})` : ''), w])]);
 SETS.push(['Reading: moving up a level', READ.levels.slice(1).map(n => ['up-' + n.toLowerCase(), `You are a great reader! Do you want to try ${n.toLowerCase()} words?`, `Try ${n.toLowerCase()} words?`])]);
 SETS.push(['Matching: colors, shapes and “They match!”', [...MATCH_WORDS.map(w => ['match-' + w, w, w]), ['match-yes', 'They match!', 'They match!']]]);

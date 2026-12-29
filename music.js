@@ -55,7 +55,7 @@ const Music = (() => {
     pick(inst);
   }
   function close() { letGo(); setBeat(false); stopTimers(); if (rec) toggleRec(); song = null; cancelAnimationFrame(raf); raf = 0; }
-  function stopTimers() { timers.forEach(clearTimeout); timers = []; playing = busy = false; SND.synthOff(); }
+  function stopTimers() { timers.forEach(clearTimeout); timers = []; playing = busy = false; SND.synthOff(); Voice.hush(); }
 
   function pick(i) {
     if (song && (i === 'funny' || (i === 'guitar' && song.id === 'boat'))) endSong();
@@ -182,11 +182,18 @@ const Music = (() => {
     const n = song.notes[step][0], el = stage.querySelector(`[data-n="${n}"],[data-s="${n}"]`);
     if (el) { if (repeat) void el.offsetWidth; el.classList.add('next'); }
   }
-  // when a song is done the instrument plays the whole tune back as a reward
+  // ten cheers in a mixed-up order; each is heard once before any comes around again, and never the same one twice in a row
+  let cheers = [], lastCheer = null;
+  function nextCheer() {
+    if (!cheers.length) { cheers = CHEERS.map(c => [Math.random(), c]).sort((a, b) => a[0] - b[0]).map(x => x[1]); if (cheers[0] === lastCheer) cheers.push(cheers.shift()); }
+    return lastCheer = cheers.shift();
+  }
+  // when a song is done: a little fanfare, a cheer, and then the instrument plays the whole tune back as a reward
   function finish() {
     busy = true; light(); const s = song;
     timers.push(setTimeout(() => { SND.play('big'); App.confetti(); }, 450));
-    let t = 2000;
+    const c = nextCheer(); timers.push(setTimeout(() => Voice.say(c.say, false, [c.clip]), 1500));
+    let t = 1500 + (Voice.length([c.clip]) || 1500) + 400;
     s.notes.forEach(([n, d]) => { timers.push(setTimeout(() => hit(kind(), n, 'show', voice, d * s.ms * .7), t)); t += d * s.ms * .85; });
     timers.push(setTimeout(() => { busy = false; endSong(); }, t + 500));
   }

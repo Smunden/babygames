@@ -14,3 +14,6 @@ const MATCH_WORDS = 'red orange yellow green blue purple pink brown circle squar
 const TRACE_SHAPES = 'circle square triangle rectangle oval diamond star heart'.split(' ');
 // names for counting by 1s to 10s
 const COUNT_NAMES = 'ones twos threes fours fives sixes sevens eights nines tens'.split(' ');
+// what a child hears after finishing a song. The clip's name comes from the words: "Well done!" is cheer-well-done
+const CHEERS = ['Well done!', 'Great job!', 'Nice work!', 'You did it!', 'Way to go!', 'Bravo!', 'That was beautiful!', 'Awesome playing!', 'I love that song!', 'You’re a star!']
+  .map(t => ({ say: t, clip: 'cheer-' + t.toLowerCase().replace(/[^a-z ]/g, '').replace(/ /g, '-') }));
