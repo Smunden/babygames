@@ -439,24 +439,34 @@ body:not(.tall) .tens{flex-wrap:nowrap}body.large:not(.tall) .tens .ten i{width:
 
 /* name that note */
 #notes-room{background:#f1c4ee}.tab.abc{font-weight:900;font-size:17px}.large .tab.abc{font-size:25px}
-.notes{flex-direction:row}.nq{flex:0 0 36%;display:grid;grid-template:1fr auto/1fr 1fr;gap:10px;padding:12px;place-items:center;border-right:5px solid var(--ink)}.nw{grid-area:1/1/2/3;width:100%;height:100%;display:grid;place-items:center}#oPeek{grid-area:2/1}#oHear{grid-area:2/2}
+.notes{flex-direction:row}.nq{flex:0 0 36%;display:grid;grid-template:1fr auto/1fr 1fr;gap:10px;padding:12px;place-items:center;border-right:5px solid var(--ink)}.nw{grid-area:1/1/2/3;width:100%;height:100%;display:grid;place-items:center}
 .big2{font-weight:900;font-size:clamp(110px,40vmin,300px);line-height:1}
 .nw .opts{display:grid;grid-template-columns:1fr 1fr;gap:clamp(9px,2.8vmin,22px);width:min(100%,400px)}.nw .opt{padding:4px 0 8px;font-size:clamp(40px,14vmin,110px)}.nw .opt.hint{animation:hintx .5s infinite alternate}
 .np{flex:1;position:relative;background:var(--ink)}.np .key{touch-action:none}.np .key:nth-child(7){border-right:0}
 .np .key b{position:absolute;left:0;right:0;bottom:44px;text-align:center;font-weight:900;font-size:clamp(30px,8vmin,64px);line-height:1;opacity:0;pointer-events:none;z-index:5;transition:opacity .12s}.named .key b,.key.tell b{opacity:1}
 .np .key.yes{background:var(--k)}.np .key.yes b{animation:hopup .5s 2}.np .key.oops{animation:nah .3s}
 .np .key.next::before{top:auto;bottom:100px}.large .np .key.next::before{bottom:136px}
-.tall .notes{flex-direction:column}.tall .nq{flex:0 0 38%;grid-template:1fr/auto 1fr auto;padding:12px 14px;border-right:0;border-bottom:5px solid var(--ink)}.tall .nw{grid-area:1/2}.tall #oPeek{grid-area:1/1;align-self:end}.tall #oHear{grid-area:1/3;align-self:end}
+.tall .notes{flex-direction:column}.tall .nq{flex:0 0 38%;grid-template:1fr/auto 1fr auto;padding:12px 14px;border-right:0;border-bottom:5px solid var(--ink)}.tall .nw{grid-area:1/2}.tall #oHear{align-self:end}
 .tall:not(.large) #notes-room .five{margin:0 auto 0 0;gap:1px}.tall:not(.large) #notes-room .five span{width:min(21px,4.5vw)}
 /* the piano keeps the shape of a real keyboard (no long skinny keys), so the board is only as tall as it needs to be and sits in the middle */
 .nq{flex-basis:31%}.large .notes{flex:none;margin-block:auto}.large .np{aspect-ratio:1.6}
 .tall .notes{flex:none;margin-block:auto}.tall .np{flex:none;width:100%;aspect-ratio:1.55}.tall .nq{flex:none;height:39vmax;padding:14px}
 .tall .big2{font-size:clamp(150px,30vmax,400px)}.tall .nw .opts{gap:clamp(10px,3.4vmin,26px);width:100%}.tall .nw{padding:0 8px}.tall .nw .opt{padding:1.1vmax 0 1.6vmax;font-size:clamp(50px,9.5vmax,130px)}
 .tall:not(.large) .np .key.next::before{bottom:64px;width:26px;height:26px;margin:-13px}.tall:not(.large) .named .key.next::before,.tall:not(.large) .np .key.tell::before{display:none}
-/* the harder level: sharps and flats */
-#oHard{font-weight:900;font-size:27px;line-height:1}.large #oHard{font-size:40px}.notes sup{font-size:.62em;line-height:0;vertical-align:.42em;margin-left:.02em}
-.nq{grid-template-columns:1fr 1fr 1fr}.nw{grid-column:1/4}#oHard{grid-area:2/2}#oHear{grid-area:2/3}
-.tall .nq{grid-template:auto 1fr/auto 1fr auto}.tall .nw{grid-area:1/2/3/3}.tall #oHard{grid-area:1/1}.tall #oPeek{grid-area:2/1}.tall #oHear{grid-area:2/3}
+/* sharps and flats */
+.notes sup{font-size:.62em;line-height:0;vertical-align:.42em;margin-left:.02em}
+#oLevel{grid-area:2/1}#oHear{grid-area:2/2}
+.tall .nq{grid-template:auto 1fr/auto 1fr auto}.tall .nw{grid-area:1/2/3/3}.tall #oLevel{grid-area:1/1}.tall #oHear{grid-area:2/3}
 .hard .big2{font-size:clamp(80px,26vmin,190px)}.tall .hard .big2{font-size:clamp(110px,20vmax,260px)}.hard .nw .opt{font-size:clamp(32px,10vmin,76px)}.tall .hard .nw .opt{font-size:clamp(38px,6.6vmax,92px);line-height:1.5}
 .np .blk{--k:#ff6fae}.np .blk b{color:#fff;font-size:clamp(15px,4.2vmin,34px);line-height:1.15;bottom:20px}.np .blk.next b,.np .blk.yes b,.np .blk.hit b{color:var(--ink)}
-.notes:not(.hard) .blk b{opacity:0}.np .key.blk.next::before,.tall:not(.large) .np .key.blk.next::before{bottom:34px;width:22px;height:22px;margin:-11px;border-width:4px}.named .key.blk.next::before{display:none!important}
+.np .key.blk.next::before,.tall:not(.large) .np .key.blk.next::before{bottom:34px;width:22px;height:22px;margin:-11px;border-width:4px}.named .key.blk.next::before{display:none!important}
+/* levels: keys that aren't in play look faded, and the last stage takes away every color clue */
+.notes{position:relative}.np .key.off:not(.hit){background:#cfc8da}.np .blk.off:not(.hit){background:#8d83a0;box-shadow:inset 0 -14px 0 #a198b3}.np .key.off::after{visibility:hidden}.np .key.off b{opacity:0}
+.plain2 .np .key{--k:#ffc93c}.plain2 .np .key::after{visibility:hidden}
+#notes-room #oLevel{width:68px}#notes-room #oLevel svg{width:54px;height:auto}.large #notes-room #oLevel{width:98px}.large #notes-room #oLevel svg{width:80px}
+.opts.o3 .opt:last-child{grid-column:1/3;justify-self:center;width:calc(50% - 6px)}
+.lvls{position:absolute;inset:0;z-index:6;background:#fffdf6;display:grid;grid-template:repeat(2,minmax(0,1fr))/repeat(3,minmax(0,1fr));gap:clamp(10px,3vmin,26px);padding:clamp(12px,3.4vmin,30px)}
+.tall .lvls:not(.more2){grid-template:repeat(3,minmax(0,1fr))/repeat(2,minmax(0,1fr))}
+.lvc{border:5px solid var(--ink);border-radius:22px;background:#f6dcf4;box-shadow:0 5px 0 var(--ink);display:flex;align-items:center;justify-content:center;gap:4%;padding:6px;min-height:0;touch-action:none}.lvc:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}.lvc.on{background:#ffe27a}
+.lvc b{font-weight:900;font-size:clamp(24px,7vmin,54px);line-height:1}.lvc svg{flex:0 1 72%;min-width:0;max-height:86%}.tall .lvc{flex-direction:column;gap:6%}.tall .lvc svg{flex:0 1 auto;width:84%;max-height:66%}
+.lvls.more2{display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;text-align:center}.more2 p{margin:0}.upn{display:flex;align-items:center;justify-content:center;gap:clamp(8px,3vmin,24px)}.upn svg{width:clamp(110px,34vmin,260px)}.upn i{font-style:normal;font-weight:900;font-size:clamp(28px,8vmin,60px)}
