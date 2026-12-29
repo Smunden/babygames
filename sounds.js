@@ -8,7 +8,9 @@ const SND = (() => {
   // so a sound asked for too early waits here and plays as the finger lifts.
   const session = t => { try { if (navigator.audioSession) navigator.audioSession.type = t; } catch (_) {} };
   function stop() {
-    const old = ac; ac = null; spray = null; waiting = []; talking = []; if (!old) return;
+    const old = ac; ac = null; spray = null; waiting = []; talking = []; held.clear(); fading = [];
+    if (drums) { const d = drums; clearInterval(d.id); drums = null; if (d.tell) d.tell(); }
+    if (!old) return;
     old.onstatechange = null; session('auto'); try { const c = old.close(); if (c && c.catch) c.catch(() => {}); } catch (_) {}
   }
   function init(ctx) {
@@ -78,6 +80,56 @@ const SND = (() => {
     s.buffer = nb; b.type = 'bandpass'; b.Q.value = .6; b.frequency.setValueAtTime(flip ? 3000 : 3900, t); b.frequency.linearRampToValueAtTime(flip ? 4200 : 2900, t + .28);
     g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.26, t + .09); g.gain.linearRampToValueAtTime(.2, t + .17); g.gain.linearRampToValueAtTime(0, t + .29);
     s.connect(b); b.connect(g); g.connect(out); s.start(t, Math.random()); s.stop(t + .3);
+  }
+  // synthesizer: a note lasts for as long as it is held, or for dur seconds. v picks one of four sounds.
+  const held = new Map(); let spare = 0;
+  function synth(v, n, id, dur) {
+    if (!wake(() => synth(v, n, null, dur || .4))) return; // the finger is already lifting by the time this one can play
+    if (id == null) id = 'auto' + spare++; release(id);
+    const t = ac.currentTime, g = ac.createGain(), lp = ac.createBiquadFilter(), src = [], end = t + 15; // nothing can get stuck on for longer than this
+    const osc = (type, note, vol, cents = 0) => { const o = ac.createOscillator(), q = ac.createGain(); o.type = type; o.frequency.value = hz(note); o.detune.value = cents; q.gain.value = vol; o.connect(q); q.connect(lp); src.push(o); return o; };
+    const lfo = (type, rate, depth, to) => { const o = ac.createOscillator(), q = ac.createGain(); o.type = type; o.frequency.value = rate; q.gain.value = depth; o.connect(q); to.forEach(x => q.connect(x)); src.push(o); };
+    lp.type = 'lowpass'; let a = .006, vol = .2, fade = .1;
+    if (v === 0) { // space: two buzzy waves that open up like a rocket taking off
+      osc('sawtooth', n, .6, -8); osc('sawtooth', n, .6, 8); osc('sawtooth', n - 12, .35); lp.Q.value = 7; fade = .14;
+      lp.frequency.setValueAtTime(350, t); lp.frequency.exponentialRampToValueAtTime(4200, t + .16); lp.frequency.exponentialRampToValueAtTime(1500, t + .7);
+    } else if (v === 1) { // robot: hops between two octaves like an old video game
+      const o = osc('square', n, .7, 600); lfo('square', 9, 600, [o.detune]); lp.frequency.value = 3800; fade = .03; vol = .17;
+    } else if (v === 2) { // dreamy: swells in softly and floats away
+      const o = [osc('triangle', n, .7, -5), osc('triangle', n + 12, .35, 6), osc('sine', n + 7, .16), osc('sine', n, .5)]; lfo('sine', 4.5, 7, o.map(x => x.detune)); lp.frequency.value = 3000; a = .09; vol = .3; fade = .45;
+    } else { // underwater: a wobbling wah-wah
+      const o = osc('sawtooth', n, .7); osc('square', n - 12, .3); lp.Q.value = 9; lp.frequency.value = 1150; lfo('sine', 5.5, 850, [lp.frequency]); lfo('sine', 5.5, 22, [o.detune]); vol = .21; fade = .12;
+    }
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol * .72, t + a); lp.connect(g); g.connect(out);
+    src.forEach(o => { o.start(t); o.stop(end); }); held.set(id, { g, src, fade, a, t, vol, mine: ac });
+    if (dur) release(id, t + Math.max(dur, a + .02));
+  }
+  function release(id, at) {
+    const h = held.get(id); if (!h) return; held.delete(id); if (h.mine !== ac) return;
+    const now = Math.max(at || 0, ac.currentTime, h.t + h.a), end = now + h.fade * 5; // let the start of a quick tap be heard before it fades
+    h.g.gain.setTargetAtTime(0, now, h.fade); h.src.forEach(o => o.stop(end)); if (at) fading.push([h, end]);
+  }
+  let fading = [];
+  function synthOff() {
+    [...held.keys()].forEach(id => release(id));
+    if (ac) fading.forEach(([h, end]) => { if (h.mine === ac && end > ac.currentTime) { const t = ac.currentTime; h.g.gain.cancelScheduledValues(t); h.g.gain.setTargetAtTime(0, t, .04); } }); fading = [];
+  }
+  // a drum beat that keeps going until it is turned off; tell() hears about it when it stops by itself
+  let drums = null;
+  function beat(on, tell) {
+    if (drums) { clearInterval(drums.id); drums = null; }
+    if (!on || !wake(() => beat(on, tell))) return;
+    const mine = ac, d = drums = { tell, at: ac.currentTime + .04, k: 0 }, STEP = 60 / 112 / 4;
+    const more = () => {
+      if (mine !== ac || drums !== d) return; const now = ac.currentTime; if (d.at < now) d.at = now + .02; fading = fading.filter(f => f[1] > now);
+      while (d.at < now + .25) {
+        const w = d.at - now, k = d.k++ % 16; d.at += STEP;
+        if (k === 0 || k === 6 || k === 8) tone('sine', [150, 48], .2, .6, w, { a: .003 });
+        if (k === 4 || k === 12) { noise('bandpass', 1900, .13, .42, w, .7, .003); tone('triangle', [230, 150], .08, .2, w); }
+        if (k % 2 === 0 || k === 15) noise('highpass', 7500, k % 4 === 2 ? .09 : .04, .16, w, 1, .002);
+      }
+    };
+    more(); d.id = setInterval(more, 80);
   }
   // plucked string
   function pluck(n) {
@@ -176,5 +228,5 @@ const SND = (() => {
   // rubbing sounds, spaced out so fast little hands don't turn them into a buzz
   const rub = n => { const t = Date.now(); if (t - lastRub < (n === 'comb' ? 340 : 130)) return; lastRub = t; play(n); };
   const play = n => { if (wake(() => play(n))) fx[n](); };
-  return { init, wake, talk, quiet, note: function ring(k, n) { if (wake(() => ring(k, n))) note(k, n); }, play, rub, water, balloon, count, funny, fx };
+  return { init, wake, talk, quiet, note: function ring(k, n) { if (wake(() => ring(k, n))) note(k, n); }, play, synth, release, synthOff, beat, rub, water, balloon, count, funny, fx };
 })();

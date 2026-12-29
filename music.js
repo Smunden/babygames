@@ -1,4 +1,4 @@
-// Music room: piano, xylophone, guitar and funny sounds, with light-up songs and a recorder.
+// Music room: piano, xylophone, guitar, synthesizer and funny sounds, with light-up songs and a recorder.
 const Music = (() => {
   const N = { C: 60, D: 62, E: 64, F: 65, G: 67, A: 69, B: 71, c: 72 };
   const RAIN = ['#ff5d4a', '#ff9f45', '#ffd23f', '#5ccb5f', '#2fb5c9', '#4a78e8', '#9a5fd6', '#ff6fae'];
@@ -17,12 +17,14 @@ const Music = (() => {
   ].map(([id, name, s, ms]) => ({ id, name, ms, notes: s.split(' ').map(x => [N[x[0]], +x.slice(1) || 1]) }));
   const OPEN = [43, 50, 55, 59, 62, 67];            // an open chord, so any strum sounds good
   const TUNE = [60, 62, 64, 65, 67, 69];            // used while a song is lit up
-  const INST = ['piano', 'xylo', 'guitar', 'funny'];
-  const LABEL = { piano: 'Piano', xylo: 'Xylophone', guitar: 'Guitar', funny: 'Funny sounds' };
+  const INST = ['piano', 'xylo', 'guitar', 'synth', 'funny'];
+  const VOICE = [['rocket', 'Space sound', '#ff8a3c'], ['robot', 'Robot sound', '#5cc8f0'], ['rainbow', 'Dreamy sound', '#ff9fca'], ['octopus', 'Underwater sound', '#7fdc8a']];
+  const LABEL = { piano: 'Piano', xylo: 'Xylophone', guitar: 'Guitar', synth: 'Synthesizer', funny: 'Funny sounds' };
   const TILE = ['#ff5d4a', '#ffc93c', '#45c46b', '#3aa0f0', '#a15fd6', '#ff8a3c'];
 
   let root, stage, inst = 'piano', song = null, step = 0, rec = null, tape = [], timers = [], playing = false, busy = false;
-  let strs = [], raf = 0;
+  let strs = [], raf = 0, voice = 0, beat = false;
+  const held = new Map(); // synthesizer keys being held down, by finger
   try { tape = JSON.parse(localStorage.getItem('tape')) || []; } catch (_) {}
 
   function open(el) {
@@ -51,21 +53,22 @@ const Music = (() => {
     pointers();
     pick(inst);
   }
-  function close() { stopTimers(); if (rec) toggleRec(); song = null; cancelAnimationFrame(raf); raf = 0; }
-  function stopTimers() { timers.forEach(clearTimeout); timers = []; playing = busy = false; }
+  function close() { letGo(); setBeat(false); stopTimers(); if (rec) toggleRec(); song = null; cancelAnimationFrame(raf); raf = 0; }
+  function stopTimers() { timers.forEach(clearTimeout); timers = []; playing = busy = false; SND.synthOff(); }
 
   function pick(i) {
     if (song && (i === 'funny' || (i === 'guitar' && song.id === 'boat'))) endSong();
-    inst = i;
+    inst = i; if (i !== 'synth' && !playing) setBeat(false);
     root.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.inst === i));
     render(); paintBar();
   }
   function render() {
-    root.classList.toggle('keysup', inst === 'piano'); stage.className = 'stage ' + inst; strs = [];
-    if (inst === 'piano') {
+    letGo(); root.classList.toggle('keysup', inst === 'piano' || inst === 'synth'); stage.className = 'stage ' + inst; strs = [];
+    if (inst === 'piano' || inst === 'synth') {
       // upright there is room for one octave of good-sized keys, plus the high C that Row Your Boat needs
-      const white = [60, 62, 64, 65, 67, 69, 71, 72, ...(View.tall() ? [] : [74, 76, 77, 79])], w = 100 / white.length;
-      stage.innerHTML = `<div class="keys">${white.map(n => `<div class="key" data-n="${n}" style="--k:${colorOf(n)};width:${w}%"></div>`).join('')}
+      const white = [60, 62, 64, 65, 67, 69, 71, 72, ...(View.tall() ? [] : inst === 'synth' ? [74, 76] : [74, 76, 77, 79])], w = 100 / white.length;
+      const panel = inst === 'piano' ? '' : `<div class="panel">${VOICE.map(([i, t, c], k) => `<button class="vb" data-v="${k}" style="--k:${c}" aria-label="${t}">${ICON.raw(i) ? ICON(i) : PIC(i)}</button>`).join('')}<button class="vb beat" data-beat style="--k:#ffc93c" aria-label="Drum beat">${ICON('drum')}</button></div>`;
+      stage.innerHTML = `${panel}<div class="keys">${white.map(n => `<div class="key" data-n="${n}" style="--k:${colorOf(n)};width:${w}%"></div>`).join('')}
         ${white.slice(0, -1).map((n, i) => white[i + 1] - n === 2 ? `<div class="key blk" data-n="${n + 1}" style="--k:#ffd84a;left:${(i + 1) * w - w * .3}%;width:${w * .6}%"></div>` : '').join('')}</div>`;
     } else if (inst === 'xylo') {
       stage.innerHTML = `<div class="bars"><i class="rail"></i><i class="rail two"></i>${Object.values(N).map((n, i) => `<div class="xb" data-n="${n}" style="--k:${colorOf(n)};--len:${96 - i * 6}%"><i></i><i></i></div>`).join('')}</div>`;
@@ -83,8 +86,26 @@ const Music = (() => {
     } else {
       stage.innerHTML = `<div class="pads">${Object.keys(SND.funny).map((n, i) => `<div class="pad" data-n="${n}" style="--k:${TILE[(i + (i / 3 | 0)) % 6]}" role="button" aria-label="${n}">${ICON(n)}</div>`).join('')}</div>`;
     }
-    light();
+    light(); paintPanel();
   }
+  function paintPanel() {
+    stage.querySelectorAll('[data-v]').forEach(b => { b.classList.toggle('on', +b.dataset.v === voice); b.setAttribute('aria-pressed', +b.dataset.v === voice); });
+    const b = stage.querySelector('[data-beat]'); if (b) { b.classList.toggle('on', beat); b.setAttribute('aria-pressed', beat); }
+  }
+  function setBeat(on) {
+    if (on === beat) return; beat = on; SND.beat(on, () => { beat = false; paintPanel(); }); if (stage) paintPanel();
+  }
+  // a button on the synthesizer: one of the sounds, or the drums
+  function press(b) {
+    if (b.dataset.v) { voice = +b.dataset.v; paintPanel(); SND.synth(voice, 72, null, .3); }
+    else { setBeat(!beat); if (rec) rec.ev.push([Date.now() - rec.t0, 'beat', beat ? 1 : 0]); }
+  }
+  // the note stops when the finger lifts or slides to another key
+  function lift(id) {
+    const h = held.get(id); if (!h) return; held.delete(id); SND.release(id); if (h.ev) h.ev[4] = Math.max(120, Date.now() - h.t0);
+    if (![...held.values()].some(o => o.el === h.el)) h.el.classList.remove('hit');
+  }
+  const letGo = () => [...held.keys()].forEach(lift);
 
   function wiggle() {
     let live = false;
@@ -97,21 +118,23 @@ const Music = (() => {
   const draw = (s, o) => { const d = `M0 ${s.y} Q${strs.W / 2} ${s.y + o * 2} ${strs.W} ${s.y}`; s.a.setAttribute('d', d); s.b.setAttribute('d', d); };
 
   // k: instrument, n: note, by: 'hand' when a child plays it
-  function hit(k, n, by) {
-    SND.note(k, n);
-    if (rec && by === 'hand') { if (rec.ev.length < 600) rec.ev.push([Date.now() - rec.t0, k, n]); }
+  // the synthesizer also needs v: which sound, and dur: how long in ms, or id: the finger holding it down
+  function hit(k, n, by, v, dur, id) {
+    if (k === 'beat') return setBeat(!!n);
+    if (k === 'synth') SND.synth(v || 0, n, id, id == null ? (dur || 300) / 1000 : 0); else SND.note(k, n);
+    if (rec && by === 'hand' && rec.ev.length < 600) { const ev = [Date.now() - rec.t0, k, n]; if (k === 'synth') { ev.push(v, 200); held.get(id).ev = ev; } rec.ev.push(ev); }
     if (k !== inst || !stage) return;
     if (k === 'guitar') {
       const s = strs.find(q => q.n === n); if (s) { s.amp = Math.min(16, strs.gap * .3); if (!raf) raf = requestAnimationFrame(wiggle); }
       const sp = stage.querySelector(`[data-s="${n}"]`); if (sp) flash(sp);
-    } else { const el = stage.querySelector(`[data-n="${n}"]`); if (el) flash(el); }
+    } else { const el = stage.querySelector(`[data-n="${n}"]`); if (el && id == null) flash(el, dur); }
     if (song && by === 'hand' && !busy && n === song.notes[step][0]) {
       step++;
       if (step >= song.notes.length) finish(); else light(true);
       paintBar();
     }
   }
-  const flash = el => { el.classList.remove('hit'); void el.offsetWidth; el.classList.add('hit'); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('hit'), 260); };
+  const flash = (el, ms) => { el.classList.remove('hit'); void el.offsetWidth; el.classList.add('hit'); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('hit'), Math.max(260, ms || 0)); };
 
   function pointers() {
     const at = new Map();
@@ -120,30 +143,35 @@ const Music = (() => {
       const [x, y] = View.pt(e), all = [...stage.querySelectorAll('[data-n]')];
       return all.sort((a, b) => b.classList.contains('blk') - a.classList.contains('blk')).find(el => { const r = View.rect(el); return x >= r.left && x < r.left + r.width && y >= r.top && y < r.top + r.height; }) || null;
     };
+    const down = (id, el) => { lift(id); clearTimeout(el._t); el.classList.add('hit'); held.set(id, { el, t0: Date.now() }); hit('synth', +el.dataset.n, 'hand', voice, 0, id); };
     const val = el => isNaN(el.dataset.n) ? el.dataset.n : +el.dataset.n;
     stage.addEventListener('pointerdown', e => {
       e.preventDefault(); try { e.target.releasePointerCapture(e.pointerId); } catch (_) {}
+      const b = e.target.closest('.vb'); if (b) return press(b);
       if (inst === 'guitar') {
         const y = View.within(e, stage)[1] - stage.clientTop; at.set(e.pointerId, y);
         const s = strs.reduce((a, b) => Math.abs(a.y - y) < Math.abs(b.y - y) ? a : b);
         if (Math.abs(s.y - y) < strs.gap * (song ? .5 : .32)) hit('guitar', s.n, 'hand');
-      } else { const el = find(e); at.set(e.pointerId, el); if (el) hit(inst, val(el), 'hand'); }
+      } else { const el = find(e); at.set(e.pointerId, el); if (el) { if (inst === 'synth') down(e.pointerId, el); else hit(inst, val(el), 'hand'); } }
     });
+    stage.addEventListener('click', e => { const b = e.target.closest('.vb'); if (b && !e.detail) press(b); }); // keyboards; fingers are handled above
     stage.addEventListener('pointermove', e => {
       if (!at.has(e.pointerId)) return;
       if (inst === 'guitar') {
         const y = View.within(e, stage)[1] - stage.clientTop, y0 = at.get(e.pointerId); at.set(e.pointerId, y);
         const x = strs.filter(s => (s.y > y0 && s.y <= y) || (s.y < y0 && s.y >= y));
         if (y < y0) x.reverse(); x.forEach(s => hit('guitar', s.n, 'hand'));
-      } else if (inst !== 'funny') { const el = find(e); if (el !== at.get(e.pointerId)) { at.set(e.pointerId, el); if (el) hit(inst, val(el), 'hand'); } }
+      } else if (inst !== 'funny') { const el = find(e); if (el !== at.get(e.pointerId)) { at.set(e.pointerId, el); if (inst === 'synth') { if (el) down(e.pointerId, el); else lift(e.pointerId); } else if (el) hit(inst, val(el), 'hand'); } }
     });
-    const up = e => at.delete(e.pointerId);
+    const up = e => { at.delete(e.pointerId); lift(e.pointerId); };
     ['pointerup', 'pointercancel', 'pointerleave'].forEach(t => stage.addEventListener(t, up));
+    // in case a phone loses track of a finger: no fingers on the screen means nothing is held
+    ['touchend', 'touchcancel'].forEach(t => stage.addEventListener(t, e => { if (!e.touches.length) letGo(); }));
   }
 
   function startSong(s) {
     stopTimers(); song = s; step = 0;
-    pick('piano'); // songs always start on the piano; kids can still switch instruments
+    pick(inst === 'synth' ? 'synth' : 'piano'); // songs start on the piano, or stay on the synthesizer; kids can still switch instruments
   }
   function endSong() { stopTimers(); song = null; step = 0; if (inst === 'guitar') render(); light(); paintBar(); }
   function light(repeat) {
@@ -157,22 +185,23 @@ const Music = (() => {
     busy = true; light(); const s = song;
     timers.push(setTimeout(() => { SND.play('big'); App.confetti(); }, 450));
     let t = 2000;
-    s.notes.forEach(([n, d]) => { timers.push(setTimeout(() => hit(inst, n, 'show'), t)); t += d * s.ms * .85; });
+    s.notes.forEach(([n, d]) => { timers.push(setTimeout(() => hit(inst, n, 'show', voice, d * s.ms * .7), t)); t += d * s.ms * .85; });
     timers.push(setTimeout(() => { busy = false; endSong(); }, t + 500));
   }
 
   function toggleRec() {
-    if (rec) { tape = rec.ev; rec = null; if (tape.length) { const t0 = tape[0][0]; tape = tape.map(([t, k, n]) => [t - t0, k, n]); } try { localStorage.setItem('tape', JSON.stringify(tape)); } catch (_) {} }
-    else { if (playing) togglePlay(); SND.wake(); rec = { t0: Date.now(), ev: [] }; }
+    letGo();
+    if (rec) { tape = rec.ev; rec = null; if (tape.length) { const t0 = tape[0][0]; tape = tape.map(([t, ...x]) => [t - t0, ...x]); } try { localStorage.setItem('tape', JSON.stringify(tape)); } catch (_) {} }
+    else { if (playing) togglePlay(); SND.wake(); rec = { t0: Date.now(), ev: [] }; if (beat) { setBeat(false); setBeat(true); rec.ev.push([0, 'beat', 1]); } }
     paintBar();
   }
   function togglePlay() {
     if (rec) toggleRec();
-    if (playing) { stopTimers(); light(); return paintBar(); }
+    if (playing) { stopTimers(); setBeat(false); light(); return paintBar(); }
     if (!tape.length) return;
-    if (song) endSong(); stopTimers(); playing = true; SND.wake();
-    tape.forEach(([t, k, n]) => timers.push(setTimeout(() => hit(k, n, 'tape'), t)));
-    timers.push(setTimeout(() => { playing = false; paintBar(); }, tape[tape.length - 1][0] + 700));
+    if (song) endSong(); stopTimers(); setBeat(false); playing = true; SND.wake();
+    tape.forEach(([t, k, n, v, dur]) => timers.push(setTimeout(() => hit(k, n, 'tape', v, dur), t)));
+    timers.push(setTimeout(() => { playing = false; setBeat(false); paintBar(); }, Math.max(...tape.map(e => e[0] + (e[4] || 0))) + 700));
     paintBar();
   }
   function paintBar() {
