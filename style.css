@@ -453,3 +453,10 @@ body:not(.tall) .tens{flex-wrap:nowrap}body.large:not(.tall) .tens .ten i{width:
 .tall .notes{flex:none;margin-block:auto}.tall .np{flex:none;width:100%;aspect-ratio:1.55}.tall .nq{flex:none;height:39vmax;padding:14px}
 .tall .big2{font-size:clamp(150px,30vmax,400px)}.tall .nw .opts{gap:clamp(10px,3.4vmin,26px);width:100%}.tall .nw{padding:0 8px}.tall .nw .opt{padding:1.1vmax 0 1.6vmax;font-size:clamp(50px,9.5vmax,130px)}
 .tall:not(.large) .np .key.next::before{bottom:64px;width:26px;height:26px;margin:-13px}.tall:not(.large) .named .key.next::before,.tall:not(.large) .np .key.tell::before{display:none}
+/* the harder level: sharps and flats */
+#oHard{font-weight:900;font-size:27px;line-height:1}.large #oHard{font-size:40px}.notes sup{font-size:.62em;line-height:0;vertical-align:.42em;margin-left:.02em}
+.nq{grid-template-columns:1fr 1fr 1fr}.nw{grid-column:1/4}#oHard{grid-area:2/2}#oHear{grid-area:2/3}
+.tall .nq{grid-template:auto 1fr/auto 1fr auto}.tall .nw{grid-area:1/2/3/3}.tall #oHard{grid-area:1/1}.tall #oPeek{grid-area:2/1}.tall #oHear{grid-area:2/3}
+.hard .big2{font-size:clamp(80px,26vmin,190px)}.tall .hard .big2{font-size:clamp(110px,20vmax,260px)}.hard .nw .opt{font-size:clamp(32px,10vmin,76px)}.tall .hard .nw .opt{font-size:clamp(38px,6.6vmax,92px);line-height:1.5}
+.np .blk{--k:#ff6fae}.np .blk b{color:#fff;font-size:clamp(15px,4.2vmin,34px);line-height:1.15;bottom:20px}.np .blk.next b,.np .blk.yes b,.np .blk.hit b{color:var(--ink)}
+.notes:not(.hard) .blk b{opacity:0}.np .key.blk.next::before,.tall:not(.large) .np .key.blk.next::before{bottom:34px;width:22px;height:22px;margin:-11px;border-width:4px}.named .key.blk.next::before{display:none!important}
