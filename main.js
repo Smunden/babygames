@@ -1,7 +1,7 @@
 // Home screen, moving between games, confetti, and offline setup.
 const App = (() => {
   const framed = (() => { try { return window.top !== window.self; } catch (_) { return true; } })();
-  const GAMES = { music: () => Music, coloring: () => Coloring, pets: () => Pets, balloons: () => Balloons, match: () => Match, letters: () => Letters, numbers: () => Numbers, counting: () => Counting, math: () => Maths, spelling: () => Spelling, reading: () => Reading, time: () => Time };
+  const GAMES = { music: () => Music, coloring: () => Coloring, pets: () => Pets, balloons: () => Balloons, match: () => Match, notes: () => Notes, letters: () => Letters, numbers: () => Numbers, counting: () => Counting, math: () => Maths, spelling: () => Spelling, reading: () => Reading, time: () => Time };
   let now = null;
   const $ = s => document.querySelector(s);
 
@@ -10,7 +10,7 @@ const App = (() => {
     if (now && now !== 'home') { GAMES[now]().close(); $('#' + now + '-room').innerHTML = ''; }
     now = name;
     document.querySelectorAll('.screen').forEach(s => s.hidden = s.id !== name + '-room');
-    View.tint({ home: '#bfe9ff', music: '#ff5d4a', coloring: '#ffc93c', pets: '#ff9fb8', balloons: '#a9e0fc', match: '#cdeea6', letters: '#8fdcae', numbers: '#d3c5ff', counting: '#ffe59a', math: '#ffb866', spelling: '#ffb3d1', reading: '#8fe3da', time: '#b5d2ff' }[name]);
+    View.tint({ home: '#bfe9ff', music: '#ff5d4a', coloring: '#ffc93c', pets: '#ff9fb8', balloons: '#a9e0fc', match: '#cdeea6', notes: '#f1c4ee', letters: '#8fdcae', numbers: '#d3c5ff', counting: '#ffe59a', math: '#ffb866', spelling: '#ffb3d1', reading: '#8fe3da', time: '#b5d2ff' }[name]);
     if (name !== 'home') GAMES[name]().open($('#' + name + '-room'));
   }
   // Swap the address instead of adding to it, so there is never a page to swipe back to.
@@ -44,6 +44,7 @@ const App = (() => {
     ['pets', 'Take care of pets', '#3fb6e0', () => `<g transform="translate(130 20) scale(.62)">${Pets.art(Pets.PETS[2])}</g><g transform="translate(-125 150) scale(.7)">${Pets.art(Pets.PETS[0])}</g>`],
     ['balloons', 'Pop balloons', '#9b7be8', () => bal(165, 205, 1.35, '#ff5d4a', -10) + bal(440, 190, 1.3, '#ffd23f', 10) + bal(305, 330, 1.75, '#fff', 0) + at('song', 305, 320, 1.95)],
     ['match', 'Matching', '#7cc845', () => [['heart', '#ff5d7a', 42, 60, -10], ['heart', '#ff5d7a', 318, 300, 8], ['star', '#ffd23f', 335, 50, 10], ['circle', '#4fb8f5', 60, 335, 0]].map(([k, col, x, y, t]) => `<g transform="translate(${x} ${y}) rotate(${t} 110 110) scale(2.3)" stroke-width="6">${Match.shape(k, col)}</g>`).join('')],
+    ['notes', 'Name that note', '#e06ccb', () => [0, 1, 2].map(i => `<rect x="${78 + i * 148}" y="92" width="148" height="416" rx="24" fill="${i ? '#fff' : '#ff5d4a'}" stroke-width="13"/>`).join('') + [0, 1].map(i => `<rect x="${182 + i * 148}" y="92" width="88" height="220" rx="16" fill="#2a1f3d" stroke-width="13"/>`).join('') + `<g font-family="ui-rounded,'SF Pro Rounded',Nunito,'Trebuchet MS',sans-serif" font-weight="900" font-size="140" text-anchor="middle" fill="#2a1f3d" stroke="none"><text x="152" y="468" fill="#fff" stroke="#2a1f3d" stroke-width="22" paint-order="stroke">C</text><text x="300" y="468">?</text><text x="448" y="468">?</text></g>`],
     ['letters', 'Trace letters', '#45c46b', () => glyph(Letters.UP.A, 60, 150, 3.1) + glyph(Letters.LOW.a, 335, 150, 3.1)],
     ['numbers', 'Trace numbers and shapes', '#8f6be8', () => [1, 2, 3].map((n, i) => glyph(Numbers.DIGIT[n], [48, 200, 392][i], 105, 2.35)).join('') + at('pen', 455, 470, 2.6, 0) + `<path d="M70 480 H330" stroke="#fff" stroke-width="20" stroke-dasharray="2 44"/>`],
     ['counting', 'Count by numbers', '#f0b92b', () => [2, 4, 6].map((n, i) => Array.from({ length: n }, (_, j) => `<rect x="${66 + i * 160}" y="${440 - j * 68}" width="146" height="62" rx="16" fill="${['#4fb8f5', '#ff7fb5', '#6fd06a'][j >> 1]}" stroke="#2a1f3d" stroke-width="12"/>`).join('')).join('')],
