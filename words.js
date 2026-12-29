@@ -17,3 +17,5 @@ const COUNT_NAMES = 'ones twos threes fours fives sixes sevens eights nines tens
 // what a child hears after finishing a song. The clip's name comes from the words: "Well done!" is cheer-well-done
 const CHEERS = ['Well done!', 'Great job!', 'Nice work!', 'You did it!', 'Way to go!', 'Bravo!', 'That was beautiful!', 'Awesome playing!', 'I love that song!', 'You’re a star!']
   .map(t => ({ say: t, clip: 'cheer-' + t.toLowerCase().replace(/[^a-z ]/g, '').replace(/ /g, '-') }));
+// what the note game says out loud. The clip for "C sharp" is note-c-sharp
+const NOTE_NAMES = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'C sharp', 'D sharp', 'F sharp', 'G sharp', 'A sharp', 'D flat', 'E flat', 'G flat', 'A flat', 'B flat'];

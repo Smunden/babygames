@@ -13,7 +13,8 @@ const Notes = (() => {
   let hard = false; try { hard = localStorage.getItem('notes') === 'hard'; } catch (_) {}
   let root, mode = 0, now = 60, name = ['C', ''], bag = [], stars = 0, misses = 0, busy = false, names = false, timers = [];
   const $ = s => root.querySelector(s), later = (fn, ms) => timers.push(setTimeout(fn, ms));
-  const key = n => $(`.key[data-n="${n}"]`), play = n => SND.note('piano', n), tell = always => Voice.say(SAY[name[0]] + (name[1] ? ' ' + name[1] : ''), always === true, ['letter-' + name[0].toLowerCase(), ...(name[1] ? ['note-' + name[1]] : [])]);
+  const key = n => $(`.key[data-n="${n}"]`), play = n => SND.note('piano', n), clips = () => { const own = 'note-' + speak(name).toLowerCase().replace(' ', '-'); return [name[1] || VOICES.at[own] ? own : 'letter-' + name[0].toLowerCase()]; }; // until the note game has its own letters, borrow the ones from tracing
+  const tell = always => Voice.say(SAY[name[0]] + (name[1] ? ' ' + name[1] : ''), always === true, clips());
 
   function open(el) {
     root = el; stars = 0; bag = []; names = false;
