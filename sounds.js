@@ -230,11 +230,16 @@ const SND = (() => {
     if (!wake(() => talk(clips))) return; quiet(); let t = ac.currentTime + .02;
     talking = clips.map(b => { const s = ac.createBufferSource(); s.buffer = b; s.connect(out); const [a, z] = edge(b); s.start(t, a, z - a); t += z - a + .03; return s; });
   }
+  // a recorded sound effect: unlike the voices, these can overlap. or() plays instead if the recording can't be read
+  function sample(clip, or) {
+    if (!wake(() => sample(clip, or))) return; const mine = ac;
+    clip.then(b => { if (mine !== ac) return; const s = ac.createBufferSource(), [a, z] = edge(b); s.buffer = b; s.connect(out); s.start(0, a, z - a); }, () => { if (mine === ac) or(); });
+  }
   const balloon = n => { if (!wake(() => balloon(n))) return; noise('bandpass', [1500, 700], .07, .45, 0, .8, .003); tone('sine', [240, 130], .08, .3); tone('sine', hz(n), .7, .2, .02); tone('sine', hz(n + 12), .4, .06, .02); };
   // counting: each number is one step higher
   const count = k => { if (!wake(() => count(k))) return; tone('triangle', hz([60, 62, 64, 65, 67, 69, 71, 72, 74, 76, 77, 79, 81, 83, 84][(k - 1) % 15]), .35, .28); };
   // rubbing sounds, spaced out so fast little hands don't turn them into a buzz
   const rub = n => { const t = Date.now(); if (t - lastRub < (n === 'comb' ? 340 : 130)) return; lastRub = t; play(n); };
   const play = n => { if (wake(() => play(n))) fx[n](); };
-  return { init, wake, talk, quiet, note: function ring(k, n) { if (wake(() => ring(k, n))) note(k, n); }, play, synth, release, synthOff, beat, joinBeat, BEAT, rub, water, balloon, count, funny, fx };
+  return { init, wake, talk, sample, quiet, note: function ring(k, n) { if (wake(() => ring(k, n))) note(k, n); }, play, synth, release, synthOff, beat, joinBeat, BEAT, rub, water, balloon, count, funny, fx };
 })();

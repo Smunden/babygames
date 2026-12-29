@@ -87,6 +87,8 @@ const Voice = (() => {
     if (!S) return;
     try { S.cancel(); if (S.paused) S.resume(); const u = new SpeechSynthesisUtterance(t); u.lang = 'en-US'; u.rate = .85; u.pitch = 1.15; const v = S.getVoices().find(x => x.lang === 'en-US' && x.localService); if (v) u.voice = v; S.speak(u); } catch (_) {}
   }
+  // a recording used as a sound effect, or null if there isn't one
+  const effect = id => VOICES.at[id] ? clip(id) : null;
   // clip names for a number: 14 is one clip, 63 is sixty and three
   const num = (pre, n) => { n = +n; return (n < 21 || n % 10 === 0 ? [n] : [n - n % 10, n % 10]).map(x => pre + x); };
   // stop talking when the app goes to the background, so the voice isn't stuck halfway through a word on the way back
@@ -98,5 +100,5 @@ const Voice = (() => {
     b.onclick = () => { on = !on; try { localStorage.setItem('voice', on ? 'on' : 'off'); } catch (_) {} SND.play('tap'); draw(); if (on) again(); else hush(); };
     draw();
   }
-  return { say, hush, button, num, length };
+  return { say, hush, button, num, length, effect };
 })();

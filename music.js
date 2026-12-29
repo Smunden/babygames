@@ -86,6 +86,7 @@ const Music = (() => {
       const ps = sv.querySelectorAll('path'); strs.forEach((s, i) => { s.a = ps[i * 2]; s.b = ps[i * 2 + 1]; });
       strs.gap = gap; strs.W = W;
     } else {
+      FUNNY.forEach(([n]) => Voice.effect('funny-' + n)); // get the recordings ready, so the first tap is quick
       stage.innerHTML = `<div class="pads">${Object.keys(SND.funny).map((n, i) => `<div class="pad" data-n="${n}" style="--k:${TILE[(i + (i / 3 | 0)) % 6]}" role="button" aria-label="${n}">${ICON(n)}</div>`).join('')}</div>`;
     }
     light(); paintPanel();
@@ -122,11 +123,13 @@ const Music = (() => {
   const draw = (s, o) => { const d = `M0 ${s.y} Q${strs.W / 2} ${s.y + o * 2} ${strs.W} ${s.y}`; s.a.setAttribute('d', d); s.b.setAttribute('d', d); };
 
   // k: instrument, n: note, by: 'hand' when a child plays it
+  // funny sounds use a recording when there is one, and otherwise the ones the app makes itself
+  function silly(n) { const c = Voice.effect('funny-' + n); if (c) SND.sample(c, () => SND.note('funny', n)); else SND.note('funny', n); }
   const kind = () => inst === 'piano' && voice !== PLAIN ? 'synth' : inst;
   // the synthesizer also needs v: which sound, and dur: how long in ms, or id: the finger holding it down
   function hit(k, n, by, v, dur, id) {
     if (k === 'beat') return setBeat(!!n);
-    if (k === 'synth') SND.synth(v || 0, n, id, id == null ? (dur || 300) / 1000 : 0); else SND.note(k, n);
+    if (k === 'synth') SND.synth(v || 0, n, id, id == null ? (dur || 300) / 1000 : 0); else if (k === 'funny') silly(n); else SND.note(k, n);
     if (rec && by === 'hand' && rec.ev.length < 600) { const ev = [Date.now() - rec.t0, k, n]; if (k === 'synth') { ev.push(v, 200); held.get(id).ev = ev; } rec.ev.push(ev); }
     if ((k === 'synth' ? 'piano' : k) !== inst || !stage) return;
     if (k === 'guitar') {

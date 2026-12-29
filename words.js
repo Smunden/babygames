@@ -19,3 +19,6 @@ const CHEERS = ['Well done!', 'Great job!', 'Nice work!', 'You did it!', 'Way to
   .map(t => ({ say: t, clip: 'cheer-' + t.toLowerCase().replace(/[^a-z ]/g, '').replace(/ /g, '-') }));
 // what the note game says out loud. The clip for "C sharp" is note-c-sharp
 const NOTE_NAMES = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'C sharp', 'D sharp', 'F sharp', 'G sharp', 'A sharp', 'D flat', 'E flat', 'G flat', 'A flat', 'B flat'];
+// the music room's funny sound buttons, in order: [name, what to say, what the picture is]. The clip for boing is funny-boing
+const FUNNY = [['boing', 'Boing!', 'a bouncy spring'], ['toot', 'Pffffft!', 'a whoopee cushion'], ['duck', 'Quack quack!', 'a duck'], ['cow', 'Mooooo!', 'a cow'], ['robot', 'Beep boop beep!', 'a robot'], ['whoosh', 'Whoooosh!', 'a rocket blasting off'],
+  ['pop', 'Pop pop!', 'bubbles popping'], ['honk', 'Honk honk!', 'a clown horn'], ['slide', 'Wooo-OOOP!', 'a slide whistle going up, then down'], ['ghost', 'Oooooooh!', 'a silly ghost'], ['frog', 'Ribbit ribbit!', 'a frog'], ['drum', 'Ba-dum-tss!', 'a drum, like after a joke']];
