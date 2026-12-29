@@ -433,7 +433,7 @@ body:not(.tall) .tens{flex-wrap:nowrap}body.large:not(.tall) .tens .ten i{width:
 .vb{position:relative;border:4px solid var(--ink);border-radius:16px;background:#cfc5ea;overflow:hidden;min-height:0}.vb.beat{border-radius:999px}
 .vb svg{position:absolute;inset:4%;width:92%;height:92%;pointer-events:none}
 .vb.on{background:var(--k);box-shadow:inset 0 0 0 4px #fff}
-.vb.beat.on svg{animation:thump .5357s infinite}@keyframes thump{0%{transform:scale(1.12) rotate(-4deg)}35%,100%{transform:none}}
+.vb.beat.on svg{animation:thump .4615s infinite}@keyframes thump{0%{transform:scale(1.12) rotate(-4deg)}35%,100%{transform:none}}
 .tall .stage.piano{flex-direction:column;flex:1.25}.tall .panel{width:auto;height:clamp(76px,23%,130px);grid-template-columns:repeat(6,1fr);gap:7px;border-right:0;border-bottom:5px solid var(--ink)}.tall .vb.beat{margin-left:7px}
 .tall:not(.large) .tabs{gap:min(8px,1.2vw)}.tall:not(.large) #music-room .tab.on{box-shadow:0 1px 0 var(--ink),0 0 0 3px #fff}
 

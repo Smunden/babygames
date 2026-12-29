@@ -5,16 +5,17 @@ const Music = (() => {
   // one color per note name, the same in every octave: C red, D orange, E yellow, F green, G teal, A blue, B purple
   const colorOf = n => RAIN[{ 0: 0, 2: 1, 4: 2, 5: 3, 7: 4, 9: 5, 11: 6 }[n % 12]] || '#ffd84a';
   // letter = note, number = how many beats (1 if left off)
+  // each note is a letter and how many beats it lasts. Row your boat swings, so 1.5 of its counts fill one beat
   const SONGS = [
-    ['twinkle', 'Twinkle', 'C C G G A A G2 F F E E D D C2 G G F F E E D2 G G F F E E D2 C C G G A A G2 F F E E D D C2', 400],
-    ['lamb', 'Mary’s lamb', 'E D C D E E E2 D D D2 E G G2 E D C D E E E E D D E D C4', 360],
-    ['farm', 'Old MacDonald', 'F F F C D D C2 A A G G F3 C F F F C D D C2 A A G G F3', 360],
-    ['bell', 'Jingle Bells', 'E E E2 E E E2 E G C1.5 D.5 E4 F F F1.5 F.5 F E E E.5 E.5 E D D E D2 G2', 320],
-    ['bridge', 'London Bridge', 'G1.5 A.5 G F E F G2 D E F2 E F G2 G1.5 A.5 G F E F G2 D2 G2 E C3', 360],
-    ['boat', 'Row your boat', 'C1.5 C1.5 C D.5 E1.5 E D.5 E F.5 G3 c.5 c.5 c.5 G.5 G.5 G.5 E.5 E.5 E.5 C.5 C.5 C.5 G F.5 E D.5 C3', 460],
-    ['bun', 'Hot cross buns', 'E2 D2 C4 E2 D2 C4 C C C C D D D D E2 D2 C4', 330],
-    ['joy', 'Ode to Joy', 'E E F G G F E D C C D E E1.5 D.5 D2 E E F G G F E D C C D E D1.5 C.5 C2', 360],
-  ].map(([id, name, s, ms]) => ({ id, name, ms, notes: s.split(' ').map(x => [N[x[0]], +x.slice(1) || 1]) }));
+    ['twinkle', 'Twinkle', 'C C G G A A G2 F F E E D D C2 G G F F E E D2 G G F F E E D2 C C G G A A G2 F F E E D D C2'],
+    ['lamb', 'Mary’s lamb', 'E D C D E E E2 D D D2 E G G2 E D C D E E E E D D E D C4'],
+    ['farm', 'Old MacDonald', 'F F F C D D C2 A A G G F3 C F F F C D D C2 A A G G F3'],
+    ['bell', 'Jingle Bells', 'E E E2 E E E2 E G C1.5 D.5 E4 F F F1.5 F.5 F E E E.5 E.5 E D D E D2 G2'],
+    ['bridge', 'London Bridge', 'G1.5 A.5 G F E F G2 D E F2 E F G2 G1.5 A.5 G F E F G2 D2 G2 E C3'],
+    ['boat', 'Row your boat', 'C1.5 C1.5 C D.5 E1.5 E D.5 E F.5 G3 c.5 c.5 c.5 G.5 G.5 G.5 E.5 E.5 E.5 C.5 C.5 C.5 G F.5 E D.5 C3', 1.5],
+    ['bun', 'Hot cross buns', 'E D C2 E D C2 C.5 C.5 C.5 C.5 D.5 D.5 D.5 D.5 E D C2'],
+    ['joy', 'Ode to Joy', 'E E F G G F E D C C D E E1.5 D.5 D2 E E F G G F E D C C D E D1.5 C.5 C2'],
+  ].map(([id, name, s, per = 1]) => ({ id, name, ms: SND.BEAT / per, notes: s.split(' ').map(x => [N[x[0]], +x.slice(1) || 1]) }));
   const OPEN = [43, 50, 55, 59, 62, 67];            // an open chord, so any strum sounds good
   const TUNE = [60, 62, 64, 65, 67, 69];            // used while a song is lit up
   const INST = ['piano', 'xylo', 'guitar', 'funny'];
@@ -24,7 +25,7 @@ const Music = (() => {
   const TILE = ['#ff5d4a', '#ffc93c', '#45c46b', '#3aa0f0', '#a15fd6', '#ff8a3c'];
 
   let root, stage, inst = 'piano', song = null, step = 0, rec = null, tape = [], timers = [], playing = false, busy = false;
-  let strs = [], raf = 0, voice = PLAIN, beat = false;
+  let strs = [], raf = 0, tune0 = 0, voice = PLAIN, beat = false;
   const held = new Map(); // keys being held down on a synthesizer sound, by finger
   try { tape = JSON.parse(localStorage.getItem('tape')) || []; } catch (_) {}
 
@@ -94,7 +95,9 @@ const Music = (() => {
     const b = stage.querySelector('[data-beat]'); if (b) { b.classList.toggle('on', beat); b.setAttribute('aria-pressed', beat); }
   }
   function setBeat(on) {
-    if (on === beat) return; beat = on; SND.beat(on, () => { beat = false; paintPanel(); }); if (stage) paintPanel();
+    if (on === beat) return; beat = on; const off = () => { beat = false; paintPanel(); };
+    // while a song is being played back, the drums come in on its next beat
+    if (on && busy) { const at = performance.now() - tune0, n = Math.ceil((at + 40) / SND.BEAT); SND.beat(true, off, n * SND.BEAT - at, (n % 4 + 4) % 4); } else SND.beat(on, off); if (stage) paintPanel();
   }
   // a button on the keyboard: one of the sounds, or the drums
   function press(b) {
@@ -193,8 +196,8 @@ const Music = (() => {
     busy = true; light(); const s = song;
     timers.push(setTimeout(() => { SND.play('big'); App.confetti(); }, 450));
     const c = nextCheer(); timers.push(setTimeout(() => Voice.say(c.say, false, [c.clip]), 1500));
-    let t = 1500 + (Voice.length([c.clip]) || 1500) + 400;
-    s.notes.forEach(([n, d]) => { timers.push(setTimeout(() => hit(kind(), n, 'show', voice, d * s.ms * .7), t)); t += d * s.ms * .85; });
+    let t = SND.joinBeat(1500 + (Voice.length([c.clip]) || 1500) + 400); tune0 = performance.now() + t;
+    s.notes.forEach(([n, d]) => { timers.push(setTimeout(() => hit(kind(), n, 'show', voice, d * s.ms * .7), t)); t += d * s.ms; });
     timers.push(setTimeout(() => { busy = false; endSong(); }, t + 500));
   }
 

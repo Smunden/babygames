@@ -115,11 +115,14 @@ const SND = (() => {
     if (ac) fading.forEach(([h, end]) => { if (h.mine === ac && end > ac.currentTime) { const t = ac.currentTime; h.g.gain.cancelScheduledValues(t); h.g.gain.setTargetAtTime(0, t, .04); } }); fading = [];
   }
   // a drum beat that keeps going until it is turned off; tell() hears about it when it stops by itself
+  // the drums and the songs share one speed. BEAT is the length of a beat in ms (130 a minute)
+  // wait: ms until the first drum, and from: which beat of the four it starts on
+  const BEAT = 60000 / 130, STEP = BEAT / 4000;
   let drums = null;
-  function beat(on, tell) {
+  function beat(on, tell, wait = 0, from = 0) {
     if (drums) { clearInterval(drums.id); drums = null; }
-    if (!on || !wake(() => beat(on, tell))) return;
-    const mine = ac, d = drums = { tell, at: ac.currentTime + .04, k: 0 }, STEP = 60 / 112 / 4;
+    if (!on || !wake(() => beat(on, tell, wait, from))) return;
+    const mine = ac, d = drums = { tell, at: ac.currentTime + Math.max(.04, wait / 1000), k: from * 4 };
     const more = () => {
       if (mine !== ac || drums !== d) return; const now = ac.currentTime; if (d.at < now) d.at = now + .02; fading = fading.filter(f => f[1] > now);
       while (d.at < now + .25) {
@@ -130,6 +133,11 @@ const SND = (() => {
       }
     };
     more(); d.id = setInterval(more, 80);
+  }
+  // how many ms until a good moment for a song to join the drums (the first or third beat), at least min from now
+  function joinBeat(min) {
+    if (!drums || !ac) return min;
+    let t = (drums.at - ac.currentTime + (8 - drums.k % 8) % 8 * STEP) * 1000; while (t - BEAT * 2 >= min) t -= BEAT * 2; while (t < min) t += BEAT * 2; return t;
   }
   // plucked string
   function pluck(n) {
@@ -228,5 +236,5 @@ const SND = (() => {
   // rubbing sounds, spaced out so fast little hands don't turn them into a buzz
   const rub = n => { const t = Date.now(); if (t - lastRub < (n === 'comb' ? 340 : 130)) return; lastRub = t; play(n); };
   const play = n => { if (wake(() => play(n))) fx[n](); };
-  return { init, wake, talk, quiet, note: function ring(k, n) { if (wake(() => ring(k, n))) note(k, n); }, play, synth, release, synthOff, beat, rub, water, balloon, count, funny, fx };
+  return { init, wake, talk, quiet, note: function ring(k, n) { if (wake(() => ring(k, n))) note(k, n); }, play, synth, release, synthOff, beat, joinBeat, BEAT, rub, water, balloon, count, funny, fx };
 })();
