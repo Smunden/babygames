@@ -90,7 +90,7 @@ const Maths = (() => {
     busy = true; b.classList.add('yes'); root.querySelector('.box').textContent = q.n; root.querySelector('.eq').classList.add('ok');
     setTimeout(() => root.querySelector('.eq') && root.querySelector('.eq').classList.remove('ok'), 1500);
     root.querySelector('.count').classList.add('dance');
-    const full = [...sum(), 'math-is', ...N(q.n)]; stars++; score(); Voice.say(`${q.a} ${OPS[op][1]} ${q.b} is ${q.n}`, false, full);
+    const full = [...sum(), 'math-is', ...N(q.n)]; stars++; score(); Voice.say(`${q.a} ${OPS[op][1]} ${q.b} equals ${q.n}`, false, full);
     if (stars >= 5) { SND.play('big'); App.confetti(); later(() => { stars = 0; score(); }, 2600); } else SND.play('yay');
     later(next, Math.max(stars >= 5 ? 3400 : 2600, Voice.length(full) + 300));
   }
