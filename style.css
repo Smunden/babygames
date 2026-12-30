@@ -465,8 +465,14 @@ body:not(.tall) .tens{flex-wrap:nowrap}body.large:not(.tall) .tens .ten i{width:
 .plain2 .np .key{--k:#ffc93c}.plain2 .np .key::after{visibility:hidden}
 #notes-room #oLevel{width:68px}#notes-room #oLevel svg{width:54px;height:auto}.large #notes-room #oLevel{width:98px}.large #notes-room #oLevel svg{width:80px}
 .opts.o3 .opt:last-child{grid-column:1/3;justify-self:center;width:calc(50% - 6px)}
-.lvls{position:absolute;inset:0;z-index:6;background:#fffdf6;display:grid;grid-template:repeat(2,minmax(0,1fr))/repeat(3,minmax(0,1fr));gap:clamp(10px,3vmin,26px);padding:clamp(12px,3.4vmin,30px)}
-.tall .lvls:not(.more2){grid-template:repeat(3,minmax(0,1fr))/repeat(2,minmax(0,1fr))}
+.lvls{position:absolute;inset:0;z-index:6;background:#fffdf6;display:grid;grid-template:repeat(2,minmax(0,1fr))/repeat(4,minmax(0,1fr));gap:clamp(10px,3vmin,26px);padding:clamp(12px,3.4vmin,30px)}
+.tall .lvls:not(.more2){grid-template:repeat(4,minmax(0,1fr))/repeat(2,minmax(0,1fr))}
 .lvc{border:5px solid var(--ink);border-radius:22px;background:#f6dcf4;box-shadow:0 5px 0 var(--ink);display:flex;align-items:center;justify-content:center;gap:4%;padding:6px;min-height:0;touch-action:none}.lvc:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}.lvc.on{background:#ffe27a}
 .lvc b{font-weight:900;font-size:clamp(24px,7vmin,54px);line-height:1}.lvc svg{flex:0 1 72%;min-width:0;max-height:86%}.tall .lvc{flex-direction:column;gap:6%}.tall .lvc svg{flex:0 1 auto;width:84%;max-height:66%}
 .lvls.more2{display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;text-align:center}.more2 p{margin:0}.upn{display:flex;align-items:center;justify-content:center;gap:clamp(8px,3vmin,24px)}.upn svg{width:clamp(110px,34vmin,260px)}.upn i{font-style:normal;font-weight:900;font-size:clamp(28px,8vmin,60px)}
+/* the final boss */
+#notes-room{transition:background .4s}#notes-room.bossy{background:#4b2f86}
+.lvc.boss,.tall .lvc.boss{grid-column:span 2;flex-direction:row;gap:6%;background:#4b2f86}.lvc.boss.on{box-shadow:0 5px 0 var(--ink),0 0 0 5px #ffc93c}.lvc.boss b{flex:0 0 26%;height:70%}.lvc.boss b svg{width:100%;height:100%;max-height:none;filter:grayscale(1) brightness(1.5);opacity:.6}.lvc.boss.won3 b svg{filter:none;opacity:1}
+.lvc.boss>svg,.tall .lvc.boss>svg{flex:0 1 auto;width:auto;height:82%;max-width:58%;max-height:none}
+
+.bossy .five span:not(.lit){filter:grayscale(1) brightness(1.7);opacity:.7}
