@@ -37,7 +37,7 @@ h2 em{font-style:normal;font-size:14px;font-weight:800;border-radius:9px;padding
 <p class="small" style="margin-top:12px">The microphone is only on during the room test and while you record a line, and everything stays on this device until you save the file. You can stop and come back later in this same browser. Anything you skip will keep the sound it has now.</p>
 <p class="key2"><span><i></i>Still needed</span><span><i style="background:#ffe27a"></i>Recorded on this device</span><span><i style="background:#c6f0cd"></i>Already in the app</span></p>
 <div id="list"></div>
-</main><script src="words.js?v=57"></script><script src="stories.js?v=57"></script><script src="voices.js?v=57"></script><script>
+</main><script src="words.js?v=58"></script><script src="stories.js?v=58"></script><script src="voices.js?v=58"></script><script>
 {
 const $ = i => document.getElementById(i), RATE = 24000, QUIET = 15; // QUIET: the voice should be at least this many decibels louder than the room
 const words = 'apple ball cat duck egg fish guitar house ice_cream jam kite lamb moon nest octopus pig queen robot sun tree umbrella van watermelon xylophone yarn zebra'.split(' ').map(w => w.replace('_', ' '));
@@ -73,7 +73,7 @@ SETS.push(['Matching: colors, shapes and “They match!”', [...MATCH_WORDS.map
 SETS.push(['Matching: letters', abc.map(a => ['match-letter-' + a.toLowerCase(), a, a])]);
 SETS.push(['Matching: numbers', numbers('match-num-', v => v !== 10)]);
 // a link ending in ?game=letters,reading shows only those games' lines, and ?game=needed shows whatever the app is still missing
-const slug = t => t.toLowerCase().replace(/[^a-z]+/g, '-'), gameOf = s => s[0].split(':')[0], inApp = id => typeof VOICES !== 'undefined' && !!(VOICES.at[id] || id.startsWith('match-letter-') && VOICES.at[id.slice(6)]); // Matching plays the letters from the Letters game
+const slug = t => t.toLowerCase().replace(/[^a-z]+/g, '-'), gameOf = s => s[0].split(':')[0], inApp = id => typeof VOICES !== 'undefined' && !!VOICES.at[id];
 // each game with how many lines it has, and how many of those the app is still missing
 const missing = l => l.filter(c => !inApp(c[0])).length, linesOf = g => SETS.filter(s => gameOf(s) === g).flatMap(s => s[1]), GAMES = [...new Set(SETS.map(gameOf))].map(g => [g, linesOf(g).length, missing(linesOf(g))]), NEED = GAMES.reduce((n, g) => n + g[2], 0);
 const asked = (new URLSearchParams(location.search).get('game') || '').split(','), only = GAMES.filter(([g]) => asked.includes(slug(g))).map(([g]) => g);

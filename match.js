@@ -70,9 +70,9 @@ const Match = (() => {
     },
     letter(n) {
       const col = one(PAPER), say = a => Letters.NAME[a.charCodeAt(0) - 65];
-      if (level === 2) { const a = one([...PAIRS]), rest = mix([...SOLO].filter(x => x !== a)).slice(0, n - 2); return [[a, a], [a, a.toLowerCase()], ...rest.map(x => [x, any(3) ? x.toLowerCase() : x])].map(([k, t]) => ({ key: k, win: say(k), won: ['letter-' + k.toLowerCase()], art: () => tileArt(t, col) })); }
+      if (level === 2) { const a = one([...PAIRS]), rest = mix([...SOLO].filter(x => x !== a)).slice(0, n - 2); return [[a, a], [a, a.toLowerCase()], ...rest.map(x => [x, any(3) ? x.toLowerCase() : x])].map(([k, t]) => ({ key: k, win: say(k), won: ['match-letter-' + k.toLowerCase()], art: () => tileArt(t, col) })); }
       const L = level ? mix([...'ABCDEFGHIJKLMNOPQRSTUVWXYZ']) : mix(FAR).map(g => one([...g]));
-      return twin(L.slice(0, n - 1).map(k => ({ key: k, say: say(k), clip: ['letter-' + k.toLowerCase()], art: () => tileArt(k, col) })));
+      return twin(L.slice(0, n - 1).map(k => ({ key: k, say: say(k), clip: ['match-letter-' + k.toLowerCase()], art: () => tileArt(k, col) })));
     },
     number(n) {
       const col = one(PAPER); let L = mix([...(level ? '0123456789' : '01234578')]);
