@@ -185,7 +185,7 @@ const Pets = (() => {
   let prev = null;
   // all set: stars and the ding, every time a job is finished
   function win(w) {
-    if (!o) return; SND.play('yay'); hop(); happy(900);
+    if (!o) return; SND.play('yay', .45); hop(); happy(900);
     for (let i = 0; i < 9; i++) later(() => o && fx(i % 4 === 3 ? 'heart' : 'spark', 500 + rnd(330), 330 + rnd(230)), i * 80);
     if (w === wish) { prev = wish; wish = null; g('#wish').classList.remove('show'); later(nextWish, 5000); }
   }

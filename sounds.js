@@ -62,7 +62,7 @@ const SND = (() => {
     if (o.wob) { const w = ac.createOscillator(), wg = ac.createGain(); w.frequency.value = o.wob[0]; wg.gain.value = o.wob[1]; w.connect(wg); wg.connect(os.frequency); w.start(t); w.stop(t + dur); }
     let end = os;
     if (o.lp) { const b = ac.createBiquadFilter(); b.type = o.ft || 'lowpass'; b.Q.value = o.q || 1; const L = [].concat(o.lp); b.frequency.setValueAtTime(L[0], t); if (L[1]) b.frequency.exponentialRampToValueAtTime(L[1], t + dur); os.connect(b); end = b; }
-    end.connect(g); g.connect(out); os.start(t); os.stop(t + dur + .02);
+    end.connect(g); g.connect(dest || out); os.start(t); os.stop(t + dur + .02);
   }
   let nb, flip = false, lastRub = 0;
   function noise(ft, f, dur, vol = .3, at = 0, q = 1, a = .01) {
@@ -71,7 +71,7 @@ const SND = (() => {
     s.buffer = nb; b.type = ft; b.Q.value = q; b.frequency.setValueAtTime(F[0], t);
     if (F[1]) b.frequency.exponentialRampToValueAtTime(F[1], t + dur);
     g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + a); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
-    s.connect(b); b.connect(g); g.connect(out); s.start(t, Math.random()); s.stop(t + dur + .02);
+    s.connect(b); b.connect(g); g.connect(dest || out); s.start(t, Math.random()); s.stop(t + dur + .02);
   }
   // one soft brush stroke: "shh", swelling in and fading out smoothly
   function shh() {
@@ -79,7 +79,7 @@ const SND = (() => {
     flip = !flip; const t = ac.currentTime, s = ac.createBufferSource(), b = ac.createBiquadFilter(), g = ac.createGain();
     s.buffer = nb; b.type = 'bandpass'; b.Q.value = .6; b.frequency.setValueAtTime(flip ? 3000 : 3900, t); b.frequency.linearRampToValueAtTime(flip ? 4200 : 2900, t + .28);
     g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.26, t + .09); g.gain.linearRampToValueAtTime(.2, t + .17); g.gain.linearRampToValueAtTime(0, t + .29);
-    s.connect(b); b.connect(g); g.connect(out); s.start(t, Math.random()); s.stop(t + .3);
+    s.connect(b); b.connect(g); g.connect(dest || out); s.start(t, Math.random()); s.stop(t + .3);
   }
   // synthesizer: a note lasts for as long as it is held, or for dur seconds. v picks one of four sounds.
   const held = new Map(); let spare = 0;
@@ -209,7 +209,7 @@ const SND = (() => {
   function water(on) {
     if (!on) { if (spray) { const s = spray, t = ac.currentTime; spray = null; s.g.gain.cancelScheduledValues(t); s.g.gain.setTargetAtTime(0, t, .07); s.src.forEach(x => x.stop(t + .5)); } return; }
     if (spray || !wake(() => water(true))) return;
-    const t = ac.currentTime, g = ac.createGain(), src = []; g.gain.setValueAtTime(0, t); g.gain.setTargetAtTime(1, t, .09); g.connect(out);
+    const t = ac.currentTime, g = ac.createGain(), src = []; g.gain.setValueAtTime(0, t); g.gain.setTargetAtTime(VOLUME.water || 1, t, .09); g.connect(out);
     if (!nb) noise('lowpass', 100, .01, .0002);
     [['bandpass', 3800, .5, .2], ['bandpass', 1100, .6, .16]].forEach(([ft, f, q, v], i) => {
       const s = ac.createBufferSource(), b = ac.createBiquadFilter(), v1 = ac.createGain();
@@ -240,6 +240,12 @@ const SND = (() => {
   const count = k => { if (!wake(() => count(k))) return; tone('triangle', hz([60, 62, 64, 65, 67, 69, 71, 72, 74, 76, 77, 79, 81, 83, 84][(k - 1) % 15]), .35, .28); };
   // rubbing sounds, spaced out so fast little hands don't turn them into a buzz
   const rub = n => { const t = Date.now(); if (t - lastRub < (n === 'comb' ? 340 : 130)) return; lastRub = t; play(n); };
-  const play = n => { if (wake(() => play(n))) fx[n](); };
-  return { init, wake, talk, sample, quiet, note: function ring(k, n) { if (wake(() => ring(k, n))) note(k, n); }, play, synth, release, synthOff, beat, joinBeat, BEAT, rub, water, balloon, count, funny, fx };
+  // Pet care sounds, evened out by measuring them (see VOLUME below). soft turns a shared sound down further for one place.
+  const VOLUME = { bark: .52, meow: .28, purr: .16, kibble: .5, carrot: .55, bone: .4, fish: .5, lap: .45, gulp: 1, soap: .4, towel: .5, comb: .26, rustle: .7, shake: .5, bounce: .5, yarn: 1, yawn: .45, lull: .29, water: .2 };
+  let dest = null; // while a sound effect is being set up, its parts go through its own volume knob
+  const play = (n, soft = 1) => {
+    if (!wake(() => play(n, soft))) return; const v = (VOLUME[n] || 1) * soft; if (v === 1) return fx[n]();
+    dest = ac.createGain(); dest.gain.value = v; dest.connect(out); try { fx[n](); } finally { dest = null; }
+  };
+  return { VOLUME, init, wake, talk, sample, quiet, note: function ring(k, n) { if (wake(() => ring(k, n))) note(k, n); }, play, synth, release, synthOff, beat, joinBeat, BEAT, rub, water, balloon, count, funny, fx };
 })();
