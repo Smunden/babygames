@@ -123,11 +123,11 @@ const App = (() => {
   // At the start it covers the screen. After that it is a small one at the bottom that never blocks a tap.
   const pup = $('#wait'); let waits = 0;
   function started() {
-    const t = performance.now(), end = () => { pup.classList.add('gone'); setTimeout(() => { if (!waits) pup.hidden = true; }, 260); };
+    const t = performance.now(), end = () => { pup.classList.add('wbye'); setTimeout(() => { if (!waits) pup.hidden = true; }, 260); };
     if (t > 600 && t < 1500) setTimeout(end, 1500 - t); else end(); // if it only just appeared, let it stay a moment instead of blinking
   }
   api.loading = job => {
-    let on = false; const t = setTimeout(() => { on = true; waits++; pup.className = 'mini'; pup.hidden = false; }, 600);
+    let on = false; const t = setTimeout(() => { on = true; waits++; pup.className = 'wmini'; pup.hidden = false; }, 600);
     const end = () => { clearTimeout(t); if (on && !--waits) pup.hidden = true; }; job.then(end, end); return job;
   };
   setTimeout(() => { show(location.hash.slice(1) || 'home'); started(); });
