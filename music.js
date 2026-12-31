@@ -124,7 +124,7 @@ const Music = (() => {
 
   // k: instrument, n: note, by: 'hand' when a child plays it
   // funny sounds use a recording when there is one, and otherwise the ones the app makes itself
-  function silly(n) { const c = Voice.effect('funny-' + n); if (c) SND.sample(c, () => SND.note('funny', n)); else SND.note('funny', n); }
+  function silly(n) { const c = Voice.effect('funny-' + n); if (c) SND.sample(App.loading(c), () => SND.note('funny', n)); else SND.note('funny', n); }
   const kind = () => inst === 'piano' && voice !== PLAIN ? 'synth' : inst;
   // the synthesizer also needs v: which sound, and dur: how long in ms, or id: the finger holding it down
   function hit(k, n, by, v, dur, id) {

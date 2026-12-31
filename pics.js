@@ -79,7 +79,7 @@ const Voice = (() => {
   function say(t, always, clips) {
     if (!(on || always)) return; hush(); const mine = turn;
     if (!clips || !clips.length || !clips.every(id => VOICES.at[id])) return speak(t);
-    Promise.all(clips.map(clip)).then(b => { if (mine === turn && !document.hidden) SND.talk(b); }, () => { if (mine === turn) speak(t); });
+    App.loading(Promise.all(clips.map(clip))).then(b => { if (mine === turn && !document.hidden) SND.talk(b); }, () => { if (mine === turn) speak(t); });
   }
   // about how long (in ms) a row of clips takes, so a game can wait for the end of the sentence
   const length = clips => on && clips.every(id => VOICES.at[id]) ? clips.reduce((t, id) => t + VOICES.at[id][1] / 7, 0) : 0;
