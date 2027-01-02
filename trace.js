@@ -1,9 +1,9 @@
 // The tracing paper shared by the letters game and the numbers game.
 // show(groups, color, layout): groups are lists of strokes traced one after another (capital then small letter, or digit by digit).
-// layout(widths) says how big the paper is, where the middle of each group goes, and where the writing lines are.
+// layout(widths) says how big the paper is, where the middle of each group goes, where the writing lines are, and how wide the strokes are.
 const Tracer = onDone => {
-  const TOP = -18, NEAR = 17;
-  let P, svg, VW = 300, VH = 176, half = 0, parts = [], s = 0, pos = 0, down = null, last = null, busy = false, raf = 0, idle = 0, beat = 0;
+  const TOP = -11;
+  let P, svg, VW = 300, VH = 176, half = 0, parts = [], s = 0, pos = 0, down = null, last = null, busy = false, raf = 0, idle = 0, beat = 0, NEAR = 17;
 
   function open(paper) { P = paper; down = null; touches(); raf = requestAnimationFrame(demo); }
   function close() { cancelAnimationFrame(raf); raf = 0; svg = null; }
@@ -19,7 +19,7 @@ const Tracer = onDone => {
       pa.style.strokeDasharray = len + ' ' + (len + 40); pa.style.strokeDashoffset = len + 20; return { n, pa, len, pts };
     }));
     const span = parts.map(st => { const xs = st.flatMap(x => x.pts.map(q => q[0])); return [Math.min(...xs), Math.max(...xs)]; }), L = layout(span.map(([a, b]) => b - a));
-    VW = L.w; VH = L.h; svg.setAttribute('viewBox', `0 ${TOP} ${VW} ${VH}`);
+    VW = L.w; VH = L.h; NEAR = Math.max(14, L.road); svg.style.setProperty('--r', L.road); svg.querySelector('.start').innerHTML = `<g transform="scale(${Math.min(1, L.road * .054)})">${svg.querySelector('.start').innerHTML}</g>`; svg.querySelector('.ghost').setAttribute('r', Math.min(5, L.road * .36)); svg.setAttribute('viewBox', `0 ${TOP} ${VW} ${VH}`);
     svg.querySelector('.lines').innerHTML = L.lines.map(y => `<path d="M6 ${y} H${VW - 6} M6 ${y + 100} H${VW - 6}" stroke="#9fd0f0" stroke-width="1.6"/><path d="M6 ${y + 50} H${VW - 6}" stroke="#ff9fb8" stroke-width="1.6" stroke-dasharray="7 6"/>`).join('');
     parts.forEach((st, h) => {
       const dx = L.at[h][0] - (span[h][0] + span[h][1]) / 2, dy = L.at[h][1]; svg.querySelector('.g' + h).setAttribute('transform', `translate(${dx} ${dy})`);

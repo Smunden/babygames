@@ -1,10 +1,12 @@
 // Trace numbers to 20 and draw shapes. Works just like the letters game.
 const Numbers = (() => {
-  // strokes in handwriting order: 0 is the top line, 50 the dashed middle, 100 the bottom line
+  // strokes in handwriting order. The writing lines are at 0 and 100, and strokes are 13 wide, so their middles stop at 7.3 and 92.7:
+  // that keeps the whole number inside the lines
   const DIGIT = [
-    ['M34 0 C-2 0 -2 100 34 100 C70 100 70 0 34 0'], ['M30 0 V100'], ['M8 24 C10 -8 60 -8 58 28 C56 52 24 74 6 100 H62'], ['M9 14 C22 -8 58 -4 57 24 C56 44 40 48 26 48 C44 48 62 54 62 74 C62 106 18 110 5 82'],
-    ['M12 0 V58 H64', 'M48 0 V100'], ['M14 0 V44 C34 28 62 40 62 68 C62 106 16 110 5 82', 'M14 0 H58'], ['M52 0 C22 14 6 42 6 70 C6 110 62 110 62 70 C62 36 16 36 7 66'], ['M6 0 H60 L24 100'],
-    ['M56 18 C48 -6 10 -6 10 22 C10 48 60 46 60 76 C60 108 6 108 6 76 C6 46 56 48 56 18'], ['M58 28 C58 -9 6 -9 6 28 C6 64 56 64 58 28 V100'],
+    ['M34 7.3 C-2 7.3 -2 92.7 34 92.7 C70 92.7 70 7.3 34 7.3'], ['M30 7.3 V92.7'], ['M8 27.5 C10 0 60 0 58 30.9 C56 51.5 24 70.4 6 92.7 H62'],
+    ['M9 19.3 C22 0.6 58 4 57 27.7 C56 44.7 40 48 26 48 C44 48 62 53.1 62 70.1 C62 97.2 18 100.6 5 76.8'], ['M12 7.3 V56.8 H64', 'M48 7.3 V92.7'], ['M14 7.3 V44.8 C34 31.2 62 41.4 62 65.2 C62 97.6 16 101 5 77.2', 'M14 7.3 H58'],
+    ['M52 7.3 C22 19.3 6 43.2 6 67.1 C6 101.2 62 101.2 62 67.1 C62 38 16 38 7 63.7'], ['M6 7.3 H60 L24 92.7'], ['M56 22.3 C48 1.7 10 1.7 10 25.8 C10 48.1 60 46.4 60 72.1 C60 99.6 6 99.6 6 72.1 C6 46.4 56 48.1 56 22.3'],
+    ['M58 31.1 C58 -0.6 6 -0.6 6 31.1 C6 61.9 56 61.9 58 31.1 V92.7'],
   ];
   const SHAPE = {
     circle: 'M50 0 C-16 0 -16 100 50 100 C116 100 116 0 50 0', square: 'M0 0 V100 H100 V0 H0', triangle: 'M54 0 L0 100 H108 L54 0', rectangle: 'M0 14 V86 H140 V14 H0',
@@ -37,11 +39,11 @@ const Numbers = (() => {
   // digits sit side by side; the paper is only as wide as it needs to be, so they are as big as they can be
   function layout(widths, narrow) {
     const all = widths.map(w => Math.max(w, 12)), sum = all.reduce((a, b) => a + b, 0) + 30 * (all.length - 1), w = Math.max(narrow ? 150 : 300, sum + 56); let left = (w - sum) / 2;
-    return { w, h: 136, at: all.map(v => { const c = left + v / 2; left += v + 30; return [c, 0]; }), lines: [0] };
+    return { w, h: 122, at: all.map(v => { const c = left + v / 2; left += v + 30; return [c, 0]; }), lines: [0], road: 13 };
   }
   function go(i) {
     stop(); at = i % LIST[set].length; up = View.tall(); const x = item();
-    T.show(set === 1 ? [[SHAPE[x]]] : [...String(x)].map(d => DIGIT[d]), INK[at % INK.length], widths => ({ ...layout(widths, up), lines: set === 1 ? [] : [0] }));
+    T.show(set === 1 ? [[SHAPE[x]]] : [...String(x)].map(d => DIGIT[d]), INK[at % INK.length], widths => ({ ...layout(widths, up), ...(set === 1 ? { lines: [], road: 17 } : {}) }));
     T.chips(root, at, done); say();
   }
   function onward() {

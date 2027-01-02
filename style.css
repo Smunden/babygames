@@ -216,7 +216,7 @@ header.bar{padding-top:max(8px,var(--st))}footer.bar{padding-bottom:max(8px,var(
 .short .desk{padding-top:8px}
 .paper{flex:1;height:100%;position:relative;background:#fffdf6;border:5px solid var(--ink);border-radius:24px;overflow:hidden;touch-action:none}
 .trace{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
-.road{stroke:#e6def3;stroke-width:17}.mid{stroke:#b9abd6;stroke-width:1.6;stroke-dasharray:.1 6}.ink{stroke:var(--c);stroke-width:15}
+.road{stroke:#e6def3;stroke-width:var(--r)}.mid{stroke:#b9abd6;stroke-width:1.6;stroke-dasharray:.1 6}.ink{stroke:var(--c);stroke-width:calc(var(--r) - 1.5)}
 .wait{opacity:.4}.now .road{stroke:#d3c6ec}.win{animation:cheer .5s}@keyframes cheer{40%{opacity:.6}}
 .start circle{fill:#2fb45a;stroke:#fff;stroke-width:2.5;animation:beat .6s infinite alternate}.start path{fill:#fff}@keyframes beat{to{r:12px}}
 .ghost{fill:#ffc93c;stroke:#2a1f3d;stroke-width:1.5}
