@@ -1,4 +1,4 @@
-// Pet care: two dogs and two cats. Nothing bad ever happens; pets just ask for fun things to do.
+// Pet care: two dogs, two cats, a bunny and a hamster. Nothing bad ever happens; pets just ask for fun things to do.
 const Pets = (() => {
   const { c, e, p, l, r, m, puff, eye, dot, pts } = D;
   const f = (col, x = '') => `fill="${col}" ${x}`;
@@ -7,10 +7,16 @@ const Pets = (() => {
     { id: 'spot', name: 'Spotted puppy', cat: 0, fur: '#ffffff', dark: '#9a5f3a', lite: '#ffe9d6', bg: '#58c4f5', wall: '#a9e0f7', floor: '#d99a5b' },
     { id: 'tabby', name: 'Orange cat', cat: 1, fur: '#ffa24d', dark: '#e0752a', lite: '#fff0dc', bg: '#5ccb8a', wall: '#b5e8c4', floor: '#c98552' },
     { id: 'smoky', name: 'Gray cat', cat: 1, fur: '#9aa7bd', dark: '#6b7894', lite: '#eef2f8', bg: '#ffd23f', wall: '#ffe99a', floor: '#b97f5a' },
+    { id: 'bunny', name: 'Bunny', cat: 0, fur: '#fffaf4', dark: '#ffb3c7', lite: '#ffe9ef', bg: '#b18cf0', wall: '#dccbfa', floor: '#c98a5f', talk: 'bunny', soft: 'nuzzle', toy: 'jingle', food: ['greens', 'hay', 'carrot', 'berry', 'water'] },
+    { id: 'hamster', name: 'Hamster', cat: 0, fur: '#eda94a', dark: '#c67d2b', lite: '#fff3df', bg: '#35c6bd', wall: '#b4ece6', floor: '#d59a62', talk: 'hamster', soft: 'squeak', toy: 'wheel', food: ['seeds', 'broccoli', 'carrot', 'berry', 'water'] },
   ];
   const nose = (x, y, s, col) => p(`M${x - 32 * s} ${y - 14 * s} Q${x} ${y - 34 * s} ${x + 32 * s} ${y - 14 * s} Q${x + 24 * s} ${y + 22 * s} ${x} ${y + 24 * s} Q${x - 24 * s} ${y + 22 * s} ${x - 32 * s} ${y - 14 * s}Z`, f(col));
 
+  // what each pet says, how it sounds when petted, and its toy
+  PETS.forEach(q => { q.talk = q.talk || (q.cat ? 'meow' : 'bark'); q.soft = q.soft || (q.cat ? 'purr' : 'bark'); q.toy = q.toy || (q.cat ? 'yarn' : 'ball'); });
+
   function art(o) {
+    if (o.id === 'bunny' || o.id === 'hamster') return small(o);
     const F = f(o.fur), K = f(o.dark), I = f(o.lite), po = o.id === 'poodle';
     const mouthY = o.cat ? 450 : 440, w = o.cat ? 42 : 55;
     const mouth = `<g class="m-shut">${l(`M500 ${mouthY} V${mouthY + 20} M500 ${mouthY + 20} Q${500 - w * .5} ${mouthY + 58} ${500 - w} ${mouthY + 22} M500 ${mouthY + 20} Q${500 + w * .5} ${mouthY + 58} ${500 + w} ${mouthY + 22}`)}</g>
@@ -39,21 +45,44 @@ const Pets = (() => {
       + eyes.replace(/(<ellipse cx="405"[^>]*fill=")#fff/g, '$1#fff') + e(500, 455, 115, 85, 0, I) + nose(500, 415, 1.2, '#2a1f3d') + mouth;
     return `<g class="tail">${tail}</g><g class="body">${body}</g><g class="head">${head}<g class="cheek">${m(e(318, 425, 30, 19, 0, 'fill="#ff7f9f" opacity=".5" stroke="none"'))}</g><g class="d-face"></g><g class="d-hat"></g></g><g class="d-neck"></g>`;
   }
+  // the bunny and the hamster: buck teeth, a pink nose, and long ears or round cheeks
+  function small(o) {
+    const F = f(o.fur), K = f(o.dark), I = f(o.lite), bun = o.id === 'bunny', P = f('#ff8fab');
+    const teeth = (y, h) => r(483, y, 17, h, 4, 0, f('#fff', 'stroke-width="6"')) + r(500, y, 17, h, 4, 0, f('#fff', 'stroke-width="6"'));
+    const mouth = `<g class="m-shut">${teeth(466, 27)}${l('M500 442 V464 Q478 486 450 468 M500 464 Q522 486 550 468')}</g><g class="m-open">${e(500, 490, 38, 34, 0, f('#7a2540'))}${e(500, 507, 23, 14, 0, 'fill="#ff7f9f" stroke="none"')}${teeth(460, 25)}</g>`;
+    const eyes = `<g class="look">${eye(405, 352, 34)}${eye(595, 352, 34)}</g><g class="lids">${m(e(405, 352, 42, 42, 0, `fill="${o.fur}" stroke="none"`) + l('M365 352 Q405 392 445 352'))}</g>`;
+    const nose = `<g class="sniff">${p('M474 420 Q500 406 526 420 Q522 444 500 446 Q478 444 474 420Z', P)}</g>`;
+    const foot = (x, w) => e(x, 898, w, 36, 0, F) + (bun ? e(x, 902, 26, 15, 0, 'fill="#ffb3c7" stroke="none"') : l(`M${x - 16} 888 V908 M${x + 10} 888 V908`, 'stroke-width="7"'));
+    const body = bun
+      ? p('M360 540 Q262 850 322 910 H678 Q738 850 640 540Z', F) + e(500, 760, 105, 118, 0, 'fill="#ffe9ef" stroke="none"') + m(foot(372, 92)) + m(p('M424 640 Q396 720 436 742 Q478 744 470 668', F))
+      : p('M330 540 Q205 800 300 910 H700 Q795 800 670 540Z', F) + e(500, 745, 140, 142, 0, I) + m(foot(390, 62)) + m(p('M392 622 Q392 696 440 704 Q480 698 462 648', F) + l('M440 704 L434 688 M456 698 L452 682', 'stroke-width="6"'));
+    const head = bun
+      ? m(`<g class="ear">${p('M330 250 Q262 60 318 24 Q392 10 440 226Z', F)}${p('M350 222 Q304 86 332 62 Q374 62 408 212Z', P)}</g>`) + e(500, 385, 218, 186, 0, F) + e(500, 468, 92, 62, 0, 'fill="#ffe9ef" stroke="none"')
+      : m(`<g class="ear">${c(318, 220, 68, F)}${c(322, 226, 38, P)}</g>`) + e(500, 385, 245, 198, 0, F)
+        + p('M500 190 Q470 290 482 380 H518 Q530 290 500 190Z', f(o.lite, 'stroke="none"')) + m(p('M432 196 Q442 226 438 262', 'fill="none" stroke="' + o.dark + '" stroke-width="16"'))
+        + `<g class="pouch">${m(e(345, 470, 112, 84, 0, f(o.lite)))}</g>` + e(500, 472, 96, 70, 0, f(o.lite, 'stroke="none"'));
+    const whisk = m(l('M352 448 L222 426 M350 470 L214 474 M356 492 L230 520', 'stroke-width="6"'));
+    const tail = bun ? puff(735, 800, 66, 9, F) : p('M690 850 Q770 850 772 810 Q740 796 690 812Z', P);
+    return `<g class="tail">${tail}</g><g class="body">${body}</g><g class="head">${head}${eyes}${whisk}${nose}${mouth}<g class="cheek">${m(e(bun ? 318 : 300, 436, 30, 19, 0, 'fill="#ff7f9f" opacity=".5" stroke="none"'))}</g><g class="d-face"></g><g class="d-hat"></g></g><g class="d-neck"></g>`;
+  }
   const wrap = (s, vb, cls = '') => `<svg class="${cls}" viewBox="${vb}"><g stroke="#2a1f3d" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">${s}</g></svg>`;
   const portrait = i => wrap(art(PETS[i]), '120 40 780 920', 'pt');
 
   const SUB = { food: ['kibble', 'fish', 'carrot', 'bone', 'water'], bath: ['soap', 'shower', 'towel'], dress: ['bow', 'party', 'crown', 'shades', 'scarf'] };
-  const LAB = { food: 'Food', bath: 'Bath', comb: 'Brush', ball: 'Toy', sleep: 'Sleep', dress: 'Dress up', kibble: 'Pet food', bone: 'Treat', bow: 'Bow', party: 'Party hat', shades: 'Sunglasses' };
+  const LAB = { food: 'Food', bath: 'Bath', comb: 'Brush', ball: 'Toy', sleep: 'Sleep', dress: 'Dress up', kibble: 'Pet food', bone: 'Treat', greens: 'Lettuce', hay: 'Hay', berry: 'Strawberry', seeds: 'Sunflower seeds', broccoli: 'Broccoli', bow: 'Bow', party: 'Party hat', shades: 'Sunglasses' };
+  // foods that share a bite sound
+  const BITE = { water: 'lap', greens: 'leaf', hay: 'leaf', berry: 'fish', broccoli: 'carrot' };
+  const menu = n => (n === 'food' && o.food) || SUB[n] || [], isFood = n => menu('food').includes(n);
   const HAT = { bow: [620, 200, 1.7], party: [500, 95, 2.1], crown: [500, 130, 2.5] };
   const MUD = [[380, 260, 1], [655, 440, .9], [420, 640, 1.1], [590, 700, 1.2], [320, 440, .8], [500, 760, .9]];
   const KNOT = [[330, 300], [670, 290], [400, 600], [610, 610], [350, 740], [650, 760], [500, 210]];
 
-  let root, svg, pet, o, mode = null, tool = null, wish = null, timers = [], mud = [], knots = [], foam = [], drips = 0, drag = null, last = [0, 0], asleep = false, food = null, bites = 0, biteAt = 0, dress = {}, rub = 0, ballRaf = 0, blink = 0;
+  let root, svg, pet, o, mode = null, tool = null, wish = null, timers = [], mud = [], knots = [], foam = [], drips = 0, drag = null, last = [0, 0], asleep = false, food = null, bites = 0, biteAt = 0, dress = {}, rub = 0, ballRaf = 0, blink = 0, spin = 0, turned = 0, wheelRaf = 0;
   const later = (fn, ms) => { const t = setTimeout(fn, ms); timers.push(t); return t; };
   const g = s => svg.querySelector(s);
 
   function open(el) { root = el; choose(); }
-  function close() { pour(false); drag = null; timers.forEach(clearTimeout); timers = []; clearInterval(blink); cancelAnimationFrame(ballRaf); o = null; }
+  function close() { pour(false); drag = null; timers.forEach(clearTimeout); timers = []; clearInterval(blink); cancelAnimationFrame(ballRaf); cancelAnimationFrame(wheelRaf); wheelRaf = 0; spin = 0; o = null; }
   function choose() {
     close(); View.tint(PETS[0].bg);
     root.innerHTML = `<header class="bar float"><button class="b home" data-go="home" aria-label="Home">${ICON('home')}</button></header>
@@ -64,13 +93,14 @@ const Pets = (() => {
   function room(q) {
     o = q; View.tint(o.wall); mode = tool = wish = null; foam = []; drips = 0; asleep = false; food = null; drag = null; eating = 0;
     try { dress = JSON.parse(localStorage.getItem('dress-' + o.id)) || {}; } catch (_) { dress = {}; }
-    const toy = o.cat ? 'yarn' : 'ball';
+    const toy = o.toy;
     root.innerHTML = `<header class="bar float"><button class="b" id="pBack" aria-label="All pets">${ICON('back')}</button></header>
       <div class="room" style="--wall:${o.wall};--floor:${o.floor}">${wrap(`
         <g class="set">${r(-3000, -3000, 7000, 3800, 0, 0, f(o.wall, 'stroke="none"'))}${Array.from({ length: 41 }, (_, i) => r(-2000 + i * 125, -3000, 46, 3800, 0, 0, 'fill="#fff" opacity=".28" stroke="none"')).join('')}
           ${r(-3000, 800, 7000, 3000, 0, 0, f(o.floor, 'stroke="none"'))}${r(-3000, 775, 7000, 34, 0, 0, f('#fff'))}
           ${r(40, 90, 230, 270, 14, 0, f('#8fdcff', 'class="sky"'))}${c(205, 160, 34, f('#ffd84a', 'class="orb"'))}${l('M155 90 V360 M40 225 H270')}${r(20, 352, 270, 26, 8, 0, f('#fff'))}
           ${e(500, 915, 440, 78, 0, f(o.bg))}${e(500, 915, 360, 54, 0, 'fill="none" stroke="#fff" stroke-dasharray="26 24"')}</g>
+        ${toy === 'wheel' ? `<g id="wheel" style="display:none">${l('M500 500 L250 950 M500 500 L750 950', 'stroke-width="34"')}${l('M500 500 L250 950 M500 500 L750 950', 'stroke="#ffc93c" stroke-width="17"')}<g id="spin">${c(500, 500, 455, f('#dff5ff'))}${l('M500 45 V955 M45 500 H955 M178 178 L822 822 M822 178 L178 822')}${c(500, 500, 440, 'fill="none" stroke-width="44"')}${c(500, 500, 440, 'fill="none" stroke="#ff7fb5" stroke-width="28"')}${[0, 1, 2, 3, 4, 5, 6, 7].map(i => `<g transform="rotate(${22.5 + i * 45} 500 500)">${c(500, 60, 11, f('#ffe45c', 'stroke-width="5"'))}</g>`).join('')}</g></g>` : ''}
         <g id="pet" class="pet">${art(o)}<g id="mud"></g><g id="knots"></g><g id="foam"></g><g id="drips"></g></g>
         <g id="tub"><path d="M150 760 H850 Q840 950 700 960 H300 Q160 950 150 760Z" fill="#fff"/><path d="M190 850 Q230 930 320 930" fill="none" stroke="#cfe6f5" stroke-width="16"/>${r(120, 735, 760, 54, 27, 0, f('#ff9fc8'))}${l('M290 962 L270 1000 M710 962 L730 1000', 'stroke-width="18"')}</g>
         <g id="wish" role="img"><g class="wb">${c(745, 270, 14, f('#fff'))}${c(785, 232, 21, f('#fff'))}${c(872, 140, 104, f('#fff'))}<g id="wi" transform="translate(806 74) scale(1.32)" stroke-width="5"></g></g></g>
@@ -101,9 +131,9 @@ const Pets = (() => {
   // the shower keeps running (sound, drops and rinsing) while it is held, even if the hand is still
   let tap = 0;
   function pour(on) { clearInterval(tap); SND.water(on); if (on) tap = setInterval(() => o && drag !== null && tool === 'shower' ? at(last, 9) : pour(false), 70); }
-  function begin(ev) { drag = ev.pointerId; last = pt(ev); rub = 0; pour(tool === 'shower'); if (tool === 'ball') { cancelAnimationFrame(ballRaf); g('#ball').style.display = ''; } if (tool && SUB.food.includes(tool)) { food = tool; bites = 0; } at(last, 0); }
+  function begin(ev) { drag = ev.pointerId; last = pt(ev); rub = 0; pour(tool === 'shower'); if (tool === 'ball') { if (o.toy === 'wheel') push(260); else { cancelAnimationFrame(ballRaf); g('#ball').style.display = ''; } } if (tool && isFood(tool)) { food = tool; bites = 0; } at(last, 0); }
   addEventListener('pointermove', ev => { if (!o || drag !== ev.pointerId) return; const q = pt(ev), d = Math.hypot(q[0] - last[0], q[1] - last[1]); at(q, d); last = q; });
-  const done = ev => { if (!o || drag !== ev.pointerId) return; drag = null; pour(false); g('#held').style.display = 'none'; look(500, 420); pet.classList.remove('open', 'want'); if (tool === 'ball') drop(); };
+  const done = ev => { if (!o || drag !== ev.pointerId) return; drag = null; pour(false); g('#held').style.display = 'none'; look(500, 420); pet.classList.remove('open', 'want'); if (tool === 'ball' && o.toy !== 'wheel') drop(); };
   addEventListener('pointerup', done); addEventListener('pointercancel', done);
 
   const onPet = ([x, y]) => ((x - 500) / 290) ** 2 + ((y - 370) / 260) ** 2 < 1 || (x > 270 && x < 730 && y > 480 && y < 930);
@@ -112,7 +142,7 @@ const Pets = (() => {
 
   function at(q, d) {
     const [x, y] = q, on = onPet(q); look(x, y); rub += on ? d : 0; const tick = rub > 34; if (tick) rub = 0;
-    if (!tool) { if (tick) { happy(500); if (Math.random() < .3) fx('heart', x, y - 40); if (Math.random() < .12) o.cat ? SND.play('purr') : SND.play('bark'); } return; }
+    if (!tool) { if (tick) { happy(500); if (Math.random() < .3) fx('heart', x, y - 40); if (Math.random() < .12) SND.play(o.soft); } return; }
     if (tool === 'comb') {
       held('comb', x + 20, y - 10, 2);
       if (tick) { SND.rub('comb'); happy(500);
@@ -130,8 +160,8 @@ const Pets = (() => {
     } else if (tool === 'towel') {
       held('towel', x, y, 2.2);
       if (tick) { SND.rub('towel'); happy(400); for (const el of [...g('#drips').children]) { const k = el.getAttribute('transform').match(/[\d.]+/g).map(Number); if (Math.hypot(k[0] - x, k[1] - y) < 130) { el.remove(); drips--; if (!drips) { hint(); shake(); SND.play('shake'); if (!foam.length && !mud.length) later(() => win('bath'), 650); } } } }
-    } else if (tool === 'ball') { ball(x, y); }
-    else if (SUB.food.includes(tool) && food) {
+    } else if (tool === 'ball') { if (o.toy === 'wheel') push(d); else ball(x, y); }
+    else if (isFood(tool) && food) {
       const near = Math.hypot(x - 500, y - 480) < 170; pet.classList.toggle('want', near || Math.hypot(x - 500, y - 480) < 330);
       held(food, x, y, 1.9 * (1 - bites * .2)); if (near && !eating) chomp();
     }
@@ -139,7 +169,7 @@ const Pets = (() => {
   let eating = 0;
   function chomp() {
     if (!food || drag === null || !o) { eating = 0; return; }
-    eating = 1; bites++; SND.play(food === 'water' ? 'lap' : food); pet.classList.add('chew'); later(() => pet.classList.remove('chew'), 300);
+    eating = 1; bites++; SND.play(BITE[food] || food); pet.classList.add('chew'); later(() => pet.classList.remove('chew'), 300);
     for (let i = 0; i < 3; i++) fx(food === 'water' ? 'drop' : 'crumb', 500 + rnd(70), 500);
     if (bites >= 4) { const food0 = food; food = null; g('#held').style.display = 'none'; pet.classList.remove('want'); later(() => { eating = 0; if (food0 === 'water') SND.play('gulp'); happy(1200); fx('heart', 420, 300); fx('heart', 580, 280); win('food'); }, 320); return; }
     held(food, last[0], last[1], 1.9 * (1 - bites * .2));
@@ -152,6 +182,18 @@ const Pets = (() => {
   function MUDDY(some) { g('#mud').innerHTML = ''; mud = MUD.filter((_, i) => !some || i % 2 === 0).map(([x, y, s]) => { const el = add('#mud', puff(0, 0, 46 * s, 7, f('#7a4f33', 'stroke="none"'), 32 * s) + c(58 * s, 24 * s, 9 * s, f('#7a4f33', 'stroke="none"')) + c(-54 * s, -22 * s, 7 * s, f('#7a4f33', 'stroke="none"'))); el.setAttribute('transform', `translate(${x} ${y})`); return { x, y, o: 1, el }; }); }
   function TANGLE(some) { g('#knots').innerHTML = ''; knots = KNOT.filter((_, i) => !some || i % 2).map(([x, y], i) => { const el = add('#knots', l('M-38 10 Q-30 -40 0 -14 Q30 14 14 -26 Q0 -52 -16 -20 Q-26 20 14 20 Q46 14 36 -20 M-10 -30 L-24 -56 M12 -34 L22 -62 M34 0 L58 -8 M-34 4 L-58 14', `stroke="${o.dark === '#9a5f3a' ? '#5b3620' : '#3d2f52'}" stroke-width="7"`)); el.setAttribute('transform', `translate(${x} ${y}) rotate(${i * 50})`); return { x, y, hp: 4, el }; }); }
 
+  // ---- the hamster's wheel: each tap or swipe makes it go faster, then it slowly stops ----
+  function push(d) { spin = Math.min(9, spin + d * .012); if (!wheelRaf) { turned = 0; let t0 = 0, a = +(g('#spin').dataset.a || 0), hit = 0, cheered = false;
+    const go = t => {
+      if (!o || mode !== 'ball') return stopWheel(); const k = t0 ? Math.min(3, (t - t0) / 16.7) : 1; t0 = t;
+      a += spin * k; turned += spin * k; spin *= Math.pow(.986, k); const n = g('#spin'); n.dataset.a = a % 360; n.setAttribute('transform', `rotate(${(a % 360).toFixed(1)} 500 500)`);
+      pet.classList.toggle('run', spin > 1.2); if (turned - hit > 45) { hit = turned; SND.play('wheel'); }
+      if (!cheered && turned > 420) { cheered = true; love(); }
+      if (spin > .15) wheelRaf = requestAnimationFrame(go); else stopWheel();
+    };
+    wheelRaf = requestAnimationFrame(go); } }
+  function stopWheel() { cancelAnimationFrame(wheelRaf); wheelRaf = 0; spin = 0; if (pet) pet.classList.remove('run'); }
+
   // ---- ball ----
   function ball(x, y, a = 0) { g('#ball').setAttribute('transform', `translate(${x} ${y}) rotate(${a}) scale(1.7) translate(-50 -50)`); }
   // The toy is tossed up and bounces a few times while the pet watches. Then the pet shows it the love.
@@ -160,7 +202,7 @@ const Pets = (() => {
     const go = t => {
       if (!o) return; const k = t0 ? Math.min(3, (t - t0) / 16.7) : 1; t0 = t;
       vy += G * k; y += vy * k; x += vx * k; a += vx * 1.6 * k; if (x < 90) vx = Math.abs(vx); if (x > 910) vx = -Math.abs(vx);
-      if (y > 890) { y = 890; if (vy > 6) SND.play(o.cat ? 'yarn' : 'bounce'); vy *= -.78; vx *= .9; if (++n === 3) love(); }
+      if (y > 890) { y = 890; if (vy > 6) SND.play(o.toy === 'ball' ? 'bounce' : o.toy); vy *= -.78; vx *= .9; if (++n === 3) love(); }
       look(x, y); ball(x, y, a); if (n < 11) ballRaf = requestAnimationFrame(go); else look(500, 420);
     };
     cancelAnimationFrame(ballRaf); ballRaf = requestAnimationFrame(go);
@@ -170,7 +212,7 @@ const Pets = (() => {
   // ---- moods ----
   const cls = (n, ms) => { pet.classList.remove(n); void pet.getBoundingClientRect(); pet.classList.add(n); clearTimeout(pet['_' + n]); pet['_' + n] = later(() => pet.classList.remove(n), ms); };
   const happy = ms => cls('happy', ms), hop = () => cls('hop', 700), shake = () => { cls('shake', 700); for (let i = 0; i < 8; i++) fx('drop', 500 + rnd(260), 300 + rnd(120)); };
-  const talk = () => SND.play(o.cat ? 'meow' : 'bark');
+  const talk = () => SND.play(o.talk);
   function fx(k, x, y) {
     const S1 = { heart: p('M0 40 C-70 -10 -45 -55 -15 -45 Q-3 -40 0 -25 Q3 -40 15 -45 C45 -55 70 -10 0 40Z', f('#ff4f7e')), spark: D.star(0, 0, 38, .42, 0, f('#ffe45c')), drop: p('M0 -18 Q18 10 0 15 Q-18 10 0 -18Z', f('#58b8f5', 'stroke-width="4"')), crumb: c(0, 0, 9, f('#a8612f', 'stroke-width="4"')), z: l('M-22 -24 H22 L-22 24 H22', 'stroke="#fff" stroke-width="13"') };
     const box = g('#fx'); if (box.childElementCount > 40) return; const n = add('#fx', `<g class="f-${k}">${S1[k]}</g>`); n.setAttribute('transform', `translate(${x} ${y})`); setTimeout(() => n.remove(), k === 'z' ? 2400 : 1000);
@@ -180,7 +222,7 @@ const Pets = (() => {
   function nextWish() {
     if (!o) return; let list = ['food', 'bath', 'comb', 'ball', 'sleep'].filter(w => w !== wish && w !== prev); wish = list[Math.random() * list.length | 0];
     if (wish === 'bath' && mud.length < 4) MUDDY(); if (wish === 'comb' && knots.length < 4) TANGLE();
-    g('#wi').innerHTML = ICON.raw(wish === 'ball' && o.cat ? 'yarn' : wish); g('#wish').setAttribute('aria-label', LAB[wish]); g('#wish').classList.add('show');
+    g('#wi').innerHTML = ICON.raw(wish === 'ball' ? o.toy : wish === 'food' && o.food ? o.food[0] : wish); g('#wish').setAttribute('aria-label', LAB[wish]); g('#wish').classList.add('show');
   }
   let prev = null;
   // all set: stars and the ding, every time a job is finished
@@ -195,20 +237,21 @@ const Pets = (() => {
   function setMode(n) {
     if (asleep && n !== 'sleep') wakeUp();
     if (n === 'sleep') { mode = tool = null; paint(); asleep ? wakeUp() : nap(); return; }
-    if (mode === n) { mode = tool = null; } else { mode = n; tool = n === 'comb' || n === 'ball' ? n : n === 'bath' ? 'soap' : n === 'food' ? 'kibble' : null; }
+    if (mode === n) { mode = tool = null; } else { mode = n; tool = n === 'comb' || n === 'ball' ? n : n === 'bath' ? 'soap' : n === 'food' ? menu('food')[0] : null; }
     if (n !== 'ball') { cancelAnimationFrame(ballRaf); g('#ball').style.display = 'none'; }
+    if (o.toy === 'wheel') { g('#wheel').style.display = mode === 'ball' ? '' : 'none'; if (mode !== 'ball') stopWheel(); }
     if (mode !== 'bath' && foam.length) { foam.forEach(b => b.el.remove()); foam = []; }
     paint();
   }
   function setTool(x) { if (mode === 'dress') { const slot = HAT[x] ? 'hat' : x === 'shades' ? 'face' : 'neck'; dress[slot] = dress[slot] === x ? null : x; try { localStorage.setItem('dress-' + o.id, JSON.stringify(dress)); } catch (_) {} wear(); SND.play('rustle'); happy(700); hop(); } else tool = x; paint(); }
   function wear() {
     const put = (sel, n, x, y, s) => { g(sel).innerHTML = n ? `<g transform="translate(${x - 50 * s} ${y - 50 * s}) scale(${s})" stroke-width="${9 / s}">${ICON.raw(n)}</g>` : ''; };
-    const h = HAT[dress.hat] || [0, 0, 1], up = o.id === 'poodle' && dress.hat !== 'bow' ? -45 : 0;
+    const h = HAT[dress.hat] || [0, 0, 1], up = o.id === 'poodle' && dress.hat !== 'bow' ? -45 : o.id === 'hamster' ? 22 : o.id === 'bunny' ? 18 : 0;
     put('.d-hat', dress.hat, h[0], h[1] + up, h[2]); put('.d-face', dress.face, 500, 335, 3.7); put('.d-neck', dress.neck, 500, 590, 3.3);
   }
   function paint() {
     root.querySelectorAll('.tray .tool').forEach(b => b.classList.toggle('on', b.dataset.m === mode || (asleep && b.dataset.m === 'sleep')));
-    const s = root.querySelector('.sub'), L = SUB[mode] || []; s.classList.toggle('show', !!L.length);
+    const s = root.querySelector('.sub'), L = menu(mode); s.classList.toggle('show', !!L.length);
     if (L.length && s.dataset.m !== mode) s.innerHTML = L.map(x => `<button class="b tool" data-x="${x}" aria-label="${LAB[x] || x}">${ICON(x)}</button>`).join(''); s.dataset.m = mode || '';
     s.querySelectorAll('.tool').forEach(b => b.classList.toggle('on', mode === 'dress' ? Object.values(dress).includes(b.dataset.x) : b.dataset.x === tool));
     root.querySelector('.room').classList.toggle('bathing', mode === 'bath');

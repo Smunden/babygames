@@ -172,7 +172,14 @@ const SND = (() => {
     bark: () => [0, .22].forEach(t => { tone('sawtooth', [260, 520, 210], .14, .45, t, { lp: 1300 }); noise('bandpass', 900, .07, .16, t); }),
     meow: () => tone('sawtooth', [440, 760, 700, 430], .62, .34, 0, { lp: [900, 1900], ft: 'bandpass', q: 2, a: .06, hold: .6 }),
     purr: () => tone('sawtooth', 52, .9, .4, 0, { lp: 260, wob: [24, 16], a: .15, hold: .6 }),
+    // a bunny: three quick sniffs and a soft foot thump. A hamster: little squeaks
+    bunny: () => { [0, .13, .26].forEach(t => noise('bandpass', [2300, 3300], .07, .5, t, 2, .02)); [.46, .62].forEach(t => tone('sine', [170, 85], .12, .6, t, { a: .004 })); },
+    nuzzle: () => [0, .12, .24, .36].forEach(t => noise('bandpass', [2000, 2900], .07, .4, t, 2, .025)),
+    hamster: () => [0, .15, .3].forEach((t, i) => tone('triangle', [1250, [1900, 2050, 1750][i], 1400], .1, .3, t, { a: .012, hold: .5 })),
+    squeak: () => tone('triangle', [1300, 1750, 1350], .12, .25, 0, { a: .015 }),
     // one bite of each food
+    leaf: () => [0, .06, .13, .2].forEach((t, i) => noise('bandpass', [3200, 2300, 3600, 2600][i], .05, .6, t, .9, .004)),
+    seeds: () => [0, .08, .15, .24, .31].forEach((t, i) => { noise('bandpass', [3400, 2700, 3800, 3000, 2500][i], .025, .8, t, 2.5, .002); tone('square', [1100, 600], .015, .1, t); }),
     kibble: () => [0, .07, .15, .21].forEach((t, i) => noise('bandpass', [1900, 1300, 2300, 1500][i], .05, .75, t, 1.6)),
     carrot: () => { noise('highpass', 1700, .045, .8, 0, 1, .002); tone('square', [900, 300], .03, .2); noise('bandpass', 2600, .09, .5, .1, 1.2); noise('bandpass', 2000, .08, .4, .22, 1.2); },
     bone: () => [0, .16].forEach(t => { tone('triangle', [420, 180], .05, .5, t); noise('bandpass', 1100, .07, .8, t, 2, .002); }),
@@ -184,6 +191,8 @@ const SND = (() => {
     rustle: () => { noise('bandpass', [1400, 2600], .12, .3, 0, .8, .04); noise('bandpass', [2400, 1200], .14, .25, .1, .8, .04); },
     shake: () => [0, .1, .2, .3, .4, .5].forEach((t, i) => noise('bandpass', i % 2 ? 1100 : 800, .1, .5, t, .8, .03)),
     yarn: () => noise('bandpass', [700, 350], .12, 1, 0, 1, .015),
+    jingle: () => [0, .05, .11].forEach((t, i) => tone('sine', [2100, 2650, 2350][i], .28, .16, t, { a: .002 })),
+    wheel: () => { noise('bandpass', 1500, .03, .5, 0, 3, .004); tone('sine', [420, 520], .05, .12); },
     gulp: () => tone('sine', [420, 160], .16, .4),
     bubble: () => tone('sine', [500 + Math.random() * 500, 1200 + Math.random() * 500], .07, .24),
     comb: () => shh(),
@@ -241,7 +250,7 @@ const SND = (() => {
   // rubbing sounds, spaced out so fast little hands don't turn them into a buzz
   const rub = n => { const t = Date.now(); if (t - lastRub < (n === 'comb' ? 340 : 130)) return; lastRub = t; play(n); };
   // Pet care sounds, evened out by measuring them (see VOLUME below). soft turns a shared sound down further for one place.
-  const VOLUME = { bark: .52, meow: .28, purr: .16, kibble: .5, carrot: .55, bone: .4, fish: .5, lap: .45, gulp: 1, soap: .4, towel: .5, comb: .26, rustle: .7, shake: .5, bounce: .5, yarn: 1, yawn: .45, lull: .29, water: .2 };
+  const VOLUME = { bark: .52, meow: .28, purr: .16, kibble: .5, carrot: .55, bone: .4, fish: .5, lap: .45, gulp: 1, soap: .4, towel: .5, comb: .26, rustle: .7, shake: .5, bounce: .5, yarn: 1, yawn: .45, lull: .29, water: .2, bunny: .32, hamster: .19, squeak: .48, jingle: .32, leaf: .6, seeds: .7, wheel: .7 };
   let dest = null; // while a sound effect is being set up, its parts go through its own volume knob
   const play = (n, soft = 1) => {
     if (!wake(() => play(n, soft))) return; const v = (VOLUME[n] || 1) * soft; if (v === 1) return fx[n]();
