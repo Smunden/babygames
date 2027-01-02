@@ -229,8 +229,8 @@ const Pets = (() => {
     wheelRaf = requestAnimationFrame(go); } }
   function stopWheel() { cancelAnimationFrame(wheelRaf); wheelRaf = 0; spin = 0; if (pet) pet.classList.remove('run'); }
 
-  // ---- the parrot holds its maraca, shakes it and sings La Cucaracha. Rubbing the screen shakes it some more ----
-  const SONG = (() => { const P = [60, .5, 60, .5, 60, .5, 65, 1.5, 69, 1], Q = [60, .5, 60, .5, 60, .5, 64, 1.5, 67, 1]; return [...P, ...P, 65, 1, 65, .5, 64, .5, 64, .5, 62, .5, 62, .5, 60, 1.5, ...Q, ...Q, 72, 1, 74, .5, 72, .5, 70, .5, 69, .5, 67, .5, 65, 1.5]; })();
+  // ---- the parrot holds its maraca, shakes it and sings the first line of La Cucaracha. Rubbing the screen shakes it some more ----
+  const SONG = (() => { const P = [60, .5, 60, .5, 60, .5, 65, 1.5, 69, 1]; return [...P, ...P, 65, 1, 65, .5, 64, .5, 64, .5, 62, .5, 62, .5, 60, 1.5]; })(); // the first line: note, beats
   const PACE = 390; let song = [], shook = 0;
   function hushed() { song.forEach(clearTimeout); song = []; if (pet) pet.classList.remove('sing', 'jam'); }
   const rattle = () => { SND.play('maraca'); cls('jam', 200); };
