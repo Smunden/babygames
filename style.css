@@ -92,8 +92,9 @@ header.bar{padding-top:max(8px,var(--st))}footer.bar{padding-bottom:max(8px,var(
 /* pets */
 .hint{animation:hintw .5s infinite alternate}@keyframes hintw{from{transform:rotate(-9deg) scale(1.05)}to{transform:rotate(9deg) scale(1.18);background:#fff2b0}}
 #pets-room{background:var(--sea)}
-.pick{flex:1;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(3,1fr)}
+.pick{flex:1;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(4,1fr)}
 .pick button{background:var(--k);position:relative;overflow:hidden;border:3px solid var(--ink)}
+.tall .pick button:first-child svg{left:15%}
 .pick svg{overflow:visible;position:absolute;inset:9% 6% 0;width:88%;height:91%;transition:transform .15s}.pick button:active svg{transform:scale(1.07)}
 .room{flex:1;position:relative;overflow:hidden;background:linear-gradient(var(--wall) 60%,var(--floor) 60%);touch-action:none}
 .scene{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
@@ -114,10 +115,13 @@ header.bar{padding-top:max(8px,var(--st))}footer.bar{padding-bottom:max(8px,var(
 .ear{transform-origin:380px 240px}.happy .ear{animation:earw .18s 5 alternate}@keyframes earw{to{transform:rotate(-7deg)}}
 .pouch{transform-origin:500px 470px;transition:transform .15s}.chew .pouch{transform:scale(1.09)}
 .run{animation:run .2s ease-in-out infinite alternate}@keyframes run{from{transform:rotate(-2.5deg)}to{transform:translateY(-22px) rotate(2.5deg)}}
+.wing{transform-origin:372px 570px}.happy .wing,.dance .wing{animation:flap .14s infinite alternate}@keyframes flap{to{transform:rotate(24deg)}}
+.dance{animation:dance .42s ease-in-out}@keyframes dance{25%{transform:translateY(-34px) rotate(-5deg)}50%{transform:none}75%{transform:translateY(-34px) rotate(5deg)}}
+.duck{transform-origin:500px 560px;transition:transform .22s}.tuck .duck{transform:translateY(190px) scale(.6)}#mud,#knots{transition:opacity .15s}.tuck #mud,.tuck #knots{opacity:0}
 #tub{visibility:hidden}.bathing #tub{visibility:visible}
 #wish{opacity:0;transform:scale(.3);transform-origin:745px 270px;transition:.3s}#wish.show{opacity:1;transform:none}.bathing #wish.show{opacity:1}
 .wb{animation:flo 1.6s ease-in-out infinite alternate}@keyframes flo{to{transform:translateY(-10px)}}
-.f-heart{animation:rise 1s forwards}.f-spark{animation:twk .9s forwards}.f-drop,.f-crumb{animation:fall .8s ease-in forwards}.f-z{animation:zed 2.4s forwards}
+.f-heart,.f-note{animation:rise 1s forwards}.f-spark{animation:twk .9s forwards}.f-drop,.f-crumb{animation:fall .8s ease-in forwards}.f-z{animation:zed 2.4s forwards}
 @keyframes rise{from{transform:scale(.3)}30%{transform:scale(1.1)}to{transform:translateY(-150px);opacity:0}}
 @keyframes twk{from{transform:scale(0)}50%{transform:scale(1.2) rotate(40deg)}to{transform:scale(0) rotate(90deg)}}
 @keyframes fall{to{transform:translateY(300px);opacity:.2}}@keyframes zed{from{transform:scale(.4)}to{transform:translate(110px,-190px) scale(1.7);opacity:0}}
@@ -129,7 +133,7 @@ header.bar{padding-top:max(8px,var(--st))}footer.bar{padding-bottom:max(8px,var(
 /* sideways phones and tablets */
 :where(body:not(.tall)) .songs{grid-template-columns:repeat(4,minmax(0,1fr));width:min(100%,640px)}
 :where(body:not(.tall)) .pads{grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(3,1fr)}
-:where(body:not(.tall)) .pick{grid-template:repeat(2,1fr)/repeat(3,1fr)}
+:where(body:not(.tall)) .pick{grid-template:repeat(2,1fr)/repeat(4,1fr)}
 :where(body:not(.tall)) .easel{display:grid;grid-template-columns:auto 1fr auto;grid-template-rows:minmax(0,1fr)}
 :where(body:not(.tall)) .easel>.bar{flex-direction:column;padding-bottom:max(8px,var(--sb))}
 :where(body:not(.tall)) .easel .sp{flex:1}
@@ -184,9 +188,9 @@ header.bar{padding-top:max(8px,var(--st))}footer.bar{padding-bottom:max(8px,var(
 
 /* keep pictures and keys out from under the clock, notch and home bar; only plain color goes there */
 #music-room .stage{margin-left:max(10px,var(--sl));margin-right:max(10px,var(--sr))}
-:where(body:not(.tall)) .pick{--q:calc((100% - var(--sl) - var(--sr))/3);grid-template-columns:calc(var(--q) + var(--sl)) 1fr calc(var(--q) + var(--sr))!important}
-:where(body:not(.tall)) .pick button:nth-child(3n+1) svg{left:calc(6% + var(--sl));width:calc(88% - var(--sl))}
-:where(body:not(.tall)) .pick button:nth-child(3n) svg{width:calc(88% - var(--sr))}
+:where(body:not(.tall)) .pick{--q:calc((100% - var(--sl) - var(--sr))/4);grid-template-columns:calc(var(--q) + var(--sl)) 1fr 1fr calc(var(--q) + var(--sr))!important}
+:where(body:not(.tall)) .pick button:nth-child(4n+1) svg{left:calc(6% + var(--sl));width:calc(88% - var(--sl))}
+:where(body:not(.tall)) .pick button:nth-child(4n) svg{width:calc(88% - var(--sr))}
 
 /* home: a shelf of app icons. Eight fit on screen; more than that scrolls */
 #home-room{background:#bfe9ff}
