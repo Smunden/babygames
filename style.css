@@ -500,4 +500,4 @@ body:not(.tall) .tens{flex-wrap:nowrap}body.large:not(.tall) .tens .ten i{width:
 .logo.in .face0{width:50%;height:auto}.logo.in .name0{width:78%;height:auto}
 .tall.large .logo.top{height:72px;top:max(14px,var(--st));left:22px;gap:14px}.tall.large .logo.top .face0{width:68px;height:68px}.tall.large .logo.top .name0{flex-basis:380px}
 .tall.large .track .shelf{padding-top:calc(max(14px,var(--st)) + 84px)}
-.toast{width:max-content}.toast.note{pointer-events:none}
+.toast{width:max-content}

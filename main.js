@@ -68,7 +68,7 @@ const App = (() => {
   // the logo: the poodle and the app's name. Tapping it gets the newest version (see refresh below)
   const inked = (t, x, y, w, cols) => `<text x="${x}" y="${y}" textLength="${w}" lengthAdjust="spacingAndGlyphs">${[...t].map((c, i) => `<tspan fill="${cols[i % cols.length]}">${c}</tspan>`).join('')}</text>`;
   const RAIN = ['#ff6f5e', '#ffd23f', '#5ccb5f', '#4fb8f5', '#ff8fc4', '#ffa24d'];
-  const logo = (where, vb, words) => `<button class="logo ${where}" aria-label="Poodle Doodle: get the newest version"><svg class="face0" viewBox="0 0 1000 1000" aria-hidden="true">${$('#wait svg').innerHTML}</svg><svg class="name0" viewBox="${vb}" aria-hidden="true"><g font-family="ui-rounded,'SF Pro Rounded',Nunito,'Trebuchet MS',sans-serif" font-weight="900" font-size="40" stroke="#2a1f3d" stroke-width="8" stroke-linejoin="round" paint-order="stroke">${words}</g></svg></button>`;
+  const logo = (where, vb, words) => `<button class="logo ${where}" aria-label="Poodle Doodle"><svg class="face0" viewBox="0 0 1000 1000" aria-hidden="true">${$('#wait svg').innerHTML}</svg><svg class="name0" viewBox="${vb}" aria-hidden="true"><g font-family="ui-rounded,'SF Pro Rounded',Nunito,'Trebuchet MS',sans-serif" font-weight="900" font-size="40" stroke="#2a1f3d" stroke-width="8" stroke-linejoin="round" paint-order="stroke">${words}</g></svg></button>`;
   $('#home-room').innerHTML = `
     <svg class="yard" viewBox="0 0 1000 460" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><g fill="#fff" opacity=".85"><path d="M60 120 Q30 120 34 96 Q40 74 66 78 Q76 48 110 54 Q136 38 156 66 Q190 62 192 92 Q192 120 166 120Z"/><path d="M60 120 Q30 120 34 96 Q40 74 66 78 Q76 48 110 54 Q136 38 156 66 Q190 62 192 92 Q192 120 166 120Z" transform="translate(720 -14) scale(1.1)"/><path d="M60 120 Q30 120 34 96 Q40 74 66 78 Q76 48 110 54 Q136 38 156 66 Q190 62 192 92 Q192 120 166 120Z" transform="translate(430 -20) scale(.7)"/></g>
       <path d="M-20 340 Q200 250 450 330 T1020 300 V480 H-20Z" fill="#a6e3a0"/><path d="M-20 400 Q260 320 560 395 T1020 380 V480 H-20Z" fill="#7bd07c"/></svg>
@@ -113,8 +113,7 @@ const App = (() => {
     const n = document.createElement('div'); n.className = 'toast'; n.textContent = (ok ? 'Link copied: ' : 'Here’s the link: ') + url; $('#app').append(n); setTimeout(() => n.remove(), 6000);
   };
 
-  // ---- tap the logo for the newest version ----
-  const toast = t => { document.querySelectorAll('.toast').forEach(n => n.remove()); const n = document.createElement('div'); n.className = 'toast note'; n.textContent = t; $('#app').append(n); setTimeout(() => n.remove(), 2600); };
+  // ---- a secret: tapping the logo gets the newest version. It never says so; the poodle just tilts its head ----
   const mine = +(/v=(\d+)/.exec((document.querySelector('script[src*="main.js"]') || {}).src) || [])[1] || 0;
   // says 'new' when a newer version is saved on this device and ready to use, 'same', or 'offline'
   async function latest() {
@@ -124,7 +123,7 @@ const App = (() => {
     if (w && await new Promise(ok => { const see = () => { if (w.state === 'activated' || w.state === 'redundant') ok(w.state === 'redundant'); }; w.addEventListener('statechange', see); see(); })) return 'offline';
     return (await caches.keys()).some(k => k.startsWith('playroom-') && +k.slice(9) > mine) ? 'new' : 'same';
   }
-  function restart() { pup.className = 'now'; pup.hidden = false; try { sessionStorage.setItem('fresh', 1); } catch (_) {} setTimeout(() => location.reload(), 1300); }
+  function restart() { pup.className = 'now'; pup.hidden = false; setTimeout(() => location.reload(), 1300); }
   let asking = false;
   async function refresh() {
     if (asking) return; asking = true; SND.play('bark'); const L = document.querySelectorAll('.logo'), t0 = performance.now(), TURN = 1500;
@@ -133,10 +132,8 @@ const App = (() => {
     const gone = performance.now() - t0; await new Promise(ok => setTimeout(ok, Math.max(1, Math.ceil(gone / TURN)) * TURN - gone)); // always finish the tilt
     L.forEach(b => b.classList.remove('tilt')); asking = false;
     if (r === 'new') { if (now === 'home') restart(); else newer = true; } // never interrupts a game: it waits for the next trip home
-    else if (now === 'home' && r) toast(r === 'same' ? 'You have the newest version' : 'Can’t check right now. Is the internet on?');
   }
   document.querySelectorAll('.logo').forEach(b => { b.onclick = refresh; });
-  try { if (sessionStorage.getItem('fresh')) { sessionStorage.removeItem('fresh'); setTimeout(toast, 700, 'Updated to the newest version!'); } } catch (_) {}
 
   // ---- add to home screen help, for grown-ups ----
   let ask = null;
