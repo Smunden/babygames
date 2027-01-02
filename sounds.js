@@ -265,5 +265,10 @@ const SND = (() => {
     if (!wake(() => play(n, soft))) return; const v = (VOLUME[n] || 1) * soft; if (v === 1) return fx[n]();
     dest = ac.createGain(); dest.gain.value = v; dest.connect(out); try { fx[n](); } finally { dest = null; }
   };
-  return { VOLUME, init, wake, talk, sample, quiet, note: function ring(k, n) { if (wake(() => ring(k, n))) note(k, n); }, play, synth, release, synthOff, beat, joinBeat, BEAT, rub, water, balloon, count, funny, fx };
+  // the parrot singing one note: a whistly "la" with a little wobble
+  const sing = (n, dur) => {
+    if (!wake(() => sing(n, dur))) return; dest = ac.createGain(); dest.gain.value = .16; dest.connect(out);
+    try { const f = hz(n); tone('sawtooth', [f * .9, f, f], dur, .5, 0, { lp: [1100, 2100], ft: 'bandpass', q: 1.4, a: .02, hold: .7, wob: [7, f * .02] }); tone('sine', f * 2, dur, .16, 0, { a: .03, hold: .7, wob: [7, f * .04] }); } finally { dest = null; }
+  };
+  return { VOLUME, sing, init, wake, talk, sample, quiet, note: function ring(k, n) { if (wake(() => ring(k, n))) note(k, n); }, play, synth, release, synthOff, beat, joinBeat, BEAT, rub, water, balloon, count, funny, fx };
 })();

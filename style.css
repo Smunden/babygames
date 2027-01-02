@@ -91,11 +91,12 @@ header.bar{padding-top:max(8px,var(--st))}footer.bar{padding-bottom:max(8px,var(
 
 /* pets */
 .hint{animation:hintw .5s infinite alternate}@keyframes hintw{from{transform:rotate(-9deg) scale(1.05)}to{transform:rotate(9deg) scale(1.18);background:#fff2b0}}
-#pets-room{background:var(--sea)}
-.pick{flex:1;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(4,1fr)}
-.pick button{background:var(--k);position:relative;overflow:hidden;border:3px solid var(--ink)}
-.tall .pick button:first-child svg{left:15%}
-.pick svg{overflow:visible;position:absolute;inset:9% 6% 0;width:88%;height:91%;transition:transform .15s}.pick button:active svg{transform:scale(1.07)}
+#pets-room{background:#bfe9ff}
+.pick{flex:1;position:relative;min-height:0;padding:calc(var(--st) + 10px) 0 calc(var(--sb) + 10px);display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(4,1fr)}
+.pick button{background:none;position:relative;border:0}
+.halo *{stroke:var(--k)!important;fill:var(--k)!important;stroke-width:58px!important;opacity:1}.halo.ink *{stroke:var(--ink)!important;fill:var(--ink)!important;stroke-width:80px!important}
+.tall .pick button:first-child svg{left:19%}
+.pick svg{overflow:visible;position:absolute;inset:6% 6% 5%;width:88%;height:89%;transition:transform .15s}.pick button:active svg{transform:scale(1.07)}
 .room{flex:1;position:relative;overflow:hidden;background:linear-gradient(var(--wall) 60%,var(--floor) 60%);touch-action:none}
 .scene{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .scene g{pointer-events:none}
@@ -115,7 +116,11 @@ header.bar{padding-top:max(8px,var(--st))}footer.bar{padding-bottom:max(8px,var(
 .ear{transform-origin:380px 240px}.happy .ear{animation:earw .18s 5 alternate}@keyframes earw{to{transform:rotate(-7deg)}}
 .pouch{transform-origin:500px 470px;transition:transform .15s}.chew .pouch{transform:scale(1.09)}
 .run{animation:run .2s ease-in-out infinite alternate}@keyframes run{from{transform:rotate(-2.5deg)}to{transform:translateY(-22px) rotate(2.5deg)}}
+.mask{visibility:hidden}.asleep .mask{visibility:visible;animation:maskon .35s}.asleep .d-face{visibility:hidden}@keyframes maskon{from{transform:translateY(-90px);opacity:0}}
+.mar{visibility:hidden}.hold .mar{visibility:visible}
 .wing{transform-origin:372px 570px}.happy .wing,.dance .wing{animation:flap .14s infinite alternate}@keyframes flap{to{transform:rotate(24deg)}}
+.holds{transition:transform .25s}.hold .holds{transform:rotate(118deg);animation:none}.hold.jam .holds{animation:jam .1s 2 alternate}@keyframes jam{to{transform:rotate(138deg)}}
+.sing .m-open{visibility:visible}.sing .m-shut{visibility:hidden}
 .dance{animation:dance .42s ease-in-out}@keyframes dance{25%{transform:translateY(-34px) rotate(-5deg)}50%{transform:none}75%{transform:translateY(-34px) rotate(5deg)}}
 .duck{transform-origin:500px 560px;transition:transform .22s}.tuck .duck{transform:translateY(190px) scale(.6)}#mud,#knots{transition:opacity .15s}.tuck #mud,.tuck #knots{opacity:0}
 #tub{visibility:hidden}.bathing #tub{visibility:visible}
@@ -125,7 +130,7 @@ header.bar{padding-top:max(8px,var(--st))}footer.bar{padding-bottom:max(8px,var(
 @keyframes rise{from{transform:scale(.3)}30%{transform:scale(1.1)}to{transform:translateY(-150px);opacity:0}}
 @keyframes twk{from{transform:scale(0)}50%{transform:scale(1.2) rotate(40deg)}to{transform:scale(0) rotate(90deg)}}
 @keyframes fall{to{transform:translateY(300px);opacity:.2}}@keyframes zed{from{transform:scale(.4)}to{transform:translate(110px,-190px) scale(1.7);opacity:0}}
-.night{position:absolute;inset:0;background:#1b1f5c;opacity:0;transition:opacity .8s;pointer-events:none}.dark .night{opacity:.55}.dark .sky{fill:#1d2766}.dark #wish{opacity:0}
+.night{position:absolute;inset:0;background:#1b1f5c;opacity:0;transition:opacity .8s;pointer-events:none}.dark .night{opacity:.38}.dark .sky{fill:#1d2766}.dark #wish{opacity:0}
 
 .confetti{position:fixed;inset:0;pointer-events:none;z-index:30;overflow:hidden}.confetti i{position:absolute;top:-24px;width:13px;height:20px;border-radius:4px;animation:conf 2.6s ease-in forwards}
 @keyframes conf{to{transform:translate(var(--x),110vmax) rotate(720deg)}}
