@@ -65,16 +65,17 @@ const App = (() => {
     fun: `<svg class="sign" viewBox="0 0 210 150" aria-hidden="true"><g stroke="#2a1f3d" stroke-linecap="round" stroke-linejoin="round">${noteP(66, 76, 1.05, '#ff6f5e', -6)}${at('brush', 152, 78, 1.2, -8)}</g></svg>`,
   };
   const side = (n, name, sign, flip) => `<button class="more${flip ? ' back' : ''}" data-page="${n}" aria-label="${name}">${SIGN[sign]}<svg class="arrows" viewBox="0 0 40 60" aria-hidden="true"><path d="M10 10 L30 30 L10 50" fill="none" stroke="#2a1f3d" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`;
-  // the logo: the poodle and the app's name. Tapping it gets the newest version (see refresh below)
-  const inked = (t, x, y, w, cols) => `<text x="${x}" y="${y}" textLength="${w}" lengthAdjust="spacingAndGlyphs">${[...t].map((c, i) => `<tspan fill="${cols[i % cols.length]}">${c}</tspan>`).join('')}</text>`;
-  const RAIN = ['#ff6f5e', '#ffd23f', '#5ccb5f', '#4fb8f5', '#ff8fc4', '#ffa24d'];
-  const logo = (where, vb, words) => `<button class="logo ${where}" aria-label="Poodle Doodle"><svg class="face0" viewBox="0 0 1000 1000" aria-hidden="true">${$('#wait svg').innerHTML}</svg><svg class="name0" viewBox="${vb}" aria-hidden="true"><g font-family="ui-rounded,'SF Pro Rounded',Nunito,'Trebuchet MS',sans-serif" font-weight="900" font-size="40" stroke="#2a1f3d" stroke-width="8" stroke-linejoin="round" paint-order="stroke">${words}</g></svg></button>`;
+  // the logo: the poodle's head (the same drawing as the loading poodle) and the app's name in bouncy white letters. Tapping it gets the newest version (see refresh below)
+  const WIDE = { P: 27, D: 30, o: 25, d: 26, l: 14, e: 25 };
+  const bouncy = (t, x, y) => [...t].map((c, i) => { const w = WIDE[c], m = x + w / 2; x += w; return `<text x="${m}" y="${y + [0, -4, 1, -3, 2, -2][i % 6]}" transform="rotate(${[-7, 5, -4, 6, -5, 7][i % 6]} ${m} ${y - 12})">${c}</text>`; }).join('');
+  const head = (() => { const h = $('#wait .wh'), b = h.getBBox(), p = 12, up = h.parentNode.cloneNode(false); up.setAttribute('transform', `translate(${p - b.x} ${p - b.y})`); up.append(h.cloneNode(true)); return `<svg class="face0" viewBox="0 0 ${Math.round(b.width + 2 * p)} ${Math.round(b.height + 2 * p)}" aria-hidden="true">${up.outerHTML}</svg>`; })();
+  const logo = (where, vb, words) => `<button class="logo ${where}" aria-label="Poodle Doodle">${head}<svg class="name0" viewBox="${vb}" aria-hidden="true"><g font-family="ui-rounded,'SF Pro Rounded',Nunito,'Trebuchet MS',sans-serif" font-weight="900" font-size="40" fill="#fff" text-anchor="middle" stroke="#2a1f3d" stroke-width="8" stroke-linejoin="round" paint-order="stroke">${words}</g></svg></button>`;
   $('#home-room').innerHTML = `
     <svg class="yard" viewBox="0 0 1000 460" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><g fill="#fff" opacity=".85"><path d="M60 120 Q30 120 34 96 Q40 74 66 78 Q76 48 110 54 Q136 38 156 66 Q190 62 192 92 Q192 120 166 120Z"/><path d="M60 120 Q30 120 34 96 Q40 74 66 78 Q76 48 110 54 Q136 38 156 66 Q190 62 192 92 Q192 120 166 120Z" transform="translate(720 -14) scale(1.1)"/><path d="M60 120 Q30 120 34 96 Q40 74 66 78 Q76 48 110 54 Q136 38 156 66 Q190 62 192 92 Q192 120 166 120Z" transform="translate(430 -20) scale(.7)"/></g>
       <path d="M-20 340 Q200 250 450 330 T1020 300 V480 H-20Z" fill="#a6e3a0"/><path d="M-20 400 Q260 320 560 395 T1020 380 V480 H-20Z" fill="#7bd07c"/></svg>
-    <div class="track"><div class="shelf"><div class="tiles">${TILES.filter(t => !PAGE2.includes(t[0])).map(tile).join('')}${side(1, 'Brain games', 'brain')}${logo('in', '0 0 160 92', inked('Poodle', 8, 38, 144, RAIN) + inked('Doodle', 8, 82, 144, [...RAIN.slice(3), ...RAIN.slice(0, 3)]))}</div></div>
+    <div class="track"><div class="shelf"><div class="tiles">${TILES.filter(t => !PAGE2.includes(t[0])).map(tile).join('')}${side(1, 'Brain games', 'brain')}${logo('in', '0 0 160 98', bouncy('Poodle', 9, 42) + bouncy('Doodle', 8, 86))}</div></div>
       <div class="shelf two"><div class="tiles">${side(0, 'Fun games', 'fun', true)}${PAGE2.map(id => tile(TILES.find(t => t[0] === id))).join('')}</div></div></div>
-    ${logo('top', '0 0 310 52', inked('Poodle', 6, 39, 142, RAIN) + inked('Doodle', 162, 39, 142, [...RAIN.slice(3), ...RAIN.slice(0, 3)]))}
+    ${logo('top', '0 0 320 56', bouncy('Poodle', 7, 42) + bouncy('Doodle', 165, 42))}
     <div class="spots3" aria-hidden="true"><i></i><i></i></div>
     ${framed ? '' : `<button class="b tip" id="shareApp" aria-label="Grown-ups: share this app">${ICON('share')}</button>`}
     <button class="b tip" id="tip" aria-label="Grown-ups: put this on your phone" hidden>${ICON('phone')}</button>`;
@@ -138,7 +139,7 @@ const App = (() => {
   // ---- add to home screen help, for grown-ups ----
   let ask = null;
   const standalone = matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches || navigator.standalone;
-  $('#tip').hidden = framed || standalone;
+  $('#tip').hidden = framed || standalone; $('#home-room').classList.toggle('roomy', $('#tip').hidden); // without that button the name can be bigger
   addEventListener('beforeinstallprompt', e => { e.preventDefault(); ask = e; });
   $('#tip').onclick = () => { if (ask) { ask.prompt(); ask = null; } else $('#help').hidden = false; };
   $('#help').onclick = e => { if (e.target.id === 'help' || e.target.closest('button')) $('#help').hidden = true; };
